@@ -7,6 +7,7 @@
 #include <vector>
 #include <iostream>
 #include <cstring> // for memset, bzero, etc.
+#include <fstream>
 
 const char *PORT = "9090";
 int is_server_stoped = 0;
@@ -78,8 +79,20 @@ void remote_poll_client(std::vector<struct pollfd> &fds, int socket_fd)
 	}
 }
 
+std::string get_requested_path(std::string &start_line)
+{
+	/* std::string requested_path; */
+	
+	/* return start_line.substr(start, end); */
+	int start = start_line.find("/") + 1;
+	int end = start_line.find(" ", start);
+	return start_line.substr(start, end - start);
+}
+
 int main(int argc, char **argv)
 {
+	(void)argc;
+	(void)argv;
 	int listner_socket = get_listner_socket(), status;
 	char buff[1024];
 	struct sockaddr_storage remoteaddr; // Client address
@@ -89,7 +102,7 @@ int main(int argc, char **argv)
 		std::cerr << "cannot initiliaze the socket\n";
 		return 1;
 	}
-	std::vector<struct pollfd> fds(100);
+	std::vector<struct pollfd> fds;
 	/* fds[0].fd = listner_socket; */
 	/* fds[0].events = POLLIN; */
 	add_poll_data(fds,listner_socket, POLLIN);
@@ -125,7 +138,37 @@ int main(int argc, char **argv)
 					else
 					{
 						buff[bytes - 1] = '\0';
-						std::cout << "client send this:" << buff;
+						std::string buffer = buff;
+						std::string start_line = buffer.substr(0, buffer.find("\r"));
+						std::string request = get_requested_path(start_line);
+						std::string body;
+						std::cout << "request:" << request << ":" << (request == "404.html") << "\n";
+
+						if (request == "404.html")
+						{
+							std::ifstream page("./html_files/404.html");
+														std::string line;
+							while (std::getline(page, line))
+							{
+								body += line;
+							}
+						}
+						else
+						{
+							body = "<html><body><h1>Hello, world from HyperServer!</h1></body></html>";
+						}
+						std::string response = 
+						    "HTTP/1.1 200 OK\r\n"
+						    "Content-Type: text/html; charset=UTF-8\r\n"
+						    "Server: HyperServer\r\n"
+						    "Content-Length: " + std::to_string(body.length()) + "\r\n"
+						    "Connection: close\r\n"
+						    "\r\n" +
+						    body;
+						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
+						{
+							perror("send:");
+						}
 					}
 				}
 			}
