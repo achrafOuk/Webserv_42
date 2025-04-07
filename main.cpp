@@ -9,7 +9,7 @@
 #include <cstring> // for memset, bzero, etc.
 #include <fstream>
 
-const char *PORT = "9090";
+const char *PORT = "80";
 int is_server_stoped = 0;
 
 int get_listner_socket()
@@ -107,7 +107,7 @@ int main(int argc, char **argv)
 	/* fds[0].events = POLLIN; */
 	add_poll_data(fds,listner_socket, POLLIN);
 	// main loop
-	for (;;)
+	for (;;) 
 	{
 		status = poll(&fds[0], fds.size(), -1);
 		for(int i = 0; i < fds.size(); i++)
