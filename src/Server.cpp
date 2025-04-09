@@ -41,6 +41,7 @@ void Server::run_server()
 	for(int i = 0; i < this->hosts.size();i++)
 	{
 		int socket_fd = this->hosts[i].get_socket_fd();
+		fcntl(socket_fd, F_SETFL,  O_NONBLOCK);
 		if (socket_fd != -1)
 		{
 			pollfd fd;
@@ -75,6 +76,7 @@ void Server::run_server()
 				{
 					socklen_t addrlen = sizeof remoteaddr;
 					client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
+					fcntl(client_fd, F_SETFL,  O_NONBLOCK);
 					if (client_fd != -1)
 					{
 						std::cout << "client:" << client_fd << "\n";
@@ -98,8 +100,32 @@ void Server::run_server()
 					}
 					else
 					{
+						std::string line;
+						std::string body;
 						buff[bytes - 1] = 0;
-						std::cout << "client send:" << buff << "\n";
+						std::ifstream page("/home/aoukouho/Desktop/Webserv_42/html_files/404.html");
+						if (!page)
+						{
+							std::cerr << "cannot find the file\n";
+						}
+						else
+						{
+							while (std::getline(page, line))
+							{
+								body += line;
+							}
+						}
+						std::string response = 
+						"HTTP/1.1 404 NOT_FOUND\r\n"
+						"Content-Type: text/html; charset=UTF-8\r\n"
+						"Server: HyperServer\r\n"
+						"Content-Length: " + std::to_string(body.length()) + "\r\n"
+						"Connection: close\r\n"
+						"\r\n" + body;
+						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
+						{
+							perror("send:");
+						}
 					}
 				}
 				
