@@ -22,9 +22,11 @@ class ServerHost
 		void create_socket_fd();
 		int get_socket_fd();
 		struct pollfd get_poll_fd();
+		std::string& get_port();
 		~ServerHost();
 	private:
 		std::string host;
+		std::string port;
 		int listener_socket;
 		std::vector<struct pollfd>poll_fds;
 		char buff[1024];

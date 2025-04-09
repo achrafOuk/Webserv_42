@@ -13,19 +13,23 @@
 // ServerHost.cpp
 
 #include "ServerHost.hpp"
-#include <cstddef>
-#include <stdexcept>
+#include <cstring> // for memset, bzero, etc.
 
 ServerHost::ServerHost(const char *hostname, const char *port)
 {
-   this->get_listner_socket(hostname, port);
    this->host = (hostname == NULL) ? "localhost" : hostname;
+   this->port = port;
+   this->get_listner_socket(hostname, port);
 }
-
 
 std::string& ServerHost::get_hostname()
 {
 	return this->host;
+}
+
+std::string& ServerHost::get_port()
+{
+	return this->port;
 }
 
 void ServerHost::get_listner_socket(const char *hostname, const char *port) 
@@ -37,7 +41,8 @@ void ServerHost::get_listner_socket(const char *hostname, const char *port)
         // Get listener socket
 	struct addrinfo conn_info, *res, *p;
 	int listner_socket, status;
-
+	this->listener_socket = -1;
+	bzero(&conn_info, sizeof(conn_info));
 	// setup socket connection info
 	conn_info.ai_family = AF_UNSPEC;
 	conn_info.ai_socktype = SOCK_STREAM;
@@ -45,8 +50,8 @@ void ServerHost::get_listner_socket(const char *hostname, const char *port)
 	status = getaddrinfo(NULL, port, &conn_info, &res);
 	if (status != 0)
 	{
-		std::cerr << "error: " << gai_strerror(status) << "\n";
-		exit(1);
+		std::cerr << "error connecting into " << hostname << ",reason : "<< gai_strerror(status) << " \n";
+		return ;
 	}
 	// create the socket
 	for(p = res; p != NULL; p = p->ai_next)
@@ -88,5 +93,5 @@ int ServerHost::get_socket_fd()
 
 ServerHost::~ServerHost() 
 {
-   close(this->listener_socket);
+//    close(this->listener_socket);
 }
