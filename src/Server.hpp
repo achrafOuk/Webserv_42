@@ -20,6 +20,8 @@ class Server
 		Server();
 		void run_server();
 		void add_new_host(ServerHost &host);
+		void close_client_connection(int socket_fd);
+		void add_poll_data(int socket_fd, int event);
 		~Server();
 	private:
 		char buff[1024];

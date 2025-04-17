@@ -15,29 +15,31 @@ int is_socket_ready(std::vector <int> &sockets, int poll_fd)
 	return -1;
 }
 
-void close_client_connection(std::vector<struct pollfd> &fds, int socket_fd)
+void Server::close_client_connection(int socket_fd)
 {
-	for (std::vector<struct pollfd>::iterator it = fds.begin(); it != fds.end(); ++it)
+	close(socket_fd);
+	for (std::vector<struct pollfd>::iterator it = this->polls_fd.begin(); it != this->polls_fd.end(); ++it)
 	{
 		if (it->fd == socket_fd)
 		{
-			fds.erase(it);
+			this->polls_fd.erase(it);
 			break;
 		}
 	}
 
 }
 
-void add_poll_data(std::vector<struct pollfd> &fds, int socket_fd, int event)
+void Server::add_poll_data(int socket_fd, int event)
 {
 	struct pollfd fd;
 	fd.events = event;
 	fd.fd = socket_fd;
-	fds.push_back(fd);
+	this->polls_fd.push_back(fd);
 }
 
 void Server::run_server()
 {
+	// initial poll fd
 	for(int i = 0; i < this->hosts.size();i++)
 	{
 		int socket_fd = this->hosts[i].get_socket_fd();
@@ -55,9 +57,9 @@ void Server::run_server()
 			std::cerr << "cannot connect into: " << this->hosts[i].get_hostname() +":"+this->hosts[i].get_port() << "\n";
 		}
 	}
-
 	if (this->sockets.size() == 0)
 	{
+		std::cerr << "cannot listen to any host\n";
 		exit(0);
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
@@ -74,6 +76,7 @@ void Server::run_server()
 				int listner_socket = is_socket_ready(this->sockets, this->polls_fd[i].fd);
 				if (listner_socket != -1)
 				{
+					// accept new connection from a client
 					socklen_t addrlen = sizeof remoteaddr;
 					client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
 					fcntl(client_fd, F_SETFL,  O_NONBLOCK);
@@ -81,7 +84,7 @@ void Server::run_server()
 					{
 						std::cout << "client:" << client_fd << "\n";
 						std::cout << "established connection with client\n";
-						add_poll_data(this->polls_fd, client_fd, POLLIN);
+						this->add_poll_data(client_fd, POLLIN);
 					}
 					else
 					{
@@ -91,12 +94,12 @@ void Server::run_server()
 				}
 				else
 				{
+					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
 					if (bytes <= 0)
 					{
-						close(sender_fd);
-						close_client_connection(this->polls_fd, sender_fd);
+						this->close_client_connection(sender_fd);
 					}
 					else
 					{
