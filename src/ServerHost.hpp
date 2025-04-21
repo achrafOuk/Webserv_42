@@ -12,6 +12,7 @@
 #include <iostream>
 #include <fstream>
 #include <vector>
+#include <map>
 
 class ServerHost
 {
@@ -21,14 +22,17 @@ class ServerHost
 		std::string& get_hostname();
 		void create_socket_fd();
 		int get_socket_fd();
-		struct pollfd get_poll_fd();
 		std::string& get_port();
 		~ServerHost();
 	private:
 		std::string host;
 		std::string port;
+		std::string server_name;
+		std::string index_file;
+		std::string root_folder;
+		int client_max_body_size;
+		std::map<int, std::string>error_pages;
+		// need to impliment location class 
 		int listener_socket;
-		std::vector<struct pollfd>poll_fds;
-		char buff[1024];
 };
 #endif
