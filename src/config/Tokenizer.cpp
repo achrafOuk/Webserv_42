@@ -37,6 +37,12 @@ void Tokenizer::parse_line(std::string& line)
     size_t pos = 0;
     // remove comments before retriving the tokens
     size_t stop_words_pos = 0;
+    static std::string config;
+    if (config.size())
+    {
+        line = config + line;
+    }
+    
     while (start < line.size())
     {
         for (int i = 0; i < this->tokens.size();i++)
@@ -60,7 +66,13 @@ void Tokenizer::parse_line(std::string& line)
                             params = line.substr(start, stop_words_pos - start);
                             std::cout << "token:"<< token << ",params 0:" << params << "\n";
                             start = stop_words_pos;
+                            config = "";
+                            break;
                         }
+                    }
+                    if (stop_words_pos == std::string::npos)
+                    {
+                        config = token;
                     }
                 }
                 else
