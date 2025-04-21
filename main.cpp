@@ -130,6 +130,7 @@ int main(int argc, char **argv)
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
 					if (bytes <= 0)
 					{
+						// TODO: modfy code so the request will be send here
 						close(fds[i].fd);
 						remote_poll_client(fds, sender_fd);
 					}
