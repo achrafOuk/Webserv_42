@@ -4,11 +4,10 @@
 
 class Tokenizer
 {
-    std::vector<std::string>tokens;
-    std::vector<std::string>stop_words;
+    std::vector<std::pair<std::string, size_t>>tokens;
     public:
         Tokenizer();
-        void parse_line(std::string& line);
-        bool is_token_stop_word(std::string& token);
+	std::vector<std::pair<std::string, size_t>> get_tokens(void);
+	void extract_tokens(std::string& line, size_t line_count);
         ~Tokenizer();
 };

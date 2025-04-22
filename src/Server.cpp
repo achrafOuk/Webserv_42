@@ -26,7 +26,6 @@ void Server::close_client_connection(int socket_fd)
 			break;
 		}
 	}
-
 }
 
 void Server::add_poll_data(int socket_fd, int event)

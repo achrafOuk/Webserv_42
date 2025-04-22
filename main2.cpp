@@ -6,7 +6,7 @@ int main(int argc, char **argv)
 {
     // load config file and parse it
     // run server and wait for respone
-    Parsing parse("/home/aoukouho/Desktop/Webserv_42/config/default.config");
+    Parsing parse("../Webserv_42/config/default.config");
     // Server server;
 
     // char hostname[] = "127.0.0.1";
