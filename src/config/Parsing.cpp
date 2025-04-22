@@ -5,6 +5,7 @@
 #include <fstream>
 #include <cstdlib>
 #include "CommentRemover.hpp"
+#include "SyntaxError.hpp"
 #include "Tokenizer.hpp"
 
 
@@ -20,12 +21,16 @@ Parsing::Parsing(std::string const &file_path)
         exit(1);
     }
     Tokenizer tokenizer;
+    SyntaxError syntaxerror;
+
     while (std::getline(config_file, line))
     {
         CommentRemover::remove_comment(line);
 	tokenizer.extract_tokens(line, line_count++);
     }
     tokenizer.join_tokens();
+    std::vector <std::string>join_tokens = tokenizer.get_tokens();
+    std::cout << syntaxerror.checkSyntax(join_tokens) << "\n";
 }
 
 

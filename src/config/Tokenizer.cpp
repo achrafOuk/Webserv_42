@@ -44,12 +44,10 @@ void Tokenizer::join_tokens(void)
 		right_trim(this->tokens[i]);
 		i++;
 	}
-	
 	i = 0;
 	while (i < this->tokens.size())
 	{
 		token = "";
-		std::cout <<"trim token:" << this->tokens[i] << "\n";
 		while (i < this->tokens.size() && !is_stop_word(this->tokens[i]))
 		{
 			if (token == "")
@@ -66,6 +64,7 @@ void Tokenizer::join_tokens(void)
 		}
 		i++;
 	}
+	this->tokens = join_tokens;
 }
 
 std::vector<std::string> Tokenizer::get_tokens(void)
