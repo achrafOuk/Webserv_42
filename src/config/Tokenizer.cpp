@@ -4,15 +4,6 @@
 
 Tokenizer::Tokenizer()
 {
-    this->tokens.push_back("http");
-    this->tokens.push_back("host");
-    this->tokens.push_back("server");
-    this->tokens.push_back("location");
-    this->tokens.push_back("root");
-    this->tokens.push_back("}");
-    this->tokens.push_back("{");
-    this->tokens.push_back(";");
-    // stop characters list
     this->stop_words.push_back("}");
     this->stop_words.push_back("{");
     this->stop_words.push_back(";");
@@ -42,45 +33,39 @@ void Tokenizer::parse_line(std::string& line)
     {
         line = config + line;
     }
-    
+    std::string token;
+    std::string params;
     while (start < line.size())
     {
-        for (int i = 0; i < this->tokens.size();i++)
-        {
-            pos = line.find(tokens[i], start);
-            if (pos != std::string::npos)
-            {
-                end = this->tokens[i].length() + pos -1;
-                // extract the token
-                std::string token = line.substr(pos, end - pos + 1);
-                start = pos + this->tokens[i].length();
-                std::string params;
-                // extract the paramters
-                if (!this->is_token_stop_word(token))
-                {
-                    for(int i = 0; i < this->stop_words.size();i++)
-                    {
-                        stop_words_pos = line.find(this->stop_words[i], start);
-                        if (stop_words_pos != std::string::npos)
-                        {
-                            params = line.substr(start, stop_words_pos - start);
-                            std::cout << "token:"<< token << ",params 0:" << params << "\n";
-                            start = stop_words_pos;
-                            config = "";
-                            break;
-                        }
-                    }
-                    if (stop_words_pos == std::string::npos)
-                    {
-                        config = token;
-                    }
-                }
-                else
-                    std::cout << "token:"<< token << ",params 0:" << params << "\n";
-            }
-        }
-        if (pos == std::string::npos)
+        // extract token
+        while (line[start] && std::isspace(line[start]))
             start++;
+        end = start + 1;
+        while (line[end] && line[end]!='}' && line[end]!='{' && line[end]!=';')
+            end++;
+        token = line.substr(start, end - start);
+	std::cout << token << "\n";
+        // if (!this->is_token_stop_word(token))
+        // {
+        //     // extract params
+        //     for(int i = 0; i < this->stop_words.size();i++)
+        //     {
+        //         stop_words_pos = line.find(this->stop_words[i], start);
+        //         if (stop_words_pos != std::string::npos)
+        //         {
+        //             params = line.substr(end, stop_words_pos - end );
+        //             std::cout << "token:"<< token << ",params 0:" << params << "\n";
+        //             start = stop_words_pos;
+        //             config = "";
+        //             break;
+        //         }
+        //     }
+        //     if (stop_words_pos == std::string::npos)
+        //         config = token;
+        // }
+        // else
+        //     std::cout << "token:"<< token << ",params 1:" << params << "\n";
+        start+=end;
     }
 }
 
