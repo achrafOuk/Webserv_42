@@ -11,6 +11,8 @@
 Parsing::Parsing(std::string const &file_path)
 {
     std::string line;
+    size_t line_count = 0;
+
     std::ifstream config_file(file_path.c_str());
     if (!config_file)
     {
@@ -21,8 +23,9 @@ Parsing::Parsing(std::string const &file_path)
     while (std::getline(config_file, line))
     {
         CommentRemover::remove_comment(line);
-        tokenizer.parse_line(line);
+	tokenizer.extract_tokens(line, line_count++);
     }
+    tokenizer.join_tokens();
 }
 
 

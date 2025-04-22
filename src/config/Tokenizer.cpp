@@ -1,6 +1,7 @@
 #include "Tokenizer.hpp"
+#include <ios>
 #include <iostream>
-#include <cstdio>
+#include "../utils/utils.hpp"
 
 Tokenizer::Tokenizer()
 {
@@ -22,13 +23,52 @@ void Tokenizer::extract_tokens(std::string& line, size_t line_count)
         while (line[end] && line[end]!='}' && line[end]!='{' && line[end]!=';')
             end++;
         token = line.substr(start, end - start);
-	std::pair<std::string, size_t> p(token, line_count);
-	this->tokens.push_back(p);
+	/* std::cout << token << "\n"; */
+	this->tokens.push_back(token);
 	start = end;
     }
 }
 
-std::vector<std::pair<std::string, size_t>> Tokenizer::get_tokens(void)
+void Tokenizer::join_tokens(void)
+{
+	std::vector<std::string>join_tokens;
+	std::string token;
+	std::string word;
+
+	int i = 0;
+
+	std::string op = ";";
+	// trim all the elements on the right
+	while (i < this->tokens.size())
+	{
+		right_trim(this->tokens[i]);
+		i++;
+	}
+	
+	i = 0;
+	while (i < this->tokens.size())
+	{
+		token = "";
+		std::cout <<"trim token:" << this->tokens[i] << "\n";
+		while (i < this->tokens.size() && !is_stop_word(this->tokens[i]))
+		{
+			if (token == "")
+				token = this->tokens[i];
+			else
+				token += " "+ this->tokens[i];
+			i++;
+		}
+		if (token != "")
+			join_tokens.push_back(token);
+		if (is_stop_word(this->tokens[i]))
+		{
+			join_tokens.push_back(this->tokens[i]);
+		}
+		i++;
+	}
+}
+
+std::vector<std::string> Tokenizer::get_tokens(void)
 {
 	return (this->tokens);
 }

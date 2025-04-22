@@ -7,7 +7,4 @@ void CommentRemover::remove_comment(std::string& line)
     comment_pos  = line.find("#");
     if (comment_pos != std::string::npos)
         line.erase(comment_pos);
-    // remove new_line
-    if (line.size() - 1 && line[line.size() - 1] == '\n')
-        line[line.size() -1] = '\0';
 }
