@@ -2,6 +2,7 @@
 #include <ios>
 #include <iostream>
 #include "../utils/utils.hpp"
+#include "Token.hpp"
 
 Tokenizer::Tokenizer()
 {
@@ -20,51 +21,48 @@ void Tokenizer::extract_tokens(std::string& line, size_t line_count)
         while (line[start] && std::isspace(line[start]))
             start++;
         end = start + 1;
-        while (line[end] && line[end]!='}' && line[end]!='{' && line[end]!=';')
+        while (line[end] && !std::isspace(line[end]) && line[end]!='}' && line[end]!='{' && line[end]!=';')
             end++;
         token = line.substr(start, end - start);
-	/* std::cout << token << "\n"; */
-	this->tokens.push_back(token);
+	right_trim(token);
+	if (!token.empty())
+		this->tokens.push_back(token);
 	start = end;
     }
 }
 
 void Tokenizer::join_tokens(void)
 {
-	std::vector<std::string>join_tokens;
-	std::string token;
-	std::string word;
+	std::vector<Token>tokens;
 
 	int i = 0;
-
-	std::string op = ";";
-	// trim all the elements on the right
 	while (i < this->tokens.size())
 	{
-		right_trim(this->tokens[i]);
-		i++;
-	}
-	i = 0;
-	while (i < this->tokens.size())
-	{
-		token = "";
+		Token token;
 		while (i < this->tokens.size() && !is_stop_word(this->tokens[i]))
 		{
-			if (token == "")
-				token = this->tokens[i];
+			if (token.get_directive_length() == 0)
+			{
+				token.set_directive(this->tokens[i]);
+			}
 			else
-				token += " "+ this->tokens[i];
+			{
+				token.add_param(this->tokens[i]);
+			}
 			i++;
 		}
-		if (token != "")
-			join_tokens.push_back(token);
+		if (token.get_directive_length())
+			tokens.push_back(token);
+
 		if (is_stop_word(this->tokens[i]))
 		{
-			join_tokens.push_back(this->tokens[i]);
+			token.set_directive(this->tokens[i]);
+			token.clear_params();
+			tokens.push_back(token);
 		}
 		i++;
 	}
-	this->tokens = join_tokens;
+	
 }
 
 std::vector<std::string> Tokenizer::get_tokens(void)

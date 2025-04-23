@@ -5,6 +5,7 @@
 SyntaxError::SyntaxError()
 {
 }
+
 bool SyntaxError::checkSyntax(std::vector<std::string>&tokens)
 {
 	size_t brace_count = 0;
@@ -32,6 +33,7 @@ bool SyntaxError::checkSyntax(std::vector<std::string>&tokens)
 	}
 	return brace_count != 0;
 }
+
 SyntaxError::~SyntaxError()
 {
 }

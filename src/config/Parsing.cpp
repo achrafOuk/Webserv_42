@@ -29,8 +29,13 @@ Parsing::Parsing(std::string const &file_path)
 	tokenizer.extract_tokens(line, line_count++);
     }
     tokenizer.join_tokens();
-    std::vector <std::string>join_tokens = tokenizer.get_tokens();
-    std::cout << syntaxerror.checkSyntax(join_tokens) << "\n";
+
+    /* std::vector <std::string>join_tokens = tokenizer.get_tokens(); */
+    /* // send a proper message in this case */
+    /* if (syntaxerror.checkSyntax(join_tokens)) */
+    /* { */
+	    /* std::cout << "syntax error in the file" << "\n"; */
+    /* } */
 }
 
 

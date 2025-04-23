@@ -1,12 +1,15 @@
 #include "src/Server.hpp"
 #include "src/ServerHost.hpp"
 #include "src/config/Parsing.hpp"
+#include "src/utils/utils.hpp"
+
 
 int main(int argc, char **argv)
 {
+
     // load config file and parse it
-    // run server and wait for respone
     Parsing parse("../Webserv_42/config/default.config");
+    // run server and wait for respone
     // Server server;
 
     // char hostname[] = "127.0.0.1";
