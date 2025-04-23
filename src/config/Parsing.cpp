@@ -28,10 +28,18 @@ Parsing::Parsing(std::string const &file_path)
         CommentRemover::remove_comment(line);
 	tokenizer.extract_tokens(line, line_count++);
     }
-    if ( syntaxerror.checkSyntax(tokenizer.join_tokens()))
+    std::vector<Token> tokens = tokenizer.join_tokens();
+
+    if ( syntaxerror.checkSyntax(tokens))
     {
 	    std::cout << "syntax error in the file" << "\n";
     }
+    std::cout <<  syntaxerror.checkSimenticError(tokens,0, 0) << "\n";
+    /* if ( syntaxerror.checkSimenticError(tokens,0, 0)) */
+    /* { */
+	    /* std::cout << "simentic error\n" << "\n"; */
+    /* } */
+
 
     /* // send a proper message in this case */
     /* if (syntaxerror.checkSyntax(join_tokens)) */

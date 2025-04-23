@@ -51,7 +51,6 @@ std::vector<Token> Tokenizer::join_tokens(void)
 		}
 		if (token.get_directive_length())
 			tokens.push_back(token);
-
 		if (is_stop_word(this->tokens[i]))
 		{
 			token.set_directive(this->tokens[i]);
