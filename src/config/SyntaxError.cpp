@@ -6,27 +6,31 @@ SyntaxError::SyntaxError()
 {
 }
 
-bool SyntaxError::checkSyntax(std::vector<std::string>&tokens)
+bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 {
 	size_t brace_count = 0;
 	if (tokens.empty())
 		return true;
 	
-	for (size_t i = 0; i < tokens.size();i++ )
+	std::string curr;
+	std::string prev;
+	for (size_t i = 0; i < tokens.size();i++)
 	{
-		if (tokens[i] == "}")
+		curr = tokens[i].get_directive();
+		prev = i ? tokens[i-1].get_directive() : "";
+		if (curr == "}")
 			brace_count++;
-		else if (tokens[i] == "{")
+		else if (curr == "{")
 			brace_count--;
-		if (i && ((tokens[i] == ";" && tokens[i -1] == "{") || (tokens[i-1] == ";" && tokens[i] == "{"))  )
+		if (i && ((curr == ";" && prev == "{") || (prev == ";" && curr == "{"))  )
 		{
 			return true;
 		}
-		else if (i && ((tokens[i] == "{" && tokens[i -1] == "}") || (tokens[i-1] == "}" && tokens[i] == "{"))  )
+		else if (i && ((curr == "{" && prev == "}") || (prev == "}" && curr == "{"))  )
 		{
 			return true;
 		}
-		else if (i && ((tokens[i] == "{" && tokens[i -1] == "{") || (tokens[i-1] == "{" && tokens[i] == "{"))  )
+		else if (i && ((curr == "{" && prev == "{") || (prev == "{" && curr == "{"))  )
 		{
 			return true;
 		}

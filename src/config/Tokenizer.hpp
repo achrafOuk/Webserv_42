@@ -1,4 +1,5 @@
 #pragma once
+#include "Token.hpp"
 #include <vector>
 #include <string>
 
@@ -9,6 +10,6 @@ class Tokenizer
         Tokenizer();
 	std::vector<std::string> get_tokens(void);
 	void extract_tokens(std::string& line, size_t line_count);
-	void join_tokens(void);
+	std::vector<Token> join_tokens(void);
         ~Tokenizer();
 };

@@ -1,6 +1,4 @@
 #include "Tokenizer.hpp"
-#include <ios>
-#include <iostream>
 #include "../utils/utils.hpp"
 #include "Token.hpp"
 
@@ -31,7 +29,7 @@ void Tokenizer::extract_tokens(std::string& line, size_t line_count)
     }
 }
 
-void Tokenizer::join_tokens(void)
+std::vector<Token> Tokenizer::join_tokens(void)
 {
 	std::vector<Token>tokens;
 
@@ -62,7 +60,7 @@ void Tokenizer::join_tokens(void)
 		}
 		i++;
 	}
-	
+	return tokens;
 }
 
 std::vector<std::string> Tokenizer::get_tokens(void)
