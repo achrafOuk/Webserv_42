@@ -3,7 +3,7 @@
 #include <cctype>
 #include <iostream>
 
-bool is_stop_word(std::string& token)
+bool is_stop_word(const std::string& token)
 {
 	return (token == "{" || token == "}" || token == ";");
 }

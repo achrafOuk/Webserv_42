@@ -13,7 +13,7 @@ class SyntaxError
 
 	    // This function is called during parsing to check and possibly  syntax errors.
 	    bool checkSyntax(const std::vector<Token>&tokens);
-	    bool checkSimenticError(const std::vector<Token>&tokens,size_t index, size_t level);
+	    bool checkSimenticError(std::vector<Token>&tokens, int &level) ;
 };
 
 #endif 

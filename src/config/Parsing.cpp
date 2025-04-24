@@ -34,7 +34,9 @@ Parsing::Parsing(std::string const &file_path)
     {
 	    std::cout << "syntax error in the file" << "\n";
     }
-    std::cout <<  syntaxerror.checkSimenticError(tokens,0, 0) << "\n";
+    size_t index = 0, level = 0;
+    int llevel=0;
+    std::cout <<  syntaxerror.checkSimenticError(tokens, llevel) << "\n";
     /* if ( syntaxerror.checkSimenticError(tokens,0, 0)) */
     /* { */
 	    /* std::cout << "simentic error\n" << "\n"; */

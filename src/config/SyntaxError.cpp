@@ -1,9 +1,23 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   SyntaxError.cpp                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: aoukouho <aoukouho@student.1337.ma>        +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2025/04/24 15:45:05 by aoukouho          #+#    #+#             */
+/*   Updated: 2025/04/24 16:05:56 by aoukouho         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "SyntaxError.hpp"
 #include "../utils/utils.hpp"
 #include <cctype>
+#include <deque>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <vector>
 
 SyntaxError::SyntaxError()
 {
@@ -43,15 +57,14 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 
 bool is_valid_level_one_directive(const Token &token)
 {
-	std::string level_one_directives[] = {"listen", "host", "server_name", "error_page","client_max_body_size", "root", "index"};
-	int i;
-	for(; i < 7; i++)
+	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" };
+	int i = 0;
+	for(; i <= 7; i++)
 	{
 		if (token.get_directive() == level_one_directives[i])
-			break;
+			return true;
 	}
-
-	return i == 8;
+	return false;
 }
 
 bool check_if_port_is_valid(const std::string &param)
@@ -70,38 +83,115 @@ bool check_if_port_is_valid(const std::string &param)
 	return true;
 }
 
-bool SyntaxError::checkSimenticError(const std::vector<Token>&tokens,size_t index, size_t level)
+const std::vector<Token>create_subtokens(const std::vector<Token>&tokens, size_t start)
 {
-	size_t i = index;
-	bool is_simentic_error = false;
-	std::string directive; 
-	int param_length;
-
-	if (i < tokens.size())
-		std::cout << "index:" << index << "|" << tokens[i].get_directive() << "|level:" << level << "\n";
-	while (i < tokens.size()) 
+	size_t counter = 1;
+	size_t i = 0;
+	if (i >= tokens.size())
+		return std::vector<Token>();
+	std::vector<Token>subtokens;
+	while (i < tokens.size() && counter)
 	{
-		directive = tokens[i].get_directive();
-		param_length = tokens[i].get_params_length();
-		if (level == 0)
-		{
-			if (directive != "server" || param_length)
-				return true;
-			return checkSimenticError(tokens, i + 1, level + 1);
-		}
-		if (directive == "{" && i && tokens[i-1].get_directive() !="server")
-		{
-			level = level + 1;
-			return checkSimenticError(tokens, i + 1, level);
-		}
-		if (directive == "}")
-		{
-			level = level - 1;
-			return checkSimenticError(tokens, i + 1, level);
-		}
+		std::string directive = tokens[i].get_directive() ;
+		counter += (directive == "}") + (-1 * (directive == "{")) ;
+		subtokens.push_back(tokens[i]);
 		i++;
 	}
-	return is_simentic_error;
+	return subtokens;
+}
+
+bool checkSimenticErrorLevelOne(const std::vector<Token>&tokens, int &level, size_t &i) 
+{
+	int index = 0;
+	if (tokens.empty())
+		return true;
+	/* while (i < tokens.size()) */
+	/* { */
+	/* 	if (!is_valid_level_one_directive(tokens[i]) && !is_stop_word(tokens[i].get_directive())) */
+	/* 		return true; */
+	/* 	if (tokens[i].get_directive() == "{" || tokens[i].get_directive() == "}" ) */
+	/* 	{ */
+	/* 		level+= (tokens[i].get_directive() == "{") + (-1 * (tokens[i].get_directive() == "}")); */
+	/* 		i++; */
+	/* 		checkSimenticErrorLevelOne(create_subtokens(tokens, i), level, i); */
+	/* 	} */
+	/* 	if (tokens[i].get_directive() == "listen") */
+	/* 	{ */
+	/* 		if (tokens[i].get_params_length() != 1) */
+	/* 			return true; */
+	/* 	} */
+	/* 	i++; */
+	/* } */
+	level = 0;
+	std::string directive;
+	while (i < tokens.size())
+	{
+		directive = tokens[i].get_directive(); 
+		if (is_stop_word(directive)) 
+		{
+			level+= (tokens[i].get_directive() == "{") + (-1 * (tokens[i].get_directive() == "}"));
+			i++;
+	 	}
+		/* tokens[i].set_level(level); */
+		i++;
+	}
+	return false;
+}
+
+bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
+{
+	size_t i = 0;
+	size_t tokens_size = tokens.size();
+	if (tokens.empty())
+		return true;
+	std::string directive;
+	while (i < tokens_size)
+	{
+		directive = tokens[i].get_directive(); 
+		// update the level of each token
+		if (is_stop_word(directive)) 
+		{
+			level += (directive == "{") + (-1 * (directive == "}"));
+			/* std::cout << "level:" << level << "\n"; */
+			i++;
+			continue;
+	 	}
+		tokens[i].set_level(level);
+		directive = tokens[i].get_directive(); 
+		switch (level)
+		{
+			case 0:
+				if (directive != "server" || tokens[i].get_params_length() )
+					return true;
+			break;
+			case 1:
+			if (!is_valid_level_one_directive(directive))
+			{
+				std::cout << directive << "|\n";
+				return false;
+			}
+			break;
+			case 2:
+				break;
+			default: 
+				return true;
+		}
+
+		/* if (level == 0) */
+		/* { */
+		/* 	if (directive != "server" || tokens[i].get_params_length() ) */
+		/* 		return true; */
+		/* } */
+		/* else if (level == 1) */
+		/* { */
+		/* } */
+		/* else if (level == 3) */
+		/* { */
+		/* 	return true; */
+		/* } */
+		i++;
+	}
+	return false;
 }
 
 SyntaxError::~SyntaxError()

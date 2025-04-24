@@ -2,7 +2,7 @@
 #include <string>
 #include <vector>
 
-bool is_stop_word(std::string& token);
+bool is_stop_word(const std::string& token);
 
 void right_trim(std::string& token);
 

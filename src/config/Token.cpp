@@ -2,10 +2,10 @@
 #include "Token.hpp"
 
 // Default constructor
-Token::Token() {}
+Token::Token():level(0) {}
 
 // Constructor with directive
-Token::Token(const std::string &directive) : directive(directive) {}
+Token::Token(const std::string &directive) : directive(directive), level(0) {}
 
 // Destructor
 Token::~Token() {}
@@ -20,6 +20,16 @@ size_t Token::get_directive_length() const
 size_t Token::get_params_length() const 
 {
 	return params.size();
+}
+
+void Token::set_level(int level)
+{
+	this->level = level;
+}
+
+int Token::get_level()
+{
+	return this->level;
 }
 
 // Get the directive
