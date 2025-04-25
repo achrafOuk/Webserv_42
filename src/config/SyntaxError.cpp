@@ -13,7 +13,6 @@
 #include "SyntaxError.hpp"
 #include "../utils/utils.hpp"
 #include <cctype>
-#include <deque>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -35,31 +34,19 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 	{
 		curr = tokens[i].get_directive();
 		prev = i ? tokens[i-1].get_directive() : "";
-		if (curr == "}")
-			brace_count++;
-		else if (curr == "{")
-			brace_count--;
-		if (i && ((curr == ";" && prev == "{") || (prev == ";" && curr == "{"))  )
-		{
+		if (curr == "}") ++brace_count;
+		else if (curr == "{")  --brace_count;
+		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || (prev == "}" && curr == "{"))
 			return true;
-		}
-		else if (i && ((curr == "{" && prev == "}") || (prev == "}" && curr == "{"))  )
-		{
-			return true;
-		}
-		else if (i && ((curr == "{" && prev == "{") || (prev == "{" && curr == "{"))  )
-		{
-			return true;
-		}
 	}
 	return brace_count != 0;
 }
 
-bool is_valid_level_one_directive(const Token &token)
+bool SyntaxError::is_valid_level_one_directive(const Token &token)
 {
 	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" };
 	int i = 0;
-	for(; i <= 7; i++)
+	for(; i < 8; i++)
 	{
 		if (token.get_directive() == level_one_directives[i])
 			return true;
@@ -67,84 +54,85 @@ bool is_valid_level_one_directive(const Token &token)
 	return false;
 }
 
-bool check_if_port_is_valid(const std::string &param)
+bool SyntaxError::check_if_port_is_valid(const std::string &param)
 {
-	int result;
+	int port;
 	const int MAX_PORT_NUMBER = 65535;
 	for (int i = 0; i < param.size();i++)
 	{
-		if (!std::isalnum(param[i]))
+		if (!std::isdigit(param[i]))
 			return false;
 	}
 	std::stringstream ss(param);
-	ss >> result;
-	if (ss.fail() || result > MAX_PORT_NUMBER)
-		return false;
+	ss >> port;
+	return !ss.fail() && port >= 0 && port <= 65535;
+}
+
+bool SyntaxError::validateLevelZeroDirective(const Token& token)
+{
+	return (token.get_directive() != "server" || token.get_params_length() );
+}
+
+bool SyntaxError::validateLevelOneDirective(const Token& token)
+{
+	std::string directive = token.get_directive();
+	std::vector<std::string> params = token.get_params();
+	if (!this->is_valid_level_one_directive(directive))
+		return true;
+	if (directive == "listen")
+	{
+		if (params.size() != 1)
+			return true;
+		if (!check_if_port_is_valid(params[0]))
+			return true;
+	}
+	if (directive == "host")
+	{
+		if (params.size())
+			return true;
+		// check if it is a valid url or valid IPV4 ip
+		return is_valid_ip(params[0]);
+	}
+	return false;
+}
+
+bool SyntaxError::is_valid_url(const std::string &url)
+{
 	return true;
 }
 
-const std::vector<Token>create_subtokens(const std::vector<Token>&tokens, size_t start)
+bool SyntaxError::is_valid_ip(const std::string &ip)
 {
-	size_t counter = 1;
-	size_t i = 0;
-	if (i >= tokens.size())
-		return std::vector<Token>();
-	std::vector<Token>subtokens;
-	while (i < tokens.size() && counter)
-	{
-		std::string directive = tokens[i].get_directive() ;
-		counter += (directive == "}") + (-1 * (directive == "{")) ;
-		subtokens.push_back(tokens[i]);
-		i++;
-	}
-	return subtokens;
-}
+	if (ip.empty())
+		return false;
+	int number;
 
-bool checkSimenticErrorLevelOne(const std::vector<Token>&tokens, int &level, size_t &i) 
-{
-	int index = 0;
-	if (tokens.empty())
-		return true;
-	/* while (i < tokens.size()) */
-	/* { */
-	/* 	if (!is_valid_level_one_directive(tokens[i]) && !is_stop_word(tokens[i].get_directive())) */
-	/* 		return true; */
-	/* 	if (tokens[i].get_directive() == "{" || tokens[i].get_directive() == "}" ) */
-	/* 	{ */
-	/* 		level+= (tokens[i].get_directive() == "{") + (-1 * (tokens[i].get_directive() == "}")); */
-	/* 		i++; */
-	/* 		checkSimenticErrorLevelOne(create_subtokens(tokens, i), level, i); */
-	/* 	} */
-	/* 	if (tokens[i].get_directive() == "listen") */
-	/* 	{ */
-	/* 		if (tokens[i].get_params_length() != 1) */
-	/* 			return true; */
-	/* 	} */
-	/* 	i++; */
-	/* } */
-	level = 0;
-	std::string directive;
-	while (i < tokens.size())
+	std::vector<std::string>expressions;
+	size_t pos =0, i = 0, point_counter = 0, number_counter = 0;
+	std::cout << i << "\n";
+	while (i < ip.size())
 	{
-		directive = tokens[i].get_directive(); 
-		if (is_stop_word(directive)) 
-		{
-			level+= (tokens[i].get_directive() == "{") + (-1 * (tokens[i].get_directive() == "}"));
-			i++;
-	 	}
-		/* tokens[i].set_level(level); */
-		i++;
+		pos = ip.find(".", i);
+		std::string expression = ip.substr(i, pos - i);
+		std::cout << expression << "\n";
+		expressions.push_back(expression);
+		std::stringstream ss(expression);
+		ss >> number;
+		if (ss.fail() || number < 0 || 255 < number)
+			return false;
+		i = pos + 1;
 	}
-	return false;
+	return expressions.size() == 4;
 }
 
 bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
 {
 	size_t i = 0;
 	size_t tokens_size = tokens.size();
+	std::string directive;
+	int directive_index;
 	if (tokens.empty())
 		return true;
-	std::string directive;
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
@@ -152,7 +140,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		if (is_stop_word(directive)) 
 		{
 			level += (directive == "{") + (-1 * (directive == "}"));
-			/* std::cout << "level:" << level << "\n"; */
 			i++;
 			continue;
 	 	}
@@ -161,34 +148,19 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		switch (level)
 		{
 			case 0:
-				if (directive != "server" || tokens[i].get_params_length() )
+				if (this->validateLevelOneDirective(tokens[i]))
 					return true;
-			break;
+				break;
 			case 1:
-			if (!is_valid_level_one_directive(directive))
-			{
-				std::cout << directive << "|\n";
-				return false;
-			}
-			break;
+				if (validateLevelOneDirective(tokens[i]))
+					return true;
+				break;
 			case 2:
 				break;
 			default: 
+				// invalid nested level
 				return true;
 		}
-
-		/* if (level == 0) */
-		/* { */
-		/* 	if (directive != "server" || tokens[i].get_params_length() ) */
-		/* 		return true; */
-		/* } */
-		/* else if (level == 1) */
-		/* { */
-		/* } */
-		/* else if (level == 3) */
-		/* { */
-		/* 	return true; */
-		/* } */
 		i++;
 	}
 	return false;

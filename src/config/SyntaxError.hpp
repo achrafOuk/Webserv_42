@@ -12,8 +12,16 @@ class SyntaxError
 	    ~SyntaxError();
 
 	    // This function is called during parsing to check and possibly  syntax errors.
-	    bool checkSyntax(const std::vector<Token>&tokens);
-	    bool checkSimenticError(std::vector<Token>&tokens, int &level) ;
+	    bool checkSyntax(const std::vector<Token>& tokens);
+	    bool checkSimenticError(std::vector<Token>& tokens, int &level) ;
+	    bool validateLevelZeroDirective(const Token& token);
+	    bool validateLevelOneDirective(const Token& token);
+
+	    bool is_valid_level_one_directive(const Token &token);
+	    bool is_valid_url(const std::string &url);
+	    bool is_valid_ip(const std::string &ip);
+	    bool check_if_port_is_valid(const std::string &param);
+
 };
 
 #endif 
