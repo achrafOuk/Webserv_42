@@ -106,21 +106,20 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 	if (ip.empty())
 		return false;
 	int number;
-
 	std::vector<std::string>expressions;
 	size_t pos =0, i = 0, point_counter = 0, number_counter = 0;
-	std::cout << i << "\n";
-	while (i < ip.size())
+	std::string expression;
+	std::stringstream ss(ip);
+	while (std::getline(ss, expression, '.'))
 	{
-		pos = ip.find(".", i);
-		std::string expression = ip.substr(i, pos - i);
-		std::cout << expression << "\n";
-		expressions.push_back(expression);
-		std::stringstream ss(expression);
-		ss >> number;
-		if (ss.fail() || number < 0 || 255 < number)
+		std::stringstream conv(expression);
+		if (expression.empty())
 			return false;
-		i = pos + 1;
+		int result;
+		conv >> result ;
+		if (ss.fail() || number < 0 || 255 < number || expressions.size() > 4)
+			return false;
+		expressions.push_back(expression);
 	}
 	return expressions.size() == 4;
 }
