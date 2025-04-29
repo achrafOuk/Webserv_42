@@ -58,14 +58,11 @@ bool SyntaxError::check_if_port_is_valid(const std::string &param)
 {
 	int port;
 	const int MAX_PORT_NUMBER = 65535;
-	for (int i = 0; i < param.size();i++)
-	{
-		if (!std::isdigit(param[i]))
-			return false;
-	}
+	if (!is_string_alnum(param))
+		return false;
 	std::stringstream ss(param);
 	ss >> port;
-	return !ss.fail() && port >= 0 && port <= 65535;
+	return !ss.fail() && port >= 0 && port <= MAX_PORT_NUMBER;
 }
 
 bool SyntaxError::validateLevelZeroDirective(const Token& token)
@@ -88,15 +85,63 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	}
 	else if (directive == "host")
 	{
-		if (params.size() || !is_valid_ip(params[0]))
+		if (params.size() != 1)
+			return true;
+		if (!is_valid_ip(params[0]))
 			return true;
 	}
 	else if (directive == "server_name")
 	{
-		if (params.size() != 1 || !is_valid_url(params[0]))
+		if (params.size() != 1)
+			return true;
+		if (!is_valid_url(params[0]))
 			return true;
 	}
-	return false;
+	else if (directive == "error_page")
+	{
+		if (params.size() < 2)
+			return false;
+		int i = 0;
+		while (i < params.size() - 1)
+		{
+			if (!is_string_alnum(params[i]))
+				return false;
+			int page;
+			std::stringstream ss(params[i]);
+			ss >> page;
+			if (ss.fail() || (page < 100 || 599))
+				return false;
+		}
+	}
+	else if (directive == "client_max_body_size")
+	{
+		if (params.size() != 1)
+			return false;
+		if (!is_string_alnum(params[0]))
+			return false;
+		std::stringstream ss(params[0]);
+		int result;
+		ss >> result;
+		if (ss.fail())
+			return false;
+	}
+	else if (directive == "root")
+	{
+		if (params.size() != 1)
+			return false;
+	}
+	else if (directive == "index")
+	{
+		if (params.size() != 1)
+			return false;
+		for (int i=0; i < params.size();i++)
+		{
+			size_t pos;
+			if ((pos = params[i].find('/')) != std::string::npos)
+				return false;
+		}
+	}
+	return true;
 }
 
 bool SyntaxError::is_valid_url(const std::string &url)

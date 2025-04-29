@@ -87,3 +87,13 @@ bool extract_and_validate_protocol(const std::string &url, size_t &i)
 	}
 	return true;
 }
+
+bool is_string_alnum(const std::string &param)
+{
+	for (int i = 0; i < param.size();i++)
+	{
+		if (!std::isdigit(param[i]))
+			return false;
+	}
+	return true;
+}

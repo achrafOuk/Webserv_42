@@ -53,5 +53,4 @@ Parsing::Parsing(std::string const &file_path)
 
 Parsing::~Parsing()
 {
-
 }
