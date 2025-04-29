@@ -37,3 +37,53 @@ std::vector<std::string>split(std::string text)
 	}
 	return result;
 }
+
+bool has_illegal_chars(const std::string &url)
+{
+    char illegal_domain_chars[] = {
+    ' ', '!', '"', '#', '$', '%', '&', '\'', '(', ')',
+    '*', ',', ';', '<', '=', '>', '?',
+    '[', '\\', ']', '^', '`', '{', '|', '}', '~',0
+     };
+    size_t i = 0;
+    size_t j = 0;
+
+    while (url[i])
+    {
+	    j = 0;
+	    while (illegal_domain_chars[j])
+	    {
+		    if (url[i] == illegal_domain_chars[j] )
+		    {
+			    return true;
+		    }
+		    j++;
+	    }
+	    i++;
+    }
+    return false;
+}
+
+bool is_valid_subdomain(const std::string &url)
+{
+	size_t url_size = url.size();
+	return url_size && url_size <= 63 && url[0] != '-' && url[url_size - 1] != '-';
+}
+
+bool is_valid_protocol(const std::string &url)
+{
+	return url == "http" || url == "https";
+}
+
+bool extract_and_validate_protocol(const std::string &url, size_t &i)
+{
+	size_t pos = 0;
+	// extract url protocol
+	if ((pos = url.find("://")) != std::string::npos)
+	{
+		if (!is_valid_protocol(url.substr(0, pos)))
+			return false;
+		i = pos + 3;
+	}
+	return true;
+}

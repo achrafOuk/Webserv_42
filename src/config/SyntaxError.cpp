@@ -86,19 +86,53 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 		if (!check_if_port_is_valid(params[0]))
 			return true;
 	}
-	if (directive == "host")
+	else if (directive == "host")
 	{
-		if (params.size())
+		if (params.size() || !is_valid_ip(params[0]))
 			return true;
-		// check if it is a valid url or valid IPV4 ip
-		return is_valid_ip(params[0]);
+	}
+	else if (directive == "server_name")
+	{
+		if (params.size() != 1 || !is_valid_url(params[0]))
+			return true;
 	}
 	return false;
 }
 
 bool SyntaxError::is_valid_url(const std::string &url)
 {
-	return true;
+		size_t url_size = url.size();
+	if (has_illegal_chars(url) || url_size > 253)
+		return false;
+	size_t i = 0;
+	size_t pos = 0;
+	// extract url protocol
+	if (!extract_and_validate_protocol(url, i))
+	{
+		return false;
+	}
+	size_t points_counter = 0;
+	size_t word_counter = 0;
+	size_t stop = 0;
+	// check illegal characters in domain name
+	if (url.find(":",i) != std::string::npos || url.find("/",i) != std::string::npos)
+		return false;
+	while (i < url.size())
+	{
+		pos = i;
+		while (pos < url.size() && (std::isalpha(url[pos]) || url[pos] == '-'))
+			pos++;
+		std::string substr = (pos != url.size()) ? url.substr(i, pos - i) : url.substr(i);
+		std::cout << substr << "\n";
+		if (!is_valid_subdomain((substr)))
+			return false;
+		if (substr.size() != 0)
+			word_counter++;
+		if (url[pos] == '.') points_counter++;
+		i = pos;
+		i++;
+	}
+	return  (word_counter == points_counter + 1);
 }
 
 bool SyntaxError::is_valid_ip(const std::string &ip)
