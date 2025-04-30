@@ -16,6 +16,7 @@ class SyntaxError
 	    bool checkSimenticError(std::vector<Token>& tokens, int &level) ;
 	    bool validateLevelZeroDirective(const Token& token);
 	    bool validateLevelOneDirective(const Token& token);
+	    bool validateLevelTwoDirective(const Token& token, bool is_cgi_location);
 
 	    bool is_valid_level_one_directive(const Token &token);
 	    bool is_valid_url(const std::string &url);

@@ -180,6 +180,43 @@ bool SyntaxError::is_valid_url(const std::string &url)
 	return  (word_counter == points_counter + 1);
 }
 
+bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_location)
+{
+    static const std::string file_location_tokens[] = {"root", "autoindex", "allow_method", "index", "return", "alias"};
+    static const std::string cgi_tokens[] = {"root", "cgi_path", "cgi_ext"};
+
+    const std::string* tokens = NULL;
+    size_t token_count = 0;
+
+    if (is_cgi_location) 
+    {
+        tokens = cgi_tokens;
+        token_count = sizeof(cgi_tokens) / sizeof(cgi_tokens[0]);
+    } else 
+    {
+        tokens = file_location_tokens;
+        token_count = sizeof(file_location_tokens) / sizeof(file_location_tokens[0]);
+    }
+    size_t i = 0;
+    for (;i < token_count; i++) 
+    {
+        if (tokens[i] == token.get_directive())
+		break;
+    }
+/* autoindex on;                   # turn on/off directory listing */
+/* allow_methods POST GET;         # allowed methods in location, GET only by default */
+    std::string directive = token.get_directive();
+    std::vector<std::string>params = token.get_params();
+    if (params.size())
+	    return false;
+    if (directive == "autoindex")
+    {
+	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
+		    return false;
+    }
+    return i != token_count;
+}
+
 bool SyntaxError::is_valid_ip(const std::string &ip)
 {
 	if (ip.empty())
