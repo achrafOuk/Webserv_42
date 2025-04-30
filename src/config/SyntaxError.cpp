@@ -181,10 +181,25 @@ bool SyntaxError::is_valid_url(const std::string &url)
 	return  (word_counter == points_counter + 1) || (word_counter !=0 && points_counter == 0);
 }
 
+
+bool SyntaxError::is_valid_directory_path(const std::string &path)
+{
+	if (path.empty() || path[0] != '/')
+		return false;
+	std::string valid_chars = "-_./";
+	for(size_t i=0;i < path.size();i++)
+	{
+		if (!std::isalnum(path[i]) && valid_chars.find(path[i]) == std::string::npos)
+			return false;
+
+	}
+	return true;
+}
+
 bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_location)
 {
     static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
-    static const std::string cgi_tokens[] = {"root", "cgi_path", "cgi_ext", "allow_methods"};
+    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -198,6 +213,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
         tokens = file_location_tokens;
         token_count = sizeof(file_location_tokens) / sizeof(file_location_tokens[0]);
     }
+    // check if directive exist in the block
     std::string directive = token.get_directive();
     size_t i = 0;
     for (;i < token_count; i++) 
@@ -226,7 +242,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
             methods.insert("HEAD");
             methods.insert("PUT");
             methods.insert("OPTIONS");
-	    std::set<std::string> found_methods ;
+	    std::set<std::string> found_methods;
 	    for (int i =0; i < params.size(); ++i)
 	    {
 		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
@@ -234,24 +250,53 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
 		    found_methods.insert(params[i]);
 	    }
     }
-    // else if (directive == "return")
-    // {
-	    // if (params.size() == 1 || !is_string_alnum(params[0]))
-		    // return true;
-	    // std::stringstream ss(params[0]);
-	    // int httpstatus;
-	    // if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
-		    // return true;
-	    // std::string redirect_to = params[1];
-	    // if (redirect_to.find("/") != 0 || redirect_to.find("http://") != 0 || redirect_to.find("https://") != 0)
-		    // return true;
-	    // if (redirect_to[0] != '/')
-	    // {
-		    // if (!this->is_valid_url(redirect_to))
-			    // return true;
-	    // }
-    // }
+
+    else if (directive == "return")
+    {
+	    if (params.size() == 1 || !is_string_alnum(params[0]))
+		    return true;
+	    std::stringstream ss(params[0]);
+	    int httpstatus;
+	    ss >> httpstatus;
+	    if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
+		    return true;
+	    std::string redirect_to = params[1];
+	    if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
+		    return true;
+	    if (redirect_to[0] != '/' && !this->is_valid_url(redirect_to))
+		    return true;
+    }
+    else if (directive == "cgi_path")
+    {
+	    for (int i=0; i < token.get_params_length(); i++)
+	    {
+		    if (!this->is_valid_directory_path(token.get_params()[i]))
+			    return true;
+	    }
+    }
+    else if (directive == "cgi_ext")
+    {
+	    for (int i=0; i < token.get_params_length(); i++)
+	    {
+		    if (!this->is_valid_extention(token.get_params()[i]))
+			    return true;
+	    }
+    }
     return false;
+}
+
+bool SyntaxError::is_valid_extention(const std::string &extention)
+{
+	if (extention.empty() || extention[0] != '.')
+		return false;
+	std::string allowed_strs = "_.-";
+	for(size_t i=1; i < extention.size();i++)
+	{
+		if (!std::isalnum(extention[i]) && allowed_strs.find(extention[i]) == std::string::npos)
+			return false;
+	}
+	return true;
+
 }
 
 bool SyntaxError::is_valid_ip(const std::string &ip)

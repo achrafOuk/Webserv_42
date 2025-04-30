@@ -26,7 +26,6 @@ class Token
 		void set_params(const std::vector<std::string>& prms);
 		void add_param(const std::string& param);
 		void clear_params();
-
 		~Token();
 };
 
