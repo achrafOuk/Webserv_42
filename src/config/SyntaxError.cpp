@@ -14,6 +14,7 @@
 #include "../utils/utils.hpp"
 #include <cctype>
 #include <iostream>
+#include <set>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -203,17 +204,28 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
         if (tokens[i] == token.get_directive())
 		break;
     }
-/* autoindex on;                   # turn on/off directory listing */
-/* allow_methods POST GET;         # allowed methods in location, GET only by default */
+
     std::string directive = token.get_directive();
     std::vector<std::string>params = token.get_params();
-    if (params.size())
+    if (params.empty())
 	    return false;
     if (directive == "autoindex")
     {
 	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
 		    return false;
     }
+    else if (directive == "allow_methods")
+    {
+	    std::set<std::string> methods = {"POST", "GET" , "DELETE" , "HEAD" , "PUT" , "OPTIONS"};
+	    std::set<std::string> found_methods = {};
+	    for (int i =0; i < params.size(); ++i)
+	    {
+		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
+			    return false;
+		    found_methods.insert(params[i]);
+	    }
+    }
+    
     return i != token_count;
 }
 
