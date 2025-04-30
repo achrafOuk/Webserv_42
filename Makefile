@@ -1,10 +1,13 @@
 COMPILER=c++
-FLAGS=-Wall -Wextra -Werror -std=c++98
+# FLAGS=-Wall -Wextra -Werror -std=c++98 -fsanitize=address
+FLAGS=-std=c++98 -fsanitize=address
+
 NAME=webserv
 
-FILES = AForm.cpp Bureaucrat.cpp main.cpp PresidentialPardonForm.cpp RobotomyRequestForm.cpp ShrubberyCreationForm.cpp
+FILES = main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/utils/utils.cpp
 
-HEADERS = AForm.hpp Bureaucrat.hpp PresidentialPardonForm.hpp RobotomyRequestForm.hpp ShrubberyCreationForm.hpp
+HEADERS = src/config/CommentRemover.hpp src/config/Parsing.hpp src/config/SyntaxError.hpp src/config/Token.hpp src/config/Tokenizer.hpp src/utils/utils.hpp
+
 OBJ= $(FILES:.cpp=.o)
 
 all: $(NAME)

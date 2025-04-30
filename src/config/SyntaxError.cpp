@@ -101,48 +101,49 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	else if (directive == "error_page")
 	{
 		if (params.size() < 2)
-			return false;
+			return true;
 		int i = 0;
 		while (i < params.size() - 1)
 		{
 			if (!is_string_alnum(params[i]))
-				return false;
+				return true;
 			int page;
 			std::stringstream ss(params[i]);
 			ss >> page;
-			if (ss.fail() || (page < 100 || 599))
-				return false;
+			if (ss.fail() || (page < 100 || 599 < page))
+				return true;
+			i++;
 		}
 	}
 	else if (directive == "client_max_body_size")
 	{
 		if (params.size() != 1)
-			return false;
+			return true;
 		if (!is_string_alnum(params[0]))
-			return false;
+			return true;
 		std::stringstream ss(params[0]);
 		int result;
 		ss >> result;
 		if (ss.fail())
-			return false;
+			return true;
 	}
 	else if (directive == "root")
 	{
 		if (params.size() != 1)
-			return false;
+			return true;
 	}
 	else if (directive == "index")
 	{
 		if (params.size() != 1)
-			return false;
+			return true;
 		for (int i=0; i < params.size();i++)
 		{
 			size_t pos;
 			if ((pos = params[i].find('/')) != std::string::npos)
-				return false;
+				return true;
 		}
 	}
-	return true;
+	return false;
 }
 
 bool SyntaxError::is_valid_url(const std::string &url)
@@ -169,7 +170,6 @@ bool SyntaxError::is_valid_url(const std::string &url)
 		while (pos < url.size() && (std::isalpha(url[pos]) || url[pos] == '-'))
 			pos++;
 		std::string substr = (pos != url.size()) ? url.substr(i, pos - i) : url.substr(i);
-		std::cout << substr << "\n";
 		if (!is_valid_subdomain((substr)))
 			return false;
 		if (substr.size() != 0)
@@ -178,13 +178,13 @@ bool SyntaxError::is_valid_url(const std::string &url)
 		i = pos;
 		i++;
 	}
-	return  (word_counter == points_counter + 1);
+	return  (word_counter == points_counter + 1) || (word_counter !=0 && points_counter == 0);
 }
 
 bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_location)
 {
-    static const std::string file_location_tokens[] = {"root", "autoindex", "allow_method", "index", "return", "alias"};
-    static const std::string cgi_tokens[] = {"root", "cgi_path", "cgi_ext"};
+    static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
+    static const std::string cgi_tokens[] = {"root", "cgi_path", "cgi_ext", "allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -198,42 +198,66 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
         tokens = file_location_tokens;
         token_count = sizeof(file_location_tokens) / sizeof(file_location_tokens[0]);
     }
+    std::string directive = token.get_directive();
     size_t i = 0;
     for (;i < token_count; i++) 
     {
-        if (tokens[i] == token.get_directive())
+        if (tokens[i] == directive)
 		break;
     }
+    if (i == token_count)
+	    return true;
 
-    std::string directive = token.get_directive();
+    directive = token.get_directive();
     std::vector<std::string>params = token.get_params();
     if (params.empty())
-	    return false;
+	    return true;
     if (directive == "autoindex")
     {
 	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
-		    return false;
+		    return true;
     }
     else if (directive == "allow_methods")
     {
-	    std::set<std::string> methods = {"POST", "GET" , "DELETE" , "HEAD" , "PUT" , "OPTIONS"};
-	    std::set<std::string> found_methods = {};
+	    std::set<std::string> methods;
+	    methods.insert("POST");
+            methods.insert("GET");
+            methods.insert("DELETE");
+            methods.insert("HEAD");
+            methods.insert("PUT");
+            methods.insert("OPTIONS");
+	    std::set<std::string> found_methods ;
 	    for (int i =0; i < params.size(); ++i)
 	    {
 		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
-			    return false;
+			    return true;
 		    found_methods.insert(params[i]);
 	    }
     }
-    
-    return i != token_count;
+    // else if (directive == "return")
+    // {
+	    // if (params.size() == 1 || !is_string_alnum(params[0]))
+		    // return true;
+	    // std::stringstream ss(params[0]);
+	    // int httpstatus;
+	    // if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
+		    // return true;
+	    // std::string redirect_to = params[1];
+	    // if (redirect_to.find("/") != 0 || redirect_to.find("http://") != 0 || redirect_to.find("https://") != 0)
+		    // return true;
+	    // if (redirect_to[0] != '/')
+	    // {
+		    // if (!this->is_valid_url(redirect_to))
+			    // return true;
+	    // }
+    // }
+    return false;
 }
 
 bool SyntaxError::is_valid_ip(const std::string &ip)
 {
 	if (ip.empty())
 		return false;
-	int number;
 	std::vector<std::string>expressions;
 	size_t pos =0, i = 0, point_counter = 0, number_counter = 0;
 	std::string expression;
@@ -243,9 +267,8 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 		std::stringstream conv(expression);
 		if (expression.empty())
 			return false;
-		int result;
-		conv >> result ;
-		if (ss.fail() || number < 0 || 255 < number || expressions.size() > 4)
+		int result; conv >> result ;
+		if (ss.fail() || result < 0 || 255 < result || expressions.size() > 4)
 			return false;
 		expressions.push_back(expression);
 	}
@@ -258,6 +281,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 	size_t tokens_size = tokens.size();
 	std::string directive;
 	int directive_index;
+	bool is_cgi_location = false;
 	if (tokens.empty())
 		return true;
 	while (i < tokens_size)
@@ -272,10 +296,17 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 	 	}
 		tokens[i].set_level(level);
 		directive = tokens[i].get_directive(); 
+		if (directive == "location" )
+		{
+			if (tokens[i].get_params().size() && tokens[i].get_params()[0] == "cgi-bin")
+				is_cgi_location = true;
+			else
+				is_cgi_location = false;
+		}
 		switch (level)
 		{
 			case 0:
-				if (this->validateLevelOneDirective(tokens[i]))
+				if (this->validateLevelZeroDirective(tokens[i]))
 					return true;
 				break;
 			case 1:
@@ -283,6 +314,8 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 					return true;
 				break;
 			case 2:
+				if (validateLevelTwoDirective(tokens[i], is_cgi_location))
+					return true;
 				break;
 			default: 
 				// invalid nested level
