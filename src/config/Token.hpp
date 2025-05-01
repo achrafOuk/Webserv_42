@@ -16,13 +16,13 @@ class Token
 		// Getters
 		size_t get_directive_length() const;
 		size_t get_params_length() const;
+		int get_level() const;
 		const std::string& get_directive() const;
 		const std::vector<std::string>& get_params() const;
 		void set_level(int level);
 
 		// Setters
 		void set_directive(const std::string& dir);
-		int get_level();
 		void set_params(const std::vector<std::string>& prms);
 		void add_param(const std::string& param);
 		void clear_params();

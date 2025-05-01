@@ -26,7 +26,7 @@ void Token::set_level(int level)
 	this->level = level;
 }
 
-int Token::get_level()
+int Token::get_level() const
 {
 	return this->level;
 }
@@ -66,3 +66,5 @@ void Token::clear_params()
 {
 	params.clear();
 }
+
+

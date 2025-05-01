@@ -18,7 +18,8 @@ class SyntaxError
 	    bool validateLevelZeroDirective(const Token& token);
 	    bool validateLevelOneDirective(const Token& token);
 	    bool validateLevelTwoDirective(const Token& token);
-	    bool is_direcitve_is_duplicate(const Token& token, std::set<std::string>&directives_set);
+	    bool find_duplicate_directives(const std::vector<Token>& token);
+
 
 	    bool is_valid_level_one_directive(const Token &token);
 	    bool is_valid_level_two_directive(const Token &token, bool is_cgi_location);

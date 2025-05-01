@@ -13,6 +13,7 @@
 #include "SyntaxError.hpp"
 #include "../utils/utils.hpp"
 #include <cctype>
+#include <cstddef>
 #include <iostream>
 #include <set>
 #include <sstream>
@@ -319,17 +320,46 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 	return expressions.size() == 4;
 }
 
-
-bool SyntaxError::is_direcitve_is_duplicate(const Token& token, std::set<std::string>&directives_set)
+bool is_duplicate(const std::vector<Token>& token)
 {
-	std::string directive = token.get_directive();
-	if (directives_set.size() && directives_set.find(directive) != directives_set.end())
+	size_t i=0;
+	for (i=0; i < token.size();++i)
 	{
-		std::cout << directive << "\n";
-		return true;
+		size_t j =0;
+		for (; j < token.size();++j)
+		{
+			if (i != j || is_stop_word(token[i].get_directive()))
+				continue;
+			if (token[i].get_directive() == token[j].get_directive() && token[i].get_level() == token[j].get_level())
+				return true;
+		}
 	}
-	directives_set.insert(directive);
 	return false;
+}
+
+
+bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
+{
+	size_t pos = 0;
+	size_t end = token.size();
+	std::vector<Token>directives;
+	size_t i=0;
+	for (i=0;i< token.size();++i)
+	{
+		size_t j=i + 1;
+		for (;j<token.size();++j)
+		{
+			if (token[j].get_directive() == "server")
+			{
+				std::cout<< j<<":" << token[j].get_directive()<<"\n";
+				std::vector<Token> tokens(token.begin() + i + 1, token.begin() + j - 1);
+				if (is_duplicate(token))
+					return true;
+				i = j;
+			}
+		}
+	}
+	return  (end != token.size() && is_duplicate(token));
 }
 
 bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
@@ -340,15 +370,12 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 	bool is_cgi_location = false;
 	if (tokens.empty())
 		return true;
-	std::set <std::string>directives_set;
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
 		// update the level of each token
 		if (is_stop_word(directive)) 
 		{
-			if (level == -((directive == "{") + (-1 * (directive == "}"))))
-				directives_set.clear();
 			level += (directive == "{") + (-1 * (directive == "}"));
 			i++;
 			continue;
@@ -369,9 +396,8 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 					return true;
 				break;
 			case 1:
+
 				if (!this->is_valid_level_one_directive(tokens[i]))
-					return true;
-				if (this->is_direcitve_is_duplicate(tokens[i], directives_set))
 					return true;
 
 				// if (validateLevelOneDirective(tokens[i]))
@@ -380,8 +406,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 			case 2:
 				if (!this->is_valid_level_two_directive(tokens[i], is_cgi_location))
 					    return true;
-				if (this->is_direcitve_is_duplicate(tokens[i], directives_set))
-					return false;
 				// if (validateLevelTwoDirective(tokens[i], is_cgi_location))
 				// 	return true;
 				break;
@@ -391,6 +415,9 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		}
 		i++;
 	}
+	if (this->find_duplicate_directives(tokens))
+		return true;
+
 	return false;
 }
 
