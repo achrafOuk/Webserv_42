@@ -8,10 +8,10 @@ Tokenizer::Tokenizer()
 
 void Tokenizer::extract_tokens(std::string& line, size_t line_count)
 {
+	(void)line_count;
     size_t start = 0;
     size_t end = 0;
     // remove comments before retriving the tokens
-    size_t stop_words_pos = 0;
     std::string token;
     while (start < line.size())
     {
@@ -33,7 +33,7 @@ std::vector<Token> Tokenizer::join_tokens(void)
 {
 	std::vector<Token>tokens;
 
-	int i = 0;
+	size_t i = 0;
 	while (i < this->tokens.size())
 	{
 		Token token;

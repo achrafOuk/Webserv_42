@@ -4,6 +4,7 @@
 #include "Token.hpp"
 #include <string>
 #include <vector>
+#include <set>
 
 class SyntaxError 
 {
@@ -16,9 +17,11 @@ class SyntaxError
 	    bool checkSimenticError(std::vector<Token>& tokens, int &level) ;
 	    bool validateLevelZeroDirective(const Token& token);
 	    bool validateLevelOneDirective(const Token& token);
-	    bool validateLevelTwoDirective(const Token& token, bool is_cgi_location);
+	    bool validateLevelTwoDirective(const Token& token);
+	    bool is_direcitve_is_duplicate(const Token& token, std::set<std::string>&directives_set);
 
 	    bool is_valid_level_one_directive(const Token &token);
+	    bool is_valid_level_two_directive(const Token &token, bool is_cgi_location);
 	    bool is_valid_url(const std::string &url);
 	    bool is_valid_extention(const std::string &url);
 	    bool is_valid_directory_path(const std::string &path);

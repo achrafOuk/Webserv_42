@@ -35,8 +35,8 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 	{
 		curr = tokens[i].get_directive();
 		prev = i ? tokens[i-1].get_directive() : "";
-		if (curr == "}") ++brace_count;
-		else if (curr == "{")  --brace_count;
+		if (curr == "{") ++brace_count;
+		else if (curr == "}")  --brace_count;
 		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || (prev == "}" && curr == "{"))
 			return true;
 	}
@@ -46,13 +46,42 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 bool SyntaxError::is_valid_level_one_directive(const Token &token)
 {
 	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" };
-	int i = 0;
-	for(; i < 8; i++)
+	size_t i = 0;
+	size_t directives_length = sizeof(level_one_directives) / sizeof(std::string);
+	for(; i < directives_length; i++)
 	{
 		if (token.get_directive() == level_one_directives[i])
 			return true;
 	}
 	return false;
+}
+
+bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
+{
+ static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
+    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "allow_methods"};
+
+    const std::string* tokens = NULL;
+    size_t token_count = 0;
+
+    if (is_cgi_location) 
+    {
+        tokens = cgi_tokens;
+        token_count = sizeof(cgi_tokens) / sizeof(cgi_tokens[0]);
+    } else 
+    {
+        tokens = file_location_tokens;
+        token_count = sizeof(file_location_tokens) / sizeof(file_location_tokens[0]);
+    }
+    // check if directive exist in the block
+    std::string directive = token.get_directive();
+    size_t i = 0;
+    for (;i < token_count; i++) 
+    {
+        if (tokens[i] == directive)
+		break;
+    }
+    return i != token_count;
 }
 
 bool SyntaxError::check_if_port_is_valid(const std::string &param)
@@ -75,8 +104,6 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 {
 	std::string directive = token.get_directive();
 	std::vector<std::string> params = token.get_params();
-	if (!this->is_valid_level_one_directive(directive))
-		return true;
 	if (directive == "listen")
 	{
 		if (params.size() != 1)
@@ -102,7 +129,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() < 2)
 			return true;
-		int i = 0;
+		size_t i = 0;
 		while (i < params.size() - 1)
 		{
 			if (!is_string_alnum(params[i]))
@@ -136,7 +163,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() != 1)
 			return true;
-		for (int i=0; i < params.size();i++)
+		for (size_t i=0; i < params.size();i++)
 		{
 			size_t pos;
 			if ((pos = params[i].find('/')) != std::string::npos)
@@ -160,7 +187,6 @@ bool SyntaxError::is_valid_url(const std::string &url)
 	}
 	size_t points_counter = 0;
 	size_t word_counter = 0;
-	size_t stop = 0;
 	// check illegal characters in domain name
 	if (url.find(":",i) != std::string::npos || url.find("/",i) != std::string::npos)
 		return false;
@@ -196,35 +222,9 @@ bool SyntaxError::is_valid_directory_path(const std::string &path)
 	return true;
 }
 
-bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_location)
+bool SyntaxError::validateLevelTwoDirective(const Token& token)
 {
-    static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
-    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "allow_methods"};
-
-    const std::string* tokens = NULL;
-    size_t token_count = 0;
-
-    if (is_cgi_location) 
-    {
-        tokens = cgi_tokens;
-        token_count = sizeof(cgi_tokens) / sizeof(cgi_tokens[0]);
-    } else 
-    {
-        tokens = file_location_tokens;
-        token_count = sizeof(file_location_tokens) / sizeof(file_location_tokens[0]);
-    }
-    // check if directive exist in the block
     std::string directive = token.get_directive();
-    size_t i = 0;
-    for (;i < token_count; i++) 
-    {
-        if (tokens[i] == directive)
-		break;
-    }
-    if (i == token_count)
-	    return true;
-
-    directive = token.get_directive();
     std::vector<std::string>params = token.get_params();
     if (params.empty())
 	    return true;
@@ -243,7 +243,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
             methods.insert("PUT");
             methods.insert("OPTIONS");
 	    std::set<std::string> found_methods;
-	    for (int i =0; i < params.size(); ++i)
+	    for (size_t i =0; i < params.size(); ++i)
 	    {
 		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
 			    return true;
@@ -268,7 +268,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
     }
     else if (directive == "cgi_path")
     {
-	    for (int i=0; i < token.get_params_length(); i++)
+	    for (size_t i=0; i < token.get_params_length(); i++)
 	    {
 		    if (!this->is_valid_directory_path(token.get_params()[i]))
 			    return true;
@@ -276,7 +276,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token, bool is_cgi_loca
     }
     else if (directive == "cgi_ext")
     {
-	    for (int i=0; i < token.get_params_length(); i++)
+	    for (size_t i=0; i < token.get_params_length(); i++)
 	    {
 		    if (!this->is_valid_extention(token.get_params()[i]))
 			    return true;
@@ -304,7 +304,6 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 	if (ip.empty())
 		return false;
 	std::vector<std::string>expressions;
-	size_t pos =0, i = 0, point_counter = 0, number_counter = 0;
 	std::string expression;
 	std::stringstream ss(ip);
 	while (std::getline(ss, expression, '.'))
@@ -320,28 +319,43 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 	return expressions.size() == 4;
 }
 
+
+bool SyntaxError::is_direcitve_is_duplicate(const Token& token, std::set<std::string>&directives_set)
+{
+	std::string directive = token.get_directive();
+	if (directives_set.size() && directives_set.find(directive) != directives_set.end())
+	{
+		std::cout << directive << "\n";
+		return true;
+	}
+	directives_set.insert(directive);
+	return false;
+}
+
 bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
 {
 	size_t i = 0;
 	size_t tokens_size = tokens.size();
 	std::string directive;
-	int directive_index;
 	bool is_cgi_location = false;
 	if (tokens.empty())
 		return true;
+	std::set <std::string>directives_set;
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
 		// update the level of each token
 		if (is_stop_word(directive)) 
 		{
+			if (level == -((directive == "{") + (-1 * (directive == "}"))))
+				directives_set.clear();
 			level += (directive == "{") + (-1 * (directive == "}"));
 			i++;
 			continue;
 	 	}
 		tokens[i].set_level(level);
 		directive = tokens[i].get_directive(); 
-		if (directive == "location" )
+		if (directive == "location")
 		{
 			if (tokens[i].get_params().size() && tokens[i].get_params()[0] == "cgi-bin")
 				is_cgi_location = true;
@@ -355,12 +369,21 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 					return true;
 				break;
 			case 1:
-				if (validateLevelOneDirective(tokens[i]))
+				if (!this->is_valid_level_one_directive(tokens[i]))
 					return true;
+				if (this->is_direcitve_is_duplicate(tokens[i], directives_set))
+					return true;
+
+				// if (validateLevelOneDirective(tokens[i]))
+				// 	return true;
 				break;
 			case 2:
-				if (validateLevelTwoDirective(tokens[i], is_cgi_location))
-					return true;
+				if (!this->is_valid_level_two_directive(tokens[i], is_cgi_location))
+					    return true;
+				if (this->is_direcitve_is_duplicate(tokens[i], directives_set))
+					return false;
+				// if (validateLevelTwoDirective(tokens[i], is_cgi_location))
+				// 	return true;
 				break;
 			default: 
 				// invalid nested level

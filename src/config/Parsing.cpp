@@ -33,20 +33,10 @@ Parsing::Parsing(std::string const &file_path)
     if ( syntaxerror.checkSyntax(tokens))
     {
 	    std::cout << "syntax error in the file" << "\n";
+	    return ;
     }
     int llevel=0;
-    std::cout <<  syntaxerror.checkSimenticError(tokens, llevel) << "\n";
-    /* if ( syntaxerror.checkSimenticError(tokens,0, 0)) */
-    /* { */
-	    /* std::cout << "simentic error\n" << "\n"; */
-    /* } */
-
-
-    /* // send a proper message in this case */
-    /* if (syntaxerror.checkSyntax(join_tokens)) */
-    /* { */
-	    /* std::cout << "syntax error in the file" << "\n"; */
-    /* } */
+    std::cout << syntaxerror.checkSimenticError(tokens, llevel) << "\n";
 }
 
 
