@@ -15,6 +15,15 @@
 #include "ServerHost.hpp"
 #include <cstring> // for memset, bzero, etc.
 
+ServerHost::ServerHost(): host("127.0.0.1"), port("80")
+{
+	// this->host
+}
+
+ServerHost::~ServerHost()
+{
+}
+
 ServerHost::ServerHost(const char *hostname, const char *port)
 {
    this->host = (hostname == NULL) ? "localhost" : hostname;
@@ -91,7 +100,3 @@ int ServerHost::get_socket_fd()
     return this->listener_socket;
 }
 
-ServerHost::~ServerHost() 
-{
-//    close(this->listener_socket);
-}

@@ -3,10 +3,8 @@ COMPILER=c++
 FLAGS=-std=c++98 -fsanitize=address -g
 
 NAME=webserv
-
-FILES = main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/utils/utils.cpp
-
-HEADERS = src/config/CommentRemover.hpp src/config/Parsing.hpp src/config/SyntaxError.hpp src/config/Token.hpp src/config/Tokenizer.hpp src/utils/utils.hpp
+FILES=main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp
+FILES=main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp
 
 OBJ= $(FILES:.cpp=.o)
 

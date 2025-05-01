@@ -59,7 +59,8 @@ void Server::run_server()
 	if (this->sockets.size() == 0)
 	{
 		std::cerr << "cannot listen to any host\n";
-		exit(0);
+		return ;
+		// exit(0);
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
@@ -121,7 +122,7 @@ void Server::run_server()
 						"HTTP/1.1 404 NOT_FOUND\r\n"
 						"Content-Type: text/html; charset=UTF-8\r\n"
 						"Server: HyperServer\r\n"
-						"Content-Length: " + std::to_string(body.length()) + "\r\n"
+						"Content-Length:0\r\n"
 						"Connection: close\r\n"
 						"\r\n" + body;
 						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
