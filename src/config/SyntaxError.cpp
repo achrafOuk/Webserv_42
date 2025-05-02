@@ -60,7 +60,7 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
  static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
-    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "allow_methods"};
+    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -320,18 +320,28 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 	return expressions.size() == 4;
 }
 
-bool is_duplicate(const std::vector<Token>& token)
+
+bool SyntaxError::is_duplicate(const std::vector<Token>& token)
 {
 	size_t i=0;
+
 	for (i=0; i < token.size();++i)
 	{
-		size_t j =0;
+		std::string directive =token[i].get_directive(); 
+		if (is_stop_word(directive) || directive == "error_page" || directive == "location")
+			continue;
+		size_t j = 0;
 		for (; j < token.size();++j)
 		{
-			if (i != j || is_stop_word(token[i].get_directive()))
+			if (i == j)
 				continue;
-			if (token[i].get_directive() == token[j].get_directive() && token[i].get_level() == token[j].get_level())
+			if (directive == token[j].get_directive() && token[i].get_level() == token[j].get_level())
+			{
+				std::cout << token[i].get_params()[0] << "\n";
+				std::cout << token[j].get_params()[0] << "\n";
+				std::cout << token[i].get_level() << ":" << token[j].get_level() << "\n";
 				return true;
+			}
 		}
 	}
 	return false;
@@ -351,15 +361,18 @@ bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
 		{
 			if (token[j].get_directive() == "server")
 			{
-				std::cout<< j<<":" << token[j].get_directive()<<"\n";
 				std::vector<Token> tokens(token.begin() + i + 1, token.begin() + j - 1);
-				if (is_duplicate(token))
+				if (this->is_duplicate(token))
+				{
+					std::cout << token[j].get_directive() << "\n";
 					return true;
+				}
 				i = j;
+				end = j -1;
 			}
 		}
 	}
-	return  (end != token.size() && is_duplicate(token));
+	return end == token.size() && is_duplicate(token);
 }
 
 bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
@@ -415,6 +428,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		}
 		i++;
 	}
+	// std::
 	if (this->find_duplicate_directives(tokens))
 		return true;
 
