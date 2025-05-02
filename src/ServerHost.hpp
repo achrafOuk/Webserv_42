@@ -14,49 +14,52 @@
 #include <vector>
 #include <map>
 
-// class LocationConfig
-// {
-// 	private:
-// 		LocationConfig();
-// 	private:
-// 		std::string url;
-// 		bool autoindex;
-// 		std::string index;
-// 		std::string alias;
-// 		std::vector<std::string>allowed_methods;
-// 		std::map<int, std::string>redirections_pages;
-// };
-
-// class CgiConfig
-// {
-// 	private:
-// 		CgiConfig();
-// 	private:
-// 		std::map<std::string, std::string>cgi;
-// 		std::vector<std::string>allowed_methods;
-// };
-
 class ServerHost
 {
 	public:
 		ServerHost();
 		ServerHost(const char *hostname, const char *port);
 		void get_listner_socket(const char *hostname, const char *port);
-		std::string& get_hostname();
 		void create_socket_fd();
-		int get_socket_fd();
+
+		// Existing getters
+		std::string& get_hostname();
 		std::string& get_port();
+		int get_socket_fd();
+
+		// New Getters
+		std::string& get_server_name();
+		std::string& get_index_file();
+		std::string& get_root_folder();
+		std::map<int, std::string>& get_error_pages();
+		int get_client_max_body_size() const;
+		bool get_has_error_in_config() const;
+
+		// Setters
+		void set_hostname(const std::string& hostname);
+		void set_port(const std::string& port);
+		void set_server_name(const std::string& name);
+		void set_index_file(const std::string& file);
+		void set_root_folder(const std::string& folder);
+		void set_error_pages(const std::map<int, std::string>& pages);
+		void set_client_max_body_size(int size);
+		void set_has_error_in_config(bool has_error);
+		void set_socket_fd(int fd);
+
 		~ServerHost();
+
 	private:
 		std::string host;
 		std::string port;
 		std::string server_name;
 		std::string index_file;
 		std::string root_folder;
-		std::map<int, std::string>error_pages;
+		std::map<int, std::string> error_pages;
 		int client_max_body_size;
+		bool has_error_in_config;
 		int listener_socket;
 		// LocationConfig location_config;
 		// CgiConfig cgi_config;
 };
+
 #endif

@@ -106,7 +106,7 @@ void Server::run_server()
 						std::string line;
 						std::string body;
 						buff[bytes - 1] = 0;
-						std::ifstream page("/home/aoukouho/Desktop/Webserv_42/html_files/404.html");
+						std::ifstream page("./html_files/404.html");
 						if (!page)
 						{
 							std::cerr << "cannot find the file\n";

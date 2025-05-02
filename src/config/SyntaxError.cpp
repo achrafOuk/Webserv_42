@@ -428,10 +428,8 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		}
 		i++;
 	}
-	// std::
 	if (this->find_duplicate_directives(tokens))
 		return true;
-
 	return false;
 }
 

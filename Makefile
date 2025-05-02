@@ -1,10 +1,12 @@
 COMPILER=c++
 # FLAGS=-Wall -Wextra -Werror -std=c++98 -fsanitize=address
-FLAGS=-std=c++98 -fsanitize=address -g
+FLAGS=-std=c++98 -g #-fsanitize=address -g
 
 NAME=webserv
-FILES=main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp
-FILES=main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp
+FILES=main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp src/config/ServerHostFactory.cpp
+
+HEADERS=src/CgiConfig.hpp src/config/CommentRemover.hpp src/config/Parsing.hpp src/config/ServerHostFactory.hpp src/config/SyntaxError.hpp src/config/Token.hpp src/config/Tokenizer.hpp src/LocationConfig.hpp src/ServerHost.hpp src/Server.hpp src/utils/utils.hpp
+
 
 OBJ= $(FILES:.cpp=.o)
 

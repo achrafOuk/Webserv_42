@@ -15,10 +15,11 @@
 #include "ServerHost.hpp"
 #include <cstring> // for memset, bzero, etc.
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80")
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false)
 {
 	// this->host
 }
+
 
 ServerHost::~ServerHost()
 {
@@ -100,3 +101,66 @@ int ServerHost::get_socket_fd()
     return this->listener_socket;
 }
 
+
+// Getters
+
+std::string& ServerHost::get_server_name() {
+	return server_name;
+}
+
+std::string& ServerHost::get_index_file() {
+	return index_file;
+}
+
+std::string& ServerHost::get_root_folder() {
+	return root_folder;
+}
+
+std::map<int, std::string>& ServerHost::get_error_pages() {
+	return error_pages;
+}
+
+int ServerHost::get_client_max_body_size() const {
+	return client_max_body_size;
+}
+
+bool ServerHost::get_has_error_in_config() const {
+	return has_error_in_config;
+}
+
+// Setters
+void ServerHost::set_hostname(const std::string& hostname) {
+	host = hostname;
+}
+
+void ServerHost::set_port(const std::string& p) {
+	port = p;
+}
+
+void ServerHost::set_server_name(const std::string& name) {
+	server_name = name;
+}
+
+void ServerHost::set_index_file(const std::string& file) {
+	index_file = file;
+}
+
+void ServerHost::set_root_folder(const std::string& folder) {
+	root_folder = folder;
+}
+
+void ServerHost::set_error_pages(const std::map<int, std::string>& pages) {
+	error_pages = pages;
+}
+
+void ServerHost::set_client_max_body_size(int size) {
+	client_max_body_size = size;
+}
+
+void ServerHost::set_has_error_in_config(bool has_error) {
+	has_error_in_config = has_error;
+}
+
+void ServerHost::set_socket_fd(int fd) {
+	listener_socket = fd;
+}

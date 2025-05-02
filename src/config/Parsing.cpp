@@ -5,6 +5,7 @@
 #include <fstream>
 #include <cstdlib>
 #include "CommentRemover.hpp"
+#include "ServerHostFactory.hpp"
 #include "SyntaxError.hpp"
 #include "Tokenizer.hpp"
 
@@ -28,17 +29,28 @@ Parsing::Parsing(std::string const &file_path)
         CommentRemover::remove_comment(line);
 	tokenizer.extract_tokens(line, line_count++);
     }
-    std::vector<Token> tokens = tokenizer.join_tokens();
+    this->tokens = tokenizer.join_tokens();
 
     if ( syntaxerror.checkSyntax(tokens))
     {
-	    std::cout << "syntax error in the file" << "\n";
+	    std::cerr << "syntax error in the file" << "\n";
 	    return ;
     }
-    int llevel=0;
-    std::cout << syntaxerror.checkSimenticError(tokens, llevel) << "\n";
+    int level=0;
+    if (syntaxerror.checkSimenticError(tokens, level))
+    {
+	    std::cerr << "simentic error\n";
+	    return ;
+    }
+    ServerHostFactory servers_hosts;
+    servers_hosts.servers_hosts(tokens);
+    // std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>tokens)
 }
 
+std::vector<Token>& Parsing::get_vector()
+{
+	return this->tokens;
+}
 
 Parsing::~Parsing()
 {
