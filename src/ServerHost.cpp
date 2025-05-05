@@ -171,3 +171,14 @@ void ServerHost::set_has_error_in_config(bool has_error) {
 void ServerHost::set_socket_fd(int fd) {
 	this->listener_socket = fd;
 }
+
+LocationConfig& ServerHost::get_location_config()
+{
+	return this->location_config;
+}
+
+CgiConfig& ServerHost::get_cgi_config()
+{
+	return this->cgi_config;
+}
+

@@ -8,7 +8,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 
 	if (tokens.empty())
 		return servers;
-
 	size_t i = 0;
 	std::string directive;
 	std::vector<std::string>params;
@@ -84,7 +83,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 					serverhost->set_root_folder(params[0]);
 				break;
 			case 2:
-				if ( serverhost->get_has_error_in_config() ||checker.validateLevelTwoDirective(tokens[i]))
+				if (serverhost->get_has_error_in_config() ||checker.validateLevelTwoDirective(tokens[i]))
 				{
 					serverhost->set_has_error_in_config(true);
 					i++;

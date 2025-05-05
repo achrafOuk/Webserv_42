@@ -23,7 +23,6 @@ class CgiConfig
 		void setCgi(const std::map<std::string, std::string>& cgi_map);
 		void setAllowedMethods(const std::vector<std::string>& methods);
 
-		// Optional: adders
 		void addCgiInterpreter(const std::string& ext, const std::string& path);
 		void addAllowedMethod(const std::string& method);
 

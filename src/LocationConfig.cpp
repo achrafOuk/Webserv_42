@@ -43,10 +43,14 @@ void LocationConfig::setAlias(const std::string& a) {
 	alias = a;
 }
 
-void LocationConfig::setAllowedMethods(const std::vector<std::string>& methods) {
-	allowed_methods = methods;
+void LocationConfig::addAllowedMethod(const std::string& method )
+{
+	this->allowed_methods.push_back(method);
 }
 
-void LocationConfig::setRedirectionsPages(const std::map<int, std::string>& pages) {
-	redirections_pages = pages;
+void LocationConfig::addRedirectionPage(int http_code, const std::string& page )
+{
+	this->redirections_pages[http_code] = page;
 }
+
+

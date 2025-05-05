@@ -13,6 +13,8 @@
 #include <fstream>
 #include <vector>
 #include <map>
+#include "LocationConfig.hpp"
+#include "CgiConfig.hpp"
 
 class ServerHost
 {
@@ -34,6 +36,8 @@ class ServerHost
 		std::map<int, std::string>& get_error_pages();
 		int get_client_max_body_size() const;
 		bool get_has_error_in_config() const;
+		LocationConfig& get_location_config();
+		CgiConfig& get_cgi_config();
 
 		// Setters
 		void set_hostname(const std::string& hostname);
@@ -46,7 +50,6 @@ class ServerHost
 		void set_client_max_body_size(int size);
 		void set_has_error_in_config(bool has_error);
 		void set_socket_fd(int fd);
-
 		~ServerHost();
 
 	private:
@@ -59,8 +62,8 @@ class ServerHost
 		int client_max_body_size;
 		bool has_error_in_config;
 		int listener_socket;
-		// LocationConfig location_config;
-		// CgiConfig cgi_config;
+		LocationConfig location_config;
+		CgiConfig cgi_config;
 };
 
 #endif

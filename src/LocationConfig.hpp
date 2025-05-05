@@ -21,8 +21,8 @@ class LocationConfig
 		void setAutoIndex(bool ai);
 		void setIndex(const std::string& idx);
 		void setAlias(const std::string& a);
-		void setAllowedMethods(const std::vector<std::string>& methods);
-		void setRedirectionsPages(const std::map<int, std::string>& pages);
+		void addAllowedMethod(const std::string& method );
+		void addRedirectionPage(int http_code, const std::string& page );
 	private:
 		std::string url;
 		bool autoindex;
