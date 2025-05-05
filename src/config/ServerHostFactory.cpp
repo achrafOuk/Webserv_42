@@ -21,6 +21,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 	size_t tokens_size = tokens.size();
 	while (i < tokens_size)
 	{
+		// std::cout << i << "\n";
 		directive = tokens[i].get_directive(); 
 		if (is_stop_word(directive)) 
 		{
@@ -28,11 +29,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 			i++;
 			continue;
 	 	}
-		if (i!= 0 && servers.size() && servers.back().get_has_error_in_config())
-		{
-			i++;
-			continue;
-		}
 		tokens[i].set_level(level);
 		directive = tokens[i].get_directive(); 
 		if (directive == "location")
@@ -54,13 +50,13 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 			case 1:
 				if (serverhost->get_has_error_in_config() || checker.validateLevelOneDirective(tokens[i]))
 				{
+					std::cout << "error\n";
 					serverhost->set_has_error_in_config(true);
 					i++;
 					continue;
 				}
 				if (directive == "host")
 				{
-					// std::cout << params[0] << "\n";
 					serverhost->set_hostname(params[0]);
 				}
 				else if (directive == "listen")
@@ -77,10 +73,18 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						serverhost->set_error_page(code, page);
 					}
 				}
-				std::cout << serverhost->get_hostname() << ":port:" << serverhost->get_port() << "\n";
+				else if (directive == "client_max_body_size")
+				{
+					int size = string_to_int(params[0]);
+					serverhost->set_client_max_body_size(size);
+				}
+				else if (directive == "index")
+					serverhost->set_index_file(params[0]);
+				else if (directive == "root")
+					serverhost->set_root_folder(params[0]);
 				break;
 			case 2:
-				if (checker.validateLevelTwoDirective(tokens[i]))
+				if ( serverhost->get_has_error_in_config() ||checker.validateLevelTwoDirective(tokens[i]))
 				{
 					serverhost->set_has_error_in_config(true);
 					i++;
