@@ -1,5 +1,4 @@
 #pragma once
-
 #include <vector>
 #include <iostream>
 #include <fstream>
@@ -32,4 +31,3 @@ class LocationConfig
 		std::vector<std::string>allowed_methods;
 		std::map<int, std::string>redirections_pages;
 };
-

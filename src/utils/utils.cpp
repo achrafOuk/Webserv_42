@@ -2,6 +2,7 @@
 #include "utils.hpp"
 #include <cctype>
 #include <iostream>
+#include <sstream>
 
 bool is_stop_word(const std::string& token)
 {
@@ -96,4 +97,13 @@ bool is_string_alnum(const std::string &param)
 			return false;
 	}
 	return true;
+}
+
+int	string_to_int(const std::string &param)
+{
+	int result;
+	std::stringstream ss(param);
+
+	ss >> result;
+	return result;
 }

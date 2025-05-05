@@ -42,6 +42,7 @@ class ServerHost
 		void set_index_file(const std::string& file);
 		void set_root_folder(const std::string& folder);
 		void set_error_pages(const std::map<int, std::string>& pages);
+		void set_error_page(int error, const std::string& page);
 		void set_client_max_body_size(int size);
 		void set_has_error_in_config(bool has_error);
 		void set_socket_fd(int fd);

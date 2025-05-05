@@ -133,34 +133,41 @@ void ServerHost::set_hostname(const std::string& hostname) {
 	host = hostname;
 }
 
-void ServerHost::set_port(const std::string& p) {
-	port = p;
+void ServerHost::set_port(const std::string& p) 
+{
+	this->port = p;
+	// std::cout << this->port << "\n";
 }
 
 void ServerHost::set_server_name(const std::string& name) {
-	server_name = name;
+	this->server_name = name;
 }
 
 void ServerHost::set_index_file(const std::string& file) {
-	index_file = file;
+	this->index_file = file;
 }
 
 void ServerHost::set_root_folder(const std::string& folder) {
-	root_folder = folder;
+	this->root_folder = folder;
 }
 
 void ServerHost::set_error_pages(const std::map<int, std::string>& pages) {
-	error_pages = pages;
+	this->error_pages = pages;
+}
+
+void ServerHost::set_error_page(int error, const std::string& page)
+{
+	this->error_pages[error] = page;
 }
 
 void ServerHost::set_client_max_body_size(int size) {
-	client_max_body_size = size;
+	this->client_max_body_size = size;
 }
 
 void ServerHost::set_has_error_in_config(bool has_error) {
-	has_error_in_config = has_error;
+	this->has_error_in_config = has_error;
 }
 
 void ServerHost::set_socket_fd(int fd) {
-	listener_socket = fd;
+	this->listener_socket = fd;
 }
