@@ -1,6 +1,7 @@
 #include "src/Server.hpp"
 #include "src/ServerHost.hpp"
 #include "src/config/Parsing.hpp"
+#include "src/config/ServerHostFactory.hpp"
 #include "src/utils/utils.hpp"
 
 
@@ -11,6 +12,9 @@ int main(int argc, char **argv)
 
     // load config file and parse it
     Parsing parse("../Webserv_42/config/default.config");
+    ServerHostFactory servers_hosts;
+    servers_hosts.servers_hosts(parse.get_tokens());
+
     // run server and wait for respone
     // Server server;
 

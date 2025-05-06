@@ -30,7 +30,6 @@ Parsing::Parsing(std::string const &file_path)
 	tokenizer.extract_tokens(line, line_count++);
     }
     this->tokens = tokenizer.join_tokens();
-
     if ( syntaxerror.checkSyntax(tokens))
     {
 	    std::cerr << "syntax error in the file" << "\n";
@@ -42,8 +41,6 @@ Parsing::Parsing(std::string const &file_path)
 	    std::cerr << "simentic error\n";
 	    return ;
     }
-    ServerHostFactory servers_hosts;
-    servers_hosts.servers_hosts(tokens);
 }
 
 std::vector<Token>& Parsing::get_tokens()

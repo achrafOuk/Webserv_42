@@ -375,6 +375,9 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 	size_t tokens_size = tokens.size();
 	std::string directive;
 	bool is_cgi_location = false;
+
+	size_t cgi_paths = 0; 
+	size_t cgi_extentions = 0;
 	if (tokens.empty())
 		return true;
 	while (i < tokens_size)
@@ -399,17 +402,35 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		switch (level)
 		{
 			case 0:
+				cgi_paths = 0; 
+				cgi_extentions = 0;
 				if (this->validateLevelZeroDirective(tokens[i]))
 					return true;
 				break;
 			case 1:
-
 				if (!this->is_valid_level_one_directive(tokens[i]))
 					return true;
 				break;
 			case 2:
 				if (!this->is_valid_level_two_directive(tokens[i], is_cgi_location))
 					    return true;
+				if (is_cgi_location)
+				{
+					if (directive == "cgi_ext")
+					{
+						cgi_extentions = i;
+					}
+					else if (directive == "cgi_path")
+					{
+						cgi_paths = i;
+					}
+					if (cgi_paths && cgi_extentions && tokens[cgi_paths].get_params().size() != tokens[cgi_extentions].get_params().size())
+					{
+						std::cout << tokens[cgi_paths].get_params().size() << ":" << tokens[cgi_extentions].get_params().size() << "\n";
+						return true;
+					}
+					
+				}
 				break;
 			default: 
 				// invalid nested level

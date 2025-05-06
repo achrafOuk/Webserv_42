@@ -5,7 +5,6 @@
 std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>tokens)
 {
 	std::vector<ServerHost>servers;
-
 	if (tokens.empty())
 		return servers;
 	size_t i = 0;
@@ -13,7 +12,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 	std::vector<std::string>params;
 	bool is_cgi_location = false;
 	SyntaxError checker;
-
 	int level = 0;
 
 	ServerHost serverhost;
@@ -147,7 +145,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						else if (directive == "return")
 						{
 							std::string page = params[params.size() - 1];
-							for (size_t j=0; j< params.size() - 1 ;++j)
+							for (size_t j=0; j< params.size() - 1;++j)
 							{
 								serverhost->get_last_location_config()
 								->addRedirectionPage(string_to_int(params[j]), page);
