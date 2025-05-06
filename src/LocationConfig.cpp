@@ -43,6 +43,10 @@ void LocationConfig::setAlias(const std::string& a) {
 	alias = a;
 }
 
+void LocationConfig::setRoot(const std::string& root) {
+	this->root = root;
+}
+
 void LocationConfig::addAllowedMethod(const std::string& method )
 {
 	this->allowed_methods.push_back(method);

@@ -10,5 +10,5 @@ class Parsing
     public:
         Parsing(std::string const &file_path);
         ~Parsing();
-	std::vector<Token>&get_vector();
+	std::vector<Token>&get_tokens();
 };

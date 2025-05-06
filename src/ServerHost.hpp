@@ -36,7 +36,9 @@ class ServerHost
 		std::map<int, std::string>& get_error_pages();
 		int get_client_max_body_size() const;
 		bool get_has_error_in_config() const;
-		LocationConfig& get_location_config();
+		void add_new_location_config();
+		LocationConfig* get_last_location_config();
+		// LocationConfig& get_location_config();
 		CgiConfig& get_cgi_config();
 
 		// Setters
@@ -62,7 +64,8 @@ class ServerHost
 		int client_max_body_size;
 		bool has_error_in_config;
 		int listener_socket;
-		LocationConfig location_config;
+		// vector here
+		std::vector<LocationConfig> location_config;
 		CgiConfig cgi_config;
 };
 

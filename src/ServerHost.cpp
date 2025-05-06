@@ -13,6 +13,7 @@
 // ServerHost.cpp
 
 #include "ServerHost.hpp"
+#include "LocationConfig.hpp"
 #include <cstring> // for memset, bzero, etc.
 
 ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false)
@@ -172,9 +173,14 @@ void ServerHost::set_socket_fd(int fd) {
 	this->listener_socket = fd;
 }
 
-LocationConfig& ServerHost::get_location_config()
+void ServerHost::add_new_location_config()
 {
-	return this->location_config;
+	this->location_config.push_back(LocationConfig());
+}
+
+LocationConfig* ServerHost::get_last_location_config()
+{
+	return &this->location_config.back();
 }
 
 CgiConfig& ServerHost::get_cgi_config()

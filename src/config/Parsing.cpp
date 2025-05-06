@@ -44,10 +44,9 @@ Parsing::Parsing(std::string const &file_path)
     }
     ServerHostFactory servers_hosts;
     servers_hosts.servers_hosts(tokens);
-    // std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>tokens)
 }
 
-std::vector<Token>& Parsing::get_vector()
+std::vector<Token>& Parsing::get_tokens()
 {
 	return this->tokens;
 }

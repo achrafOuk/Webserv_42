@@ -17,10 +17,11 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 	int level = 0;
 
 	ServerHost serverhost;
+	size_t cgi_paths = 0; 
+	size_t cgi_extentions = 0;
 	size_t tokens_size = tokens.size();
 	while (i < tokens_size)
 	{
-		// std::cout << i << "\n";
 		directive = tokens[i].get_directive(); 
 		if (is_stop_word(directive)) 
 		{
@@ -42,14 +43,14 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 		switch (level)
 		{
 			case 0:
+				cgi_paths = 0; 
+				cgi_extentions = 0;
 				servers.push_back(ServerHost());
 				serverhost = &servers.back();
-				std::cout << "push new server\n";
 				break;
 			case 1:
 				if (serverhost->get_has_error_in_config() || checker.validateLevelOneDirective(tokens[i]))
 				{
-					std::cout << "error\n";
 					serverhost->set_has_error_in_config(true);
 					i++;
 					continue;
@@ -78,9 +79,17 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 					serverhost->set_client_max_body_size(size);
 				}
 				else if (directive == "index")
-					serverhost->set_index_file(params[0]);
+				{
+					for (size_t j =0; j < params.size(); j++)
+						serverhost->set_index_file(params[j]);
+				}
 				else if (directive == "root")
 					serverhost->set_root_folder(params[0]);
+				else if (directive == "location" && !is_cgi_location)
+				{						
+					serverhost->add_new_location_config();
+					serverhost->get_last_location_config()->setUrl(params[0]);
+				}
 				break;
 			case 2:
 				if (serverhost->get_has_error_in_config() ||checker.validateLevelTwoDirective(tokens[i]))
@@ -88,6 +97,63 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 					serverhost->set_has_error_in_config(true);
 					i++;
 					continue;
+				}
+				if (is_cgi_location)
+				{
+					if (directive == "cgi_allow_methods")
+					{
+						for (size_t j =0; j < params.size();j++)
+							serverhost->get_cgi_config().addAllowedMethod(params[j]);
+					}
+					else if (directive == "cgi_ext")
+					{
+						cgi_extentions = i;
+					}
+					else if (directive == "cgi_path")
+					{
+						cgi_paths = i;
+					}
+					if (cgi_extentions != cgi_paths)
+					{
+						if (tokens[cgi_paths].get_params().size() != tokens[cgi_extentions].get_params().size())
+						{
+							serverhost->set_has_error_in_config(true);
+							i++;
+							continue;
+						}
+						for (size_t i = 0; i <tokens[cgi_paths].get_params().size(); ++i)
+						{
+							std::string path = tokens[cgi_paths].get_params()[i];
+							std::string extention = tokens[cgi_paths].get_params()[i];
+							serverhost->get_cgi_config().addCgiInterpreter(extention, path);
+						}
+					}
+					else
+					{
+						if (directive == "root")
+							serverhost->get_last_location_config()->setRoot(params[0]);
+						else if (directive == "autoindex")
+						{
+							bool autoindex = params[0] == "on" ? 1 : 0;
+							serverhost->get_last_location_config()->setAutoIndex(autoindex);
+						}
+						else if (directive == "allow_methods")
+						{
+							for (size_t j=0; j< params.size();++j)
+								serverhost->get_last_location_config()->addAllowedMethod(params[j]);
+						}
+						else if (directive == "alias")
+								serverhost->get_last_location_config()->setAlias(params[0]);
+						else if (directive == "return")
+						{
+							std::string page = params[params.size() - 1];
+							for (size_t j=0; j< params.size() - 1 ;++j)
+							{
+								serverhost->get_last_location_config()
+								->addRedirectionPage(string_to_int(params[j]), page);
+							}
+						}
+					}
 				}
 				break;
 		}

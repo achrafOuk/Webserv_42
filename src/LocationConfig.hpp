@@ -20,6 +20,7 @@ class LocationConfig
 		void setUrl(const std::string& u);
 		void setAutoIndex(bool ai);
 		void setIndex(const std::string& idx);
+		void setRoot(const std::string& root);
 		void setAlias(const std::string& a);
 		void addAllowedMethod(const std::string& method );
 		void addRedirectionPage(int http_code, const std::string& page );
@@ -27,6 +28,7 @@ class LocationConfig
 		std::string url;
 		bool autoindex;
 		std::string index;
+		std::string root;
 		std::string alias;
 		std::vector<std::string>allowed_methods;
 		std::map<int, std::string>redirections_pages;
