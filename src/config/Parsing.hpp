@@ -8,7 +8,6 @@ class Parsing
     private:
         std::vector<Token>tokens;
     public:
-        Parsing(std::string const &file_path);
-        ~Parsing();
+	bool parse_config_file(std::string const &file_path);
 	std::vector<Token>&get_tokens();
 };

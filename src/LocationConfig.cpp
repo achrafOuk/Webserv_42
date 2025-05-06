@@ -1,7 +1,7 @@
 #include "LocationConfig.hpp"
 
 // Constructor
-LocationConfig::LocationConfig() : autoindex(false) {}
+LocationConfig::LocationConfig() : autoindex(false), index("index.html") {}
 
 const std::string& LocationConfig::getUrl() const {
 	return url;

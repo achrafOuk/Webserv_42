@@ -38,8 +38,12 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 		prev = i ? tokens[i-1].get_directive() : "";
 		if (curr == "{") ++brace_count;
 		else if (curr == "}")  --brace_count;
-		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || (prev == "}" && curr == "{"))
+		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || 
+		(prev == "}" && curr == "{"))
+		{
+			std::cerr << "syntax error\n";
 			return true;
+		}
 	}
 	return brace_count != 0;
 }
@@ -164,12 +168,9 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() != 1)
 			return true;
-		for (size_t i=0; i < params.size();i++)
-		{
-			size_t pos;
-			if ((pos = params[i].find('/')) != std::string::npos)
-				return true;
-		}
+		size_t pos;
+		if ((pos = params[0].find('/')) != std::string::npos)
+			return true;
 	}
 	return false;
 }
@@ -328,14 +329,16 @@ bool SyntaxError::is_duplicate(const std::vector<Token>& token)
 	for (i=0; i < token.size();++i)
 	{
 		std::string directive =token[i].get_directive(); 
-		std::cout << directive << "\n";
 		// allowed directive that can be duplicated in a server config
 		if (is_stop_word(directive) || directive == "error_page" || directive == "location")
 			continue;
 		for (size_t j = 0; j < token.size();++j)
 		{
 			if (i != j && directive == token[j].get_directive() && token[j].get_level() == token[i].get_level())
+			{
+				std::cerr << "duplicate directive " << directive << "\n";
 				return true;
+			}
 		}
 	}
 	return false;
@@ -369,6 +372,34 @@ bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
 	return end == token.size() && is_duplicate(token);
 }
 
+bool find_missing_directives(const std::vector<std::pair<std::string,int > >& token)
+{
+	if (token.empty())
+		return false;
+	// std::string directives[] = {"listen", "host","root"};
+	std::vector <std::pair<std::string,int > >directives;
+        directives.push_back(std::make_pair(std::string("listen"), 1));	
+        directives.push_back(std::make_pair(std::string("host"), 1));	
+        directives.push_back(std::make_pair(std::string("root"), 1));	
+        directives.push_back(std::make_pair(std::string("root"), 2));	
+        for (size_t i=0; i < 4;++i)
+	{
+		size_t j=0;
+		for (; j < token.size();++j)
+		{
+			if (directives[i].first == token[j].first && directives[i].second == token[j].second)
+				break;
+		}
+		if (j == token.size())
+		{
+			std::cerr << "missing direcitve:" << directives[i].first << "\n";
+			return true;
+		}
+	}
+	return false;
+}
+
+
 bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
 {
 	size_t i = 0;
@@ -380,6 +411,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 	size_t cgi_extentions = 0;
 	if (tokens.empty())
 		return true;
+	std::vector<std::pair<std::string,int > > mandatory_directives;
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
@@ -402,6 +434,9 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 		switch (level)
 		{
 			case 0:
+				if (find_missing_directives(mandatory_directives))
+					return true;
+				mandatory_directives.clear();
 				cgi_paths = 0; 
 				cgi_extentions = 0;
 				if (this->validateLevelZeroDirective(tokens[i]))
@@ -410,10 +445,22 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 			case 1:
 				if (!this->is_valid_level_one_directive(tokens[i]))
 					return true;
+				if (directive == "listen" || directive == "host" || directive =="root")
+				{
+					std::pair<std::string,int > p(directive, level);
+					mandatory_directives.push_back(p);
+				}
 				break;
 			case 2:
 				if (!this->is_valid_level_two_directive(tokens[i], is_cgi_location))
 					    return true;
+				if (directive =="root")
+				{
+					std::pair<std::string,int > p(directive, level);
+					mandatory_directives.push_back(p);
+				}
+
+
 				if (is_cgi_location)
 				{
 					if (directive == "cgi_ext")
@@ -433,14 +480,11 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 				}
 				break;
 			default: 
-				// invalid nested level
 				return true;
 		}
 		i++;
 	}
-	if (this->find_duplicate_directives(tokens))
-		return true;
-	return false;
+	return this->find_duplicate_directives(tokens) ||  find_missing_directives(mandatory_directives);
 }
 
 SyntaxError::~SyntaxError()

@@ -11,7 +11,14 @@ int main(int argc, char **argv)
 	(void)argv;
 
     // load config file and parse it
-    Parsing parse("../Webserv_42/config/default.config");
+    Parsing parse;
+	// "../Webserv_42/config/default.config"
+    bool has_error = parse.parse_config_file("../Webserv_42/config/default.config");
+    if (has_error)
+    {
+	    return 1;
+	    // exit(1);
+    }
     ServerHostFactory servers_hosts;
     servers_hosts.servers_hosts(parse.get_tokens());
 
