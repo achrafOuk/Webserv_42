@@ -33,6 +33,11 @@ ServerHost::ServerHost(const char *hostname, const char *port)
    this->get_listner_socket(hostname, port);
 }
 
+bool ServerHost::operator<(const ServerHost &other) const
+{
+	return (this->host < other.host && this->port < other.port);
+}
+
 std::string& ServerHost::get_hostname()
 {
 	return this->host;

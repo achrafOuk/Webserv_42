@@ -1,6 +1,20 @@
 #include "ServerHostFactory.hpp"
 #include "../utils/utils.hpp"
 #include "SyntaxError.hpp"
+#include <netdb.h>
+std::vector<ServerHost> filter_duplicate_servers(std::vector<ServerHost>servers)
+{
+	size_t servers_size = servers.size() - 1;
+	std::set<ServerHost> filtered_servers;
+	for (size_t i = servers_size ; i != 0;--i)
+	{
+		filtered_servers.insert(servers[i]);
+	}
+	filtered_servers.insert(servers[0]);
+	std::cout << filtered_servers.size() << "\n";
+	return std::vector<ServerHost>(filtered_servers.begin(),filtered_servers.end());
+}
+
 
 std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>tokens)
 {
@@ -157,5 +171,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 		}
 		i++;
 	}
+	return filter_duplicate_servers(servers);
 	return servers;
 }

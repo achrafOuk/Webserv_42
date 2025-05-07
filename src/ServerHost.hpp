@@ -52,6 +52,7 @@ class ServerHost
 		void set_client_max_body_size(int size);
 		void set_has_error_in_config(bool has_error);
 		void set_socket_fd(int fd);
+		bool operator<(const ServerHost &other) const;
 		~ServerHost();
 
 	private:
