@@ -227,7 +227,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 
 bool SyntaxError::is_valid_url(const std::string &url)
 {
-		size_t url_size = url.size();
+	size_t url_size = url.size();
 	if (has_illegal_chars(url) || url_size > 253)
 		return false;
 	size_t i = 0;
@@ -278,12 +278,18 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
 {
     std::string directive = token.get_directive();
     std::vector<std::string>params = token.get_params();
-    if (params.empty())
-	    return true;
     if (directive == "autoindex")
     {
-	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
-		    return true;
+		if (params.size() != 1)
+		{
+			std::cerr << "[Error] 'autoindex' directive requires exactly one parameter: 'on' or 'off'.\n";
+			return true;
+		}
+		if (params[0] != "on" && params[0] != "off")
+		{
+			std::cerr << "[Error] 'autoindex' directive must be 'on' or 'off', but got: " << params[0] << "\n";
+			return true;
+		}
     }
     else if (directive == "allow_methods")
     {
@@ -297,33 +303,56 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
 	    std::set<std::string> found_methods;
 	    for (size_t i =0; i < params.size(); ++i)
 	    {
-		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
+		    if (methods.find(params[i]) == methods.end()) 			    
+		    {
+			    std::cout << "[Error] Invalid http method in 'allow_methods':" << params[i] << "\n";
 			    return true;
+		    }
+		    if (found_methods.find(params[i]) != found_methods.end())
+		    {
+			    std::cout << "[Error] Duplicate method in 'allow_methods':" << params[i] << "\n";
+			    return true;
+		    }
 		    found_methods.insert(params[i]);
 	    }
     }
 
     else if (directive == "return")
     {
-	    if (params.size() == 1 || !is_string_alnum(params[0]))
+	    if (params.size() < 1 || params.size() > 2)
+	    {
+			std::cerr << "[Error] 'return' directive requires either one or two parameters.\n";
+			return true;
+	    }
+	    if (!is_string_alnum(params[0]))
+	    {
+		    std::cerr << "[Error] Invalid parameter "<< params[0] << " in directive 'return', this parameter must be an integer\n";
 		    return true;
+	    }
 	    std::stringstream ss(params[0]);
 	    int httpstatus;
 	    ss >> httpstatus;
 	    if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
-		    return true;
+	    {
+		   std::cerr << "[Error] 'return' directive status code must be between 100 and 599, but got: " << params[0] << "\n";
+		   return true;
+	    }
 	    std::string redirect_to = params[1];
 	    if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
-		    return true;
-	    if (redirect_to[0] != '/' && !this->is_valid_url(redirect_to))
-		    return true;
+	    {
+		   std::cerr << "[Error] 'return' directive has invalid URL: " << params[1] << "\n";
+		   return true;
+	    }
     }
     else if (directive == "cgi_path")
     {
 	    for (size_t i=0; i < token.get_params_length(); i++)
 	    {
 		    if (!this->is_valid_directory_path(token.get_params()[i]))
-			    return true;
+		    {
+			  std::cerr << "[Error] Invalid directory path in 'cgi_path': " << token.get_params()[i] << "\n";
+			  return true;
+		    }
 	    }
     }
     else if (directive == "cgi_ext")
@@ -331,7 +360,10 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
 	    for (size_t i=0; i < token.get_params_length(); i++)
 	    {
 		    if (!this->is_valid_extention(token.get_params()[i]))
-			    return true;
+		    {
+			  std::cerr << "[Error] Invalid file extension in 'cgi_ext': " << token.get_params()[i] << "\n";
+			 return true;
+		    }
 	    }
     }
     return false;
