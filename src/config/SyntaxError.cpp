@@ -29,7 +29,6 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 	size_t brace_count = 0;
 	if (tokens.empty())
 		return true;
-	
 	std::string curr;
 	std::string prev;
 	for (size_t i = 0; i < tokens.size();i++)
@@ -63,13 +62,14 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 		if (token.get_directive() == level_one_directives[i])
 			return true;
 	}
+	std::cerr << "[ERROR] Invalid directive " << token.get_directive() << "\n";
 	return false;
 }
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
- static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
-    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
+    const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
+    const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -91,7 +91,12 @@ bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_l
         if (tokens[i] == directive)
 		break;
     }
-    return i != token_count;
+    if (i == token_count)
+    {
+	    std::cerr << "[ERROR] Invalid directive " << directive << (is_cgi_location ? " in cgi location\n" : " in regular location\n" );
+	    return false;
+    }
+    return true;
 }
 
 bool SyntaxError::check_if_port_is_valid(const std::string &param)
@@ -305,12 +310,12 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
 	    {
 		    if (methods.find(params[i]) == methods.end()) 			    
 		    {
-			    std::cout << "[Error] Invalid http method in 'allow_methods':" << params[i] << "\n";
+			    std::cerr << "[Error] Invalid http method in 'allow_methods':" << params[i] << "\n";
 			    return true;
 		    }
 		    if (found_methods.find(params[i]) != found_methods.end())
 		    {
-			    std::cout << "[Error] Duplicate method in 'allow_methods':" << params[i] << "\n";
+			    std::cerr << "[Error] Duplicate method in 'allow_methods':" << params[i] << "\n";
 			    return true;
 		    }
 		    found_methods.insert(params[i]);
@@ -418,7 +423,7 @@ bool SyntaxError::is_duplicate(const std::vector<Token>& token)
 		{
 			if (i != j && directive == token[j].get_directive() && token[j].get_level() == token[i].get_level())
 			{
-				std::cerr << "duplicate directive " << directive << "\n";
+				std::cerr << "[ERROR] duplicate directive " << token[j].get_directive() << "\n";
 				return true;
 			}
 		}
@@ -443,7 +448,7 @@ bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
 				std::vector<Token> tokens(token.begin() + i, token.begin() + j - 1);
 				if (this->is_duplicate(tokens))
 				{
-					std::cout << token[j].get_directive() << "\n";
+					std::cerr << "[ERROR] duplicate directive " << token[j].get_directive() << "\n";
 					return true;
 				}
 				i = j;
@@ -451,19 +456,22 @@ bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
 			}
 		}
 	}
-	return end == token.size() && is_duplicate(token);
-}
+        if (end == token.size() && is_duplicate(token)) 
+	{
+		// std::cerr << "[Error] Duplicate directive found in configuration.\n";
+		return true;
+        }
+
+    return false;}
 
 bool find_missing_directives(const std::vector<std::pair<std::string,int > >& token)
 {
 	if (token.empty())
 		return false;
-	// std::string directives[] = {"listen", "host","root"};
 	std::vector <std::pair<std::string,int > >directives;
         directives.push_back(std::make_pair(std::string("listen"), 1));	
         directives.push_back(std::make_pair(std::string("host"), 1));	
         directives.push_back(std::make_pair(std::string("root"), 1));	
-        directives.push_back(std::make_pair(std::string("root"), 2));	
         for (size_t i=0; i < 4;++i)
 	{
 		size_t j=0;
@@ -555,13 +563,14 @@ bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level)
 					}
 					if (cgi_paths && cgi_extentions && tokens[cgi_paths].get_params().size() != tokens[cgi_extentions].get_params().size())
 					{
-						std::cout << tokens[cgi_paths].get_params().size() << ":" << tokens[cgi_extentions].get_params().size() << "\n";
+						std::cerr << "[ERROR] Inmatched cgi paths and cgi extentions\n";
 						return true;
 					}
 					
 				}
 				break;
 			default: 
+				std::cerr << "[ERROR] Invalid block\n";
 				return true;
 		}
 		i++;
