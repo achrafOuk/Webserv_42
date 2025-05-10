@@ -41,11 +41,16 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || 
 		(prev == "}" && curr == "{"))
 		{
-			std::cerr << "syntax error\n";
+			std::cerr << "[ERROR] Syntax error: unexpected sequence '" << prev << " " << curr << "' at token index " << i << "\n";
 			return true;
 		}
 	}
-	return brace_count != 0;
+	if (brace_count != 0)
+        {
+		std::cerr << "[ERROR] Syntax error: unmatched braces, check for missing '{' or '}'\n";
+		return true;
+	}
+        return false;
 }
 
 bool SyntaxError::is_valid_level_one_directive(const Token &token)
@@ -113,66 +118,109 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() != 1)
 		{
+			std::cerr << "[Error] 'listen' directive requires exactly one parameter.\n";
 			return true;
 		}
-		if (!check_if_port_is_valid(params[0]))
+	        if (!check_if_port_is_valid(params[0]))
+		{
+			std::cerr << "[Error] 'server_name' directive has invalid URL: " << params[0] << "\n";
 			return true;
+		}	
 	}
 	else if (directive == "host")
 	{
-		if (params.size() != 1)
+		if (params.size() != 1) 
+		{
+			std::cerr << "[Error] 'host' directive requires exactly one parameter.\n";
 			return true;
-		if (!is_valid_ip(params[0]))
+		}
+		if (!is_valid_ip(params[0])) 
+		{
+			std::cerr << "[Error] 'host' directive has invalid IP address: " << params[0] << "\n";
 			return true;
+		}	
 	}
 	else if (directive == "server_name")
 	{
 		if (params.size() != 1)
+		{
+			std::cerr << "[Error] 'server_name' directive requires at least two parameters.\n";
 			return true;
+		}
 		if (!is_valid_url(params[0]))
+		{
+			std::cerr << "[Error] 'server_name' directive has invalid URL: " << params[0] << "\n";
 			return true;
+		}
 	}
 	else if (directive == "error_page")
 	{
 		if (params.size() < 2)
+		{
+			std::cerr << "[Error] 'error_page' directive requires at least two parameters.\n";
 			return true;
+		}
 		size_t i = 0;
 		while (i < params.size() - 1)
 		{
 			if (!is_string_alnum(params[i]))
+			{
+				std::cerr << "[Error] 'error_page' status code must be alphanumeric: " << params[i] << "\n";
 				return true;
+			}
 			int page;
 			std::stringstream ss(params[i]);
 			ss >> page;
-			if (ss.fail() || (page < 400 || 599 < page))
+			if (ss.fail() || page < 400 || page > 599)
+			{
+				std::cerr << "[Error] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
 				return true;
+			}			
 			i++;
 		}
 	}
 	else if (directive == "client_max_body_size")
 	{
 		if (params.size() != 1)
+		{
+			std::cerr << "[Error] 'client_max_body_size' directive requires exactly one parameter.\n";
 			return true;
+		}
 		if (!is_string_alnum(params[0]))
+		{
+			std::cerr << "[Error] Invalid value for 'client_max_body_size': " << params[0] << "\n";
 			return true;
+		}
 		std::stringstream ss(params[0]);
 		int result;
 		ss >> result;
 		if (ss.fail())
+		{
+			std::cerr << "[Error] Failed to parse 'client_max_body_size' value: " << params[0] << "\n";
 			return true;
+		}
 	}
 	else if (directive == "root")
 	{
 		if (params.size() != 1)
+		{
+			std::cerr << "[Error] 'root' directive requires exactly one parameter.\n";
 			return true;
+		}
 	}
 	else if (directive == "index")
 	{
 		if (params.size() != 1)
+		{
+			std::cerr << "[Error] 'index' directive requires exactly one parameter.\n";
 			return true;
+		}
 		size_t pos;
 		if ((pos = params[0].find('/')) != std::string::npos)
+		{
+			std::cerr << "[Error] 'index' directive has invalid URL: " << params[0] << "\n";
 			return true;
+		}
 	}
 	return false;
 }
