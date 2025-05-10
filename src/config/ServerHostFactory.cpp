@@ -8,10 +8,12 @@ std::vector<ServerHost> filter_duplicate_servers(std::vector<ServerHost>servers)
 	std::set<ServerHost> filtered_servers;
 	for (size_t i = servers_size ; i != 0;--i)
 	{
+		std::cout << "index:" << i << "\n";
 		filtered_servers.insert(servers[i]);
 	}
+	std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
 	filtered_servers.insert(servers[0]);
-	std::cout << filtered_servers.size() << "\n";
+	std::cout << servers_size << ":size:" << filtered_servers.size() << "\n";
 	return std::vector<ServerHost>(filtered_servers.begin(),filtered_servers.end());
 }
 
@@ -58,6 +60,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				cgi_paths = 0; 
 				cgi_extentions = 0;
 				servers.push_back(ServerHost());
+				// std::cout << "create new server host:"<< servers.size() <<"\n";
 				serverhost = &servers.back();
 				break;
 			case 1:
@@ -72,7 +75,9 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 					serverhost->set_hostname(params[0]);
 				}
 				else if (directive == "listen")
+				{
 					serverhost->set_port(params[0]);
+				}
 				else if (directive == "server_name")
 					serverhost->set_server_name(params[0]);
 				else if (directive == "error_page")
@@ -171,6 +176,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 		}
 		i++;
 	}
+	std::cout << "create new server host:"<< servers.size() <<"\n";
 	return filter_duplicate_servers(servers);
-	return servers;
 }

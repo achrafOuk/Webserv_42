@@ -112,7 +112,9 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	if (directive == "listen")
 	{
 		if (params.size() != 1)
+		{
 			return true;
+		}
 		if (!check_if_port_is_valid(params[0]))
 			return true;
 	}
@@ -142,7 +144,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 			int page;
 			std::stringstream ss(params[i]);
 			ss >> page;
-			if (ss.fail() || (page < 100 || 599 < page))
+			if (ss.fail() || (page < 400 || 599 < page))
 				return true;
 			i++;
 		}

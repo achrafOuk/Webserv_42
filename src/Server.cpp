@@ -1,4 +1,5 @@
 #include "Server.hpp" 
+#include "utils/utils.hpp"
 #include <iostream>
 
 Server::Server()
@@ -41,22 +42,24 @@ void Server::run_server()
 	// initial poll fd
 	for(int i = 0; i < this->hosts.size();i++)
 	{
+		this->hosts[i].get_listner_socket();
 		int socket_fd = this->hosts[i].get_socket_fd();
-		fcntl(socket_fd, F_SETFL,  O_NONBLOCK);
 		if (socket_fd != -1)
 		{
+			fcntl(socket_fd, F_SETFL,  O_NONBLOCK);
 			pollfd fd;
 			fd.fd = socket_fd;
 			fd.events = POLLIN;
 			this->polls_fd.push_back(fd);
 			this->sockets.push_back(socket_fd);
+			std::cout << "listening on port: " << this->hosts[i].get_hostname() <<":"<< this->hosts[i].get_port() << "\n";
 		}
 		else
 		{
 			std::cerr << "cannot connect into: " << this->hosts[i].get_hostname() +":"+this->hosts[i].get_port() << "\n";
 		}
 	}
-	if (this->sockets.size() == 0)
+	if (this->sockets.empty())
 	{
 		std::cerr << "cannot listen to any host\n";
 		return ;
@@ -73,6 +76,7 @@ void Server::run_server()
 			int client_fd;
 			if (this->polls_fd[i].revents == POLLIN)
 			{
+				std::cout << "event\n";
 				int listner_socket = is_socket_ready(this->sockets, this->polls_fd[i].fd);
 				if (listner_socket != -1)
 				{
@@ -122,7 +126,7 @@ void Server::run_server()
 						"HTTP/1.1 404 NOT_FOUND\r\n"
 						"Content-Type: text/html; charset=UTF-8\r\n"
 						"Server: HyperServer\r\n"
-						"Content-Length:0\r\n"
+						"Content-Length:" + int_to_string(body.size()) + "\r\n"
 						"Connection: close\r\n"
 						"\r\n" + body;
 						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
@@ -153,3 +157,7 @@ Server::~Server()
 	}
 }
 
+void Server::set_servers_hosts(std::vector<ServerHost> &hosts)
+{
+	this->hosts = hosts;
+}

@@ -107,3 +107,10 @@ int	string_to_int(const std::string &param)
 	ss >> result;
 	return result;
 }
+
+std::string int_to_string(int value)
+{
+    std::stringstream ss;
+    ss << value;
+    return ss.str();
+}

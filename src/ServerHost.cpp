@@ -16,9 +16,9 @@
 #include "LocationConfig.hpp"
 #include <cstring> // for memset, bzero, etc.
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), index_file("index.html")
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), index_file("index.html"),
+	listener_socket(-1)
 {
-	// this->host
 }
 
 
@@ -30,13 +30,17 @@ ServerHost::ServerHost(const char *hostname, const char *port)
 {
    this->host = (hostname == NULL) ? "localhost" : hostname;
    this->port = port;
-   this->get_listner_socket(hostname, port);
+   this->has_error_in_config = false;
+   this->index_file = "index.html";
 }
 
 bool ServerHost::operator<(const ServerHost &other) const
 {
-	return (this->host < other.host && this->port < other.port);
-}
+	if (host < other.host)
+		return true;
+	if (host > other.host)
+		return false;
+	return port < other.port;}
 
 std::string& ServerHost::get_hostname()
 {
@@ -48,25 +52,23 @@ std::string& ServerHost::get_port()
 	return this->port;
 }
 
-void ServerHost::get_listner_socket(const char *hostname, const char *port) 
+void ServerHost::get_listner_socket() 
 {
-	if (port == NULL)
-	{
-		throw std::runtime_error("invalid port");
-	}
         // Get listener socket
 	struct addrinfo conn_info, *res, *p;
 	int listner_socket, status;
+	// to remove
 	this->listener_socket = -1;
 	bzero(&conn_info, sizeof(conn_info));
 	// setup socket connection info
 	conn_info.ai_family = AF_UNSPEC;
 	conn_info.ai_socktype = SOCK_STREAM;
 	conn_info.ai_flags = AI_PASSIVE;
-	status = getaddrinfo(NULL, port, &conn_info, &res);
+	status = getaddrinfo(this->host.c_str(), this->port.c_str(), &conn_info, &res);
+	std::cerr << "host:" << this->host.c_str() << ",port : "<< port << " \n";
 	if (status != 0)
 	{
-		std::cerr << "error connecting into " << hostname << ",reason : "<< gai_strerror(status) << " \n";
+		std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
 		return ;
 	}
 	// create the socket
@@ -90,15 +92,19 @@ void ServerHost::get_listner_socket(const char *hostname, const char *port)
 	}
 	if (p == NULL)
 	{
+		freeaddrinfo(res); // All done with this
+		std::cout << "here 1 \n";
 		return ;
 	}
 	if (listen(listner_socket, 10) == -1)
 	{
+		freeaddrinfo(res); // All done with this
+		std::cout << "here 2 \n";
 		return ;
 	}
-	this->listener_socket = listner_socket;	
 	freeaddrinfo(res); // All done with this
-	return ;
+	this->listener_socket = listner_socket;	
+	std::cout << "here\n";
 }
 
 int ServerHost::get_socket_fd() 
@@ -142,7 +148,7 @@ void ServerHost::set_hostname(const std::string& hostname) {
 void ServerHost::set_port(const std::string& p) 
 {
 	this->port = p;
-	// std::cout << this->port << "\n";
+	std::cout << this->port << "\n";
 }
 
 void ServerHost::set_server_name(const std::string& name) {
