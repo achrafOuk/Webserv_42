@@ -777,66 +777,162 @@ bool SyntaxError::is_valid_directory_path(const std::string &path)
 	return true;
 }
 
+// bool SyntaxError::validateLevelTwoDirective(const Token& token)
+// {
+//     std::string directive = token.get_directive();
+//     std::vector<std::string>params = token.get_params();
+//     if (params.empty())
+// 	    return true;
+//     if (directive == "autoindex")
+//     {
+// 	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
+// 		    return true;
+//     }
+//     else if (directive == "allow_methods")
+//     {
+// 	    std::set<std::string> methods;
+// 	    methods.insert("POST");
+//             methods.insert("GET");
+//             methods.insert("DELETE");
+//             methods.insert("HEAD");
+//             methods.insert("PUT");
+//             methods.insert("OPTIONS");
+// 	    std::set<std::string> found_methods;
+// 	    for (size_t i =0; i < params.size(); ++i)
+// 	    {
+// 		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
+// 			    return true;
+// 		    found_methods.insert(params[i]);
+// 	    }
+//     }
+
+//     else if (directive == "return")
+//     {
+// 	    if (params.size() == 1 || !is_string_alnum(params[0]))
+// 		    return true;
+// 	    std::stringstream ss(params[0]);
+// 	    int httpstatus;
+// 	    ss >> httpstatus;
+// 	    if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
+// 		    return true;
+// 	    std::string redirect_to = params[1];
+// 	    if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
+// 		    return true;
+//     }
+//     else if (directive == "cgi_path")
+//     {
+// 	    for (size_t i=0; i < token.get_params_length(); i++)
+// 	    {
+// 		    if (!this->is_valid_directory_path(token.get_params()[i]))
+// 			    return true;
+// 	    }
+//     }
+//     else if (directive == "cgi_ext")
+//     {
+// 	    for (size_t i=0; i < token.get_params_length(); i++)
+// 	    {
+// 		    if (!this->is_valid_extention(token.get_params()[i]))
+// 			    return true;
+// 	    }
+//     }
+//     return false;
+// }
+
 bool SyntaxError::validateLevelTwoDirective(const Token& token)
 {
     std::string directive = token.get_directive();
-    std::vector<std::string>params = token.get_params();
+    std::vector<std::string> params = token.get_params();
+    
     if (params.empty())
-	    return true;
+        return true;
+
     if (directive == "autoindex")
     {
-	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
-		    return true;
+        if (params.size() != 1 || (params[0] != "on" && params[0] != "off"))
+        {
+            std::cerr << "[Error] 'autoindex' expects a single parameter: 'on' or 'off'. Got: ";
+            for (size_t i = 0; i < params.size(); ++i)
+                std::cerr << params[i] << " ";
+            std::cerr << "\n";
+            return true;
+        }
     }
     else if (directive == "allow_methods")
     {
-	    std::set<std::string> methods;
-	    methods.insert("POST");
-            methods.insert("GET");
-            methods.insert("DELETE");
-            methods.insert("HEAD");
-            methods.insert("PUT");
-            methods.insert("OPTIONS");
-	    std::set<std::string> found_methods;
-	    for (size_t i =0; i < params.size(); ++i)
-	    {
-		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
-			    return true;
-		    found_methods.insert(params[i]);
-	    }
-    }
+        std::set<std::string> methods;
 
+        methods.insert("POST"); 
+	methods.insert("GET");
+	methods.insert("DELETE");
+	methods.insert("HEAD");
+	methods.insert("PUT");
+	methods.insert("OPTIONS");
+        std::set<std::string> found_methods;
+        for (size_t i = 0; i < params.size(); ++i)
+        {
+            if (methods.find(params[i]) == methods.end())
+            {
+                std::cerr << "[Error] Invalid HTTP method in 'allow_methods': " << params[i] << "\n";
+                return true;
+            }
+            if (found_methods.find(params[i]) != found_methods.end())
+            {
+                std::cerr << "[Error] Duplicate method in 'allow_methods': " << params[i] << "\n";
+                return true;
+            }
+            found_methods.insert(params[i]);
+        }
+    }
     else if (directive == "return")
     {
-	    if (params.size() == 1 || !is_string_alnum(params[0]))
-		    return true;
-	    std::stringstream ss(params[0]);
-	    int httpstatus;
-	    ss >> httpstatus;
-	    if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
-		    return true;
-	    std::string redirect_to = params[1];
-	    if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
-		    return true;
+        if (params.size() == 1 || !is_string_alnum(params[0]))
+        {
+            std::cerr << "[Error] Invalid HTTP status code in 'return': " << params[0] << "\n";
+            return true;
+        }
+
+        std::stringstream ss(params[0]);
+        int httpstatus;
+        ss >> httpstatus;
+        if (ss.fail() || (httpstatus < 100 || httpstatus > 599))
+        {
+            std::cerr << "[Error] HTTP status code in 'return' must be between 100 and 599. Got: " << params[0] << "\n";
+            return true;
+        }
+
+        std::string redirect_to = params[1];
+        if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
+        {
+            std::cerr << "[Error] Invalid redirect path in 'return': " << redirect_to << "\n";
+            return true;
+        }
     }
     else if (directive == "cgi_path")
     {
-	    for (size_t i=0; i < token.get_params_length(); i++)
-	    {
-		    if (!this->is_valid_directory_path(token.get_params()[i]))
-			    return true;
-	    }
+        for (size_t i = 0; i < token.get_params_length(); i++)
+        {
+            if (!this->is_valid_directory_path(token.get_params()[i]))
+            {
+                std::cerr << "[Error] Invalid directory path in 'cgi_path': " << token.get_params()[i] << "\n";
+                return true;
+            }
+        }
     }
     else if (directive == "cgi_ext")
     {
-	    for (size_t i=0; i < token.get_params_length(); i++)
-	    {
-		    if (!this->is_valid_extention(token.get_params()[i]))
-			    return true;
-	    }
+        for (size_t i = 0; i < token.get_params_length(); i++)
+        {
+            if (!this->is_valid_extention(token.get_params()[i]))
+            {
+                std::cerr << "[Error] Invalid file extension in 'cgi_ext': " << token.get_params()[i] << "\n";
+                return true;
+            }
+        }
     }
+
     return false;
 }
+
 
 bool SyntaxError::is_valid_extention(const std::string &extention)
 {
