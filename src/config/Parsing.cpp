@@ -17,7 +17,7 @@ bool Parsing::parse_config_file(std::string const &file_path)
     std::ifstream config_file(file_path.c_str());
     if (!config_file)
     {
-        std::cerr <<"cannot open file:\n";
+        std::cerr <<"[ERROR] cannot open file " << file_path << "\n";
         exit(1);
     }
     Tokenizer tokenizer;
@@ -31,13 +31,11 @@ bool Parsing::parse_config_file(std::string const &file_path)
     this->tokens = tokenizer.join_tokens();
     if ( syntaxerror.checkSyntax(tokens))
     {
-	    std::cerr << "syntax error in the file" << "\n";
 	    return true;
     }
     int level=0;
     if (syntaxerror.checkSimenticError(tokens, level))
     {
-	    std::cerr << "simentic error\n";
 	    return true;
     }
     return false;

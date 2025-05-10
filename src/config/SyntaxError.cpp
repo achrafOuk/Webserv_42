@@ -538,7 +538,7 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || 
 		(prev == "}" && curr == "{"))
 		{
-			std::cerr << "[ERROR] Syntax error: unexpected sequence '" << prev << " " << curr << "' at token index " << i << "\n";
+			std::cerr << "[ERROR] Syntax error: unexpected sequence '" << prev << " " << curr  << "\n";
 			return true;
 		}
 	}
@@ -560,6 +560,7 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 		if (token.get_directive() == level_one_directives[i])
 			return true;
 	}
+	std::cerr << "[ERROR] Invalid directive " << token.get_directive() << "\n";
 	return false;
 }
 
@@ -588,7 +589,12 @@ bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_l
         if (tokens[i] == directive)
 		break;
     }
-    return i != token_count;
+    if (i == token_count)
+    {
+	    std::cerr << "[ERROR] Invalid directive " << directive << (is_cgi_location ? "inside cgi location" : "inside regular location") << "\n";
+	    return false;
+    }
+    return true;
 }
 
 bool SyntaxError::check_if_port_is_valid(const std::string &param)
@@ -906,7 +912,7 @@ bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
 				std::vector<Token> tokens(token.begin() + i, token.begin() + j - 1);
 				if (this->is_duplicate(tokens))
 				{
-					std::cout << token[j].get_directive() << "\n";
+					std::cerr << "[ERROR] dulicate directive " << token[j].get_directive() << "\n";
 					return true;
 				}
 				i = j;
@@ -943,22 +949,22 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	}
 	size_t cgi_counter = 0;
 	size_t j=0;
+	bool is_cgi_path_found = true;
 	for (; j < token.size();++j)
 	{
 		if (token[j].first == "cgi-bin")
-			cgi_counter++;
+			cgi_counter=1;
 		else if (token[j].first == "cgi_ext")
 			cgi_counter+=2;
 		else if (token[j].first == "cgi_path")
 			cgi_counter+=4;
 	}
-	std::cout <<"counter" << cgi_counter << "\n";
 	if (cgi_counter == 0 || cgi_counter == 7)
 		return false;
-	if (cgi_counter == 5)
-		std::cerr << "[ERROR]Missing cgi_ext directive inside the cgi-bin location\n";
-	if (cgi_counter == 3)
-		std::cerr << "[ERROR]Missing cgi_path directive inside the cgi-bin location\n";
+	if (cgi_counter == 1)
+		std::cerr << "[ERROR] Missing cgi_ext and cgi_path directives inside the cgi-bin location\n";
+
+	std::cerr << "[ERROR] Missing " << (cgi_counter == 5 ? "cgi_ext" : "cgi_path") << " directive inside the cgi-bin location\n";
 	return true;
 }
 
