@@ -8,7 +8,7 @@ Tokenizer::Tokenizer()
 
 void Tokenizer::extract_tokens(std::string& line, size_t line_count)
 {
-	(void)line_count;
+    (void)line_count;
     size_t start = 0;
     size_t end = 0;
     // remove comments before retriving the tokens
@@ -40,13 +40,9 @@ std::vector<Token> Tokenizer::join_tokens(void)
 		while (i < this->tokens.size() && !is_stop_word(this->tokens[i]))
 		{
 			if (token.get_directive_length() == 0)
-			{
 				token.set_directive(this->tokens[i]);
-			}
 			else
-			{
 				token.add_param(this->tokens[i]);
-			}
 			i++;
 		}
 		if (token.get_directive_length())
@@ -69,5 +65,4 @@ std::vector<std::string> Tokenizer::get_tokens(void)
 
 Tokenizer::~Tokenizer()
 {
-    // Destructor implementation
 }
