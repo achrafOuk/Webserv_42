@@ -1,4 +1,6 @@
-#pragma once
+/* #pragma once */
+#ifndef SERVER
+#define SERVER
 
 #include <sys/types.h>
 #include <sys/socket.h>
@@ -8,21 +10,24 @@
 #include <poll.h>
 #include <vector>
 #include <iostream>
+#include <fstream>
+#include <vector>
+#include "ServerHost.hpp"
 
 class Server
 {
-	private:
-		int socket_listner;
-		std::vector<struct pollfd> fds;
 	public:
-		Server(std::string &hostname, int port);
-		struct addrinfo* setup_socket_info();
-		int create_socket();
-		void initiale_poll_fds();
-		void add_new_client(int event);
-		void remove_client(int client_id);
+		Server();
 		void run_server();
-
-		// close socket
+		void set_servers_hosts(std::vector<ServerHost> &hosts);
+		void add_new_host(ServerHost &host);
+		void close_client_connection(int socket_fd);
+		void add_poll_data(int socket_fd, int event);
 		~Server();
+	private:
+		char buff[1024];
+		std::vector<struct pollfd> polls_fd;
+		std::vector<int> sockets;
+		std::vector<ServerHost>hosts;
 };
+#endif

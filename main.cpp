@@ -9,7 +9,7 @@
 #include <cstring> // for memset, bzero, etc.
 #include <fstream>
 
-const char *PORT = "9090";
+const char *PORT = "8000";
 int is_server_stoped = 0;
 
 int get_listner_socket()
@@ -102,12 +102,10 @@ int main(int argc, char **argv)
 		std::cerr << "cannot initiliaze the socket\n";
 		return 1;
 	}
-	std::vector<struct pollfd> fds;
-	/* fds[0].fd = listner_socket; */
-	/* fds[0].events = POLLIN; */
+	std::vector<pollfd> fds;
 	add_poll_data(fds,listner_socket, POLLIN);
 	// main loop
-	for (;;)
+	for (;;) 
 	{
 		status = poll(&fds[0], fds.size(), -1);
 		for(int i = 0; i < fds.size(); i++)
@@ -132,6 +130,7 @@ int main(int argc, char **argv)
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
 					if (bytes <= 0)
 					{
+						// TODO: modfy code so the request will be send here
 						close(fds[i].fd);
 						remote_poll_client(fds, sender_fd);
 					}

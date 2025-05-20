@@ -1,0 +1,35 @@
+#pragma once
+#include <vector>
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <map>
+
+class LocationConfig
+{
+	public:
+		LocationConfig();
+		// Getters
+		const std::string& getUrl() const;
+		bool getAutoIndex() const;
+		const std::string& getIndex() const;
+		const std::string& getAlias() const;
+		const std::vector<std::string>& getAllowedMethods() const;
+		const std::map<int, std::string>& getRedirectionsPages() const;
+		// Setters
+		void setUrl(const std::string& u);
+		void setAutoIndex(bool ai);
+		void setIndex(const std::string& idx);
+		void setRoot(const std::string& root);
+		void setAlias(const std::string& a);
+		void addAllowedMethod(const std::string& method );
+		void addRedirectionPage(int http_code, const std::string& page );
+	private:
+		std::string url;
+		bool autoindex;
+		std::string index;
+		std::string root;
+		std::string alias;
+		std::vector<std::string>allowed_methods;
+		std::map<int, std::string>redirections_pages;
+};

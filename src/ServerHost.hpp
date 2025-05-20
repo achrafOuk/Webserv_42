@@ -1,0 +1,73 @@
+#ifndef SERVER_HOST
+#define SERVER_HOST
+
+
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netdb.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <poll.h>
+#include <vector>
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <map>
+#include "LocationConfig.hpp"
+#include "CgiConfig.hpp"
+
+class ServerHost
+{
+	public:
+		ServerHost();
+		ServerHost(const char *hostname, const char *port);
+		void get_listner_socket();
+		void create_socket_fd();
+
+		// Existing getters
+		std::string& get_hostname();
+		std::string& get_port();
+		int get_socket_fd();
+
+		// New Getters
+		std::string& get_server_name();
+		std::string& get_index_file();
+		std::string& get_root_folder();
+		std::map<int, std::string>& get_error_pages();
+		int get_client_max_body_size() const;
+		bool get_has_error_in_config() const;
+		void add_new_location_config();
+		LocationConfig* get_last_location_config();
+		// LocationConfig& get_location_config();
+		CgiConfig& get_cgi_config();
+
+		// Setters
+		void set_hostname(const std::string& hostname);
+		void set_port(const std::string& port);
+		void set_server_name(const std::string& name);
+		void set_index_file(const std::string& file);
+		void set_root_folder(const std::string& folder);
+		void set_error_pages(const std::map<int, std::string>& pages);
+		void set_error_page(int error, const std::string& page);
+		void set_client_max_body_size(int size);
+		void set_has_error_in_config(bool has_error);
+		void set_socket_fd(int fd);
+		bool operator<(const ServerHost &other) const;
+		~ServerHost();
+
+	private:
+		std::string host;
+		std::string port;
+		std::string server_name;
+		std::string index_file;
+		std::string root_folder;
+		std::map<int, std::string> error_pages;
+		int client_max_body_size;
+		bool has_error_in_config;
+		int listener_socket;
+		// vector here
+		std::vector<LocationConfig> location_config;
+		CgiConfig cgi_config;
+};
+
+#endif
