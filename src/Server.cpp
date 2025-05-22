@@ -102,7 +102,7 @@ void Server::run_server()
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
-					Request test(hosts.back());
+					Request test(hosts);
 					
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
 

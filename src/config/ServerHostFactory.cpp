@@ -8,12 +8,12 @@ std::vector<ServerHost> filter_duplicate_servers(std::vector<ServerHost>servers)
 	std::set<ServerHost> filtered_servers;
 	for (size_t i = servers_size ; i != 0;--i)
 	{
-		std::cout << "index:" << i << "\n";
+		// std::cout << "index:" << i << "\n";
 		filtered_servers.insert(servers[i]);
 	}
-	std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
+	// std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
 	filtered_servers.insert(servers[0]);
-	std::cout << servers_size << ":size:" << filtered_servers.size() << "\n";
+	// std::cout << servers_size << ":size:" << filtered_servers.size() << "\n";
 	return std::vector<ServerHost>(filtered_servers.begin(),filtered_servers.end());
 }
 
@@ -154,7 +154,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						else if (directive == "autoindex")
 						{
 							bool autoindex = params[0] == "on" ? 1 : 0;
-							std::cout <<"autoindex:" << autoindex << "\n";
+							// std::cout <<"autoindex:" << autoindex << "\n";
 							serverhost->get_last_location_config()->setAutoIndex(autoindex);
 						}
 						else if (directive == "allow_methods")

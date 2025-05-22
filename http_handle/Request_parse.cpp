@@ -1,8 +1,9 @@
 #include "Request_parse.hpp"
 
-Request_parse::Request_parse(ServerHost& conf)
+Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& config)
     : Error_response()
-    , conf(conf) 
+    , hosts_conf(hosts_conf)
+    , config(config)
 {}
 
 const std::string& Request_parse::get_method(void) const
@@ -35,6 +36,34 @@ const std::string& Request_parse::get_body(void) const
     return body;
 }
 
+const ServerHost& Request_parse::get_config(void)
+{
+    return config;
+}
+
+bool Request_parse::find_host(void)
+{
+    std::vector<ServerHost>::iterator it;
+    std::string host = headers["Host"];
+    if(host.empty()){
+        set_error_code(400);
+        set_error_msg("Bad Request");
+        config = *hosts_conf.end();
+        return false;
+    }
+    for(it = hosts_conf.begin(); it != hosts_conf.end(); it++){
+        std::string host_conf = (*it).get_hostname() + ":" + (*it).get_port();
+        if(host == host_conf){
+            config = (*it);
+            return true;
+        }
+    }
+
+    // should return the default config
+    config = *hosts_conf.begin();
+    return true;
+}
+
 bool Request_parse::check_headers(std::string header)
 {
     int pos_nl, pos_p;
@@ -64,7 +93,7 @@ bool Request_parse::check_headers(std::string header)
 
 bool Request_parse::check_method(const std::string& meth)
 {
-    std::vector<std::string> alowed_meth = conf.get_last_location_config()->getAllowedMethods();
+    std::vector<std::string> alowed_meth = config.get_last_location_config()->getAllowedMethods();
     std::vector<std::string>::iterator pos = std::find(alowed_meth.begin(), alowed_meth.end(), meth);
     if((meth == "GET" || meth == "DELETE" || meth == "POST") && (pos == alowed_meth.end())){
         set_error_code(405);
@@ -73,7 +102,7 @@ bool Request_parse::check_method(const std::string& meth)
     }
     if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-lenght"].empty()){
         set_error_code(400);
-        set_error_msg("Bed Rquest");
+        set_error_msg("Bad Request");
         return false;
     }
     if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-lenght"].empty()){
@@ -81,9 +110,9 @@ bool Request_parse::check_method(const std::string& meth)
         set_error_msg("Lenght Reruired");
         return false;
     }
-    if(meth == "POST" && std::atoi(headers["Content-lenght"].c_str()) > conf.get_client_max_body_size()){
+    if(meth == "POST" && std::atoi(headers["Content-lenght"].c_str()) > config.get_client_max_body_size()){
         set_error_code(413);
-        set_error_msg("Content Too Large");
+        set_error_msg("Content Too Large"); 
         return false;
     }
     return true;
@@ -94,8 +123,12 @@ bool Request_parse::set_data(const std::string& req)
     // std::cout << "---> " << req << '\n';
     if(!check_headers(req.substr(req.find("\r\n") + 2)))
         return false;
+
+    // find the right host config
+    if(!find_host())
+        return false;
+
     if(!check_method(req.substr(0, req.find(' '))))
         return false;
-    std::cout << "pass\n";
     return true;
 }

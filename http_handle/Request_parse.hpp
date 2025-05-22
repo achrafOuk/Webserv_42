@@ -7,12 +7,14 @@
 #include <sstream>
 #include "../src/ServerHost.hpp"
 #include "../src/LocationConfig.hpp"
+#include "../src/Server.hpp"
 #include "Error_response.hpp"
 
 class Request_parse : public Error_response
 {
     private:
-        ServerHost& conf;
+        ServerHost& config;
+        std::vector<ServerHost>& hosts_conf;
         // Error_response& error;
 
         std::string method;
@@ -23,7 +25,7 @@ class Request_parse : public Error_response
         std::string body;
         
     public:
-        Request_parse(ServerHost&);
+        Request_parse(std::vector<ServerHost>&, ServerHost&);
         typedef std::map<std::string, std::string>::iterator m_it;
         // getters
         const std::string& get_method(void) const;
@@ -36,6 +38,9 @@ class Request_parse : public Error_response
         bool set_data(const std::string&);
         bool check_method(const std::string&);
         bool check_headers(std::string);
+
+        bool find_host(void);
+        const ServerHost& get_config(void);
 
 };
 

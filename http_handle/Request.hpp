@@ -18,11 +18,12 @@ class Request : public Request_parse
     private:
         std::string request;
         std::string file_name;
-        ServerHost server_conf;
+        ServerHost config;
+        std::vector<ServerHost>& hosts_conf;
 
 
     public:
-        Request(ServerHost);
+        Request(std::vector<ServerHost>&);
         void parse(void);
         void request_handle(std::string);
 
