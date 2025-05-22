@@ -145,30 +145,31 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							serverhost->get_cgi_config().addCgiInterpreter(extention, path);
 						}
 					}
-					else
+					
+				}
+				else
+				{
+					if (directive == "root")
+						serverhost->get_last_location_config()->setRoot(params[0]);
+					else if (directive == "autoindex")
 					{
-						if (directive == "root")
-							serverhost->get_last_location_config()->setRoot(params[0]);
-						else if (directive == "autoindex")
+						bool autoindex = params[0] == "on" ? 1 : 0;
+						serverhost->get_last_location_config()->setAutoIndex(autoindex);
+					}
+					else if (directive == "allow_methods")
+					{
+						for (size_t j=0; j< params.size();++j)
+							serverhost->get_last_location_config()->addAllowedMethod(params[j]);
+					}
+					else if (directive == "alias")
+							serverhost->get_last_location_config()->setAlias(params[0]);
+					else if (directive == "return")
+					{
+						std::string page = params[params.size() - 1];
+						for (size_t j=0; j< params.size() - 1;++j)
 						{
-							bool autoindex = params[0] == "on" ? 1 : 0;
-							serverhost->get_last_location_config()->setAutoIndex(autoindex);
-						}
-						else if (directive == "allow_methods")
-						{
-							for (size_t j=0; j< params.size();++j)
-								serverhost->get_last_location_config()->addAllowedMethod(params[j]);
-						}
-						else if (directive == "alias")
-								serverhost->get_last_location_config()->setAlias(params[0]);
-						else if (directive == "return")
-						{
-							std::string page = params[params.size() - 1];
-							for (size_t j=0; j< params.size() - 1;++j)
-							{
-								serverhost->get_last_location_config()
-								->addRedirectionPage(string_to_int(params[j]), page);
-							}
+							serverhost->get_last_location_config()
+							->addRedirectionPage(string_to_int(params[j]), page);
 						}
 					}
 				}
