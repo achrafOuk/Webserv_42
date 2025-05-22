@@ -3,8 +3,9 @@ COMPILER=c++
 FLAGS=-std=c++98 -g -fsanitize=address 
 
 NAME=webserv
-FILES=main2.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp src/config/ServerHostFactory.cpp src/LocationConfig.cpp src/CgiConfig.cpp
+FILES=main.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp src/config/ServerHostFactory.cpp src/LocationConfig.cpp src/CgiConfig.cpp
 
+HTTP_HANDLE= http_handle/Request_parse.cpp 	http_handle/Request.cpp		http_handle/Error_response.cpp	
 
 HEADERS=src/CgiConfig.hpp src/config/CommentRemover.hpp src/config/Parsing.hpp src/config/ServerHostFactory.hpp src/config/SyntaxError.hpp src/config/Token.hpp src/config/Tokenizer.hpp src/LocationConfig.hpp src/ServerHost.hpp src/Server.hpp src/utils/utils.hpp src/LocationConfig.hpp src/CgiConfig.hpp
 
@@ -12,10 +13,12 @@ HEADERS=src/CgiConfig.hpp src/config/CommentRemover.hpp src/config/Parsing.hpp s
 
 OBJ= $(FILES:.cpp=.o)
 
+HTTP_OBJ = ${HTTP_HANDLE:.cpp=.o}
+
 all: $(NAME)
 
-$(NAME): $(OBJ)
-	$(COMPILER) $(FLAGS) -o $(NAME) $(OBJ)
+$(NAME): $(OBJ) $(HTTP_OBJ)
+	$(COMPILER) $(FLAGS) -o $(NAME) $(OBJ) $(HTTP_OBJ)
 
 %.o: %.cpp $(HEADERS)
 	$(COMPILER) $(FLAGS) -c $< -o $@
@@ -23,7 +26,7 @@ $(NAME): $(OBJ)
 re: fclean all
 
 clean:
-	@rm -rf $(OBJ)
+	@rm -rf $(OBJ) $(HTTP_OBJ)
 	@echo "Cleaned the object files."
 
 fclean: clean

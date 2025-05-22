@@ -1,0 +1,42 @@
+#pragma once
+#ifndef REQUEST_PARSE_HPP
+#define REQUEST_PARSE_HPP
+
+// #include "Request.hpp"
+#include <algorithm>
+#include <sstream>
+#include "../src/ServerHost.hpp"
+#include "../src/LocationConfig.hpp"
+#include "Error_response.hpp"
+
+class Request_parse : public Error_response
+{
+    private:
+        ServerHost& conf;
+        // Error_response& error;
+
+        std::string method;
+        std::string path;
+        std::map<std::string, std::string> querry;
+        std::string http_v;
+        std::map<std::string, std::string> headers;
+        std::string body;
+        
+    public:
+        Request_parse(ServerHost&);
+        typedef std::map<std::string, std::string>::iterator m_it;
+        // getters
+        const std::string& get_method(void) const;
+        const std::string& get_path(void) const;
+        const std::map<std::string, std::string>& get_querry(void) const;
+        const std::string& get_http_v(void) const;
+        const std::string& get_header(const std::string& key) const;
+        const std::string& get_body(void) const;
+
+        bool set_data(const std::string&);
+        bool check_method(const std::string&);
+        bool check_headers(std::string);
+
+};
+
+#endif

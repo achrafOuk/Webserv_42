@@ -105,6 +105,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				else if (directive == "location" && !is_cgi_location)
 				{						
 					serverhost->add_new_location_config();
+					//std::cout << "location:" << params[0] << "\n";
 					serverhost->get_last_location_config()->setUrl(params[0]);
 				}
 				break;
@@ -145,13 +146,15 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							serverhost->get_cgi_config().addCgiInterpreter(extention, path);
 						}
 					}
-					else
+				}
+				else
 					{
 						if (directive == "root")
 							serverhost->get_last_location_config()->setRoot(params[0]);
 						else if (directive == "autoindex")
 						{
 							bool autoindex = params[0] == "on" ? 1 : 0;
+							std::cout <<"autoindex:" << autoindex << "\n";
 							serverhost->get_last_location_config()->setAutoIndex(autoindex);
 						}
 						else if (directive == "allow_methods")
@@ -171,11 +174,10 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							}
 						}
 					}
-				}
 				break;
 		}
 		i++;
 	}
-	std::cout << "create new server host:"<< servers.size() <<"\n";
+	// std::cout << "create new server host:"<< servers.back().location_config.size() <<"\n";
 	return filter_duplicate_servers(servers);
 }

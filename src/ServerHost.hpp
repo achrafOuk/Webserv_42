@@ -37,6 +37,7 @@ class ServerHost
 		int get_client_max_body_size() const;
 		bool get_has_error_in_config() const;
 		void add_new_location_config();
+		std::vector<LocationConfig> get_locations_config();
 		LocationConfig* get_last_location_config();
 		// LocationConfig& get_location_config();
 		CgiConfig& get_cgi_config();
@@ -54,7 +55,7 @@ class ServerHost
 		void set_socket_fd(int fd);
 		bool operator<(const ServerHost &other) const;
 		~ServerHost();
-
+	std::vector<LocationConfig> location_config;
 	private:
 		std::string host;
 		std::string port;
@@ -66,7 +67,7 @@ class ServerHost
 		bool has_error_in_config;
 		int listener_socket;
 		// vector here
-		std::vector<LocationConfig> location_config;
+		
 		CgiConfig cgi_config;
 };
 

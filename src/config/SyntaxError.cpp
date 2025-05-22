@@ -39,9 +39,9 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 		if (curr == "{") ++brace_count;
 		else if (curr == "}")  --brace_count;
 		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || 
-		(prev == "}" && curr == "{"))
+		(prev == "}" && curr == "{") ||  (prev == "{" && curr == "}"))
 		{
-			std::cerr << "[ERROR] Syntax error: unexpected sequence '" << prev << " " << curr  << "\n";
+			std::cerr << "[ERROR] Syntax error: unexpected sequence " << prev << " " << curr  << "\n";
 			return true;
 		}
 	}
@@ -291,66 +291,6 @@ bool SyntaxError::is_valid_directory_path(const std::string &path)
 	return true;
 }
 
-// bool SyntaxError::validateLevelTwoDirective(const Token& token)
-// {
-//     std::string directive = token.get_directive();
-//     std::vector<std::string>params = token.get_params();
-//     if (params.empty())
-// 	    return true;
-//     if (directive == "autoindex")
-//     {
-// 	    if (params.size() != 1 || (params[0] !="on" && params[0] != "off"))
-// 		    return true;
-//     }
-//     else if (directive == "allow_methods")
-//     {
-// 	    std::set<std::string> methods;
-// 	    methods.insert("POST");
-//             methods.insert("GET");
-//             methods.insert("DELETE");
-//             methods.insert("HEAD");
-//             methods.insert("PUT");
-//             methods.insert("OPTIONS");
-// 	    std::set<std::string> found_methods;
-// 	    for (size_t i =0; i < params.size(); ++i)
-// 	    {
-// 		    if (methods.find(params[i]) == methods.end() || found_methods.find(params[i]) != found_methods.end())
-// 			    return true;
-// 		    found_methods.insert(params[i]);
-// 	    }
-//     }
-
-//     else if (directive == "return")
-//     {
-// 	    if (params.size() == 1 || !is_string_alnum(params[0]))
-// 		    return true;
-// 	    std::stringstream ss(params[0]);
-// 	    int httpstatus;
-// 	    ss >> httpstatus;
-// 	    if (ss.fail() || (httpstatus < 100 || 599 < httpstatus))
-// 		    return true;
-// 	    std::string redirect_to = params[1];
-// 	    if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
-// 		    return true;
-//     }
-//     else if (directive == "cgi_path")
-//     {
-// 	    for (size_t i=0; i < token.get_params_length(); i++)
-// 	    {
-// 		    if (!this->is_valid_directory_path(token.get_params()[i]))
-// 			    return true;
-// 	    }
-//     }
-//     else if (directive == "cgi_ext")
-//     {
-// 	    for (size_t i=0; i < token.get_params_length(); i++)
-// 	    {
-// 		    if (!this->is_valid_extention(token.get_params()[i]))
-// 			    return true;
-// 	    }
-//     }
-//     return false;
-// }
 
 bool SyntaxError::validateLevelTwoDirective(const Token& token)
 {
@@ -578,112 +518,6 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	return true;
 }
 
-
-// bool SyntaxError::checkSimenticError(std::vector<Token>&tokens, int &level) 
-// {
-// 	size_t i = 0;
-// 	size_t tokens_size = tokens.size();
-// 	std::string directive;
-// 	bool is_cgi_location = false;
-
-// 	size_t cgi_paths = 0; 
-// 	size_t cgi_extentions = 0;
-// 	if (tokens.empty())
-// 	{
-// 		std::cerr << "[ERROR] The config file is emtpy\n";
-// 		return true;
-// 	}
-// 	std::vector<std::pair<std::string,int > > mandatory_directives;
-// 	while (i < tokens_size)
-// 	{
-// 		directive = tokens[i].get_directive(); 
-// 		// update the level of each token
-// 		if (is_stop_word(directive)) 
-// 		{
-// 			level += (directive == "{") + (-1 * (directive == "}"));
-// 			i++;
-// 			continue;
-// 	 	}
-// 		tokens[i].set_level(level);
-// 		directive = tokens[i].get_directive(); 
-// 		if (directive == "location")
-// 		{
-// 			if (tokens[i].get_params().size() && tokens[i].get_params()[0] == "cgi-bin")
-// 			{
-// 				std::pair<std::string,int > p(tokens[i].get_params()[0], level);
-// 				mandatory_directives.push_back(p);
-// 				is_cgi_location = true;
-// 			}
-// 			else
-// 				is_cgi_location = false;
-// 		}
-// 		switch (level)
-// 		{
-// 			case 0:
-// 				if (find_missing_directives(mandatory_directives))
-// 					return true;
-// 				mandatory_directives.clear();
-// 				cgi_paths = 0; 
-// 				cgi_extentions = 0;
-// 				if (this->validateLevelZeroDirective(tokens[i]))
-// 					return true;
-// 				break;
-// 			case 1:
-// 				if (!this->is_valid_level_one_directive(tokens[i]))
-// 				{
-// 					std::cerr << "[ERROR] Invalid directive " << tokens[i].get_directive() << "\n";
-// 					return true;
-// 				}
-// 				if (this->validateLevelOneDirective(tokens[i]))
-// 					return true;
-// 				if (directive == "listen" || directive == "host" || directive =="root")
-// 				{
-// 					std::pair<std::string,int > p(directive, level);
-// 					mandatory_directives.push_back(p);
-// 				}
-// 				break;
-// 			case 2:
-// 				if (!this->is_valid_level_two_directive(tokens[i], is_cgi_location))
-// 					    return true;
-// 				if (this->validateLevelTwoDirective(tokens[i]))
-// 					return true;
-
-// 				if (directive =="root")
-// 				{
-// 					std::pair<std::string,int > p(directive, level);
-// 					mandatory_directives.push_back(p);
-// 				}
-// 				if (is_cgi_location)
-// 				{
-// 					if (directive == "cgi_ext")
-// 					{
-// 						std::pair<std::string,int > p(directive, level);
-// 						mandatory_directives.push_back(p);
-// 						cgi_extentions = i;
-// 					}
-// 					else if (directive == "cgi_path")
-// 					{
-// 						std::pair<std::string,int > p(directive, level);
-// 						mandatory_directives.push_back(p);
-// 						cgi_paths = i;
-// 					}
-// 					if (cgi_paths && cgi_extentions && tokens[cgi_paths].get_params().size() != tokens[cgi_extentions].get_params().size())
-// 					{
-// 						return true;
-// 					}
-					
-// 				}
-// 				break;
-// 			default: 
-// 				return true;
-// 		}
-// 		i++;
-// 	}
-// 	return this->find_duplicate_directives(tokens) ||  find_missing_directives(mandatory_directives);
-// }
-//
-//
-
 bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level) 
 {
     size_t i = 0;
@@ -722,6 +556,11 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
 
         if (directive == "location")
         {
+			if (tokens[i].get_params().size() != 1)
+			{
+				std::cerr << "[ERROR] Invalid number of paramters in location directive\n";
+				return true;
+			}
             if (!tokens[i].get_params().empty() && tokens[i].get_params()[0] == "cgi-bin")
             {
                 std::pair<std::string, int> p(tokens[i].get_params()[0], level);
@@ -833,8 +672,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
     }
     return false;
 }
-
-
 
 SyntaxError::~SyntaxError()
 {

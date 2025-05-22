@@ -2,6 +2,8 @@
 #include "utils/utils.hpp"
 #include <iostream>
 
+#include "/home/mtalbi/Desktop/Webserv_42/http_handle/Request.hpp"
+
 Server::Server()
 {
 }
@@ -52,22 +54,22 @@ void Server::run_server()
 			fd.events = POLLIN;
 			this->polls_fd.push_back(fd);
 			this->sockets.push_back(socket_fd);
-			std::cout << "listening on port: " << this->hosts[i].get_hostname() <<":"<< this->hosts[i].get_port() << "\n";
+			// std::cout << "listening on port: " << this->hosts[i].get_hostname() <<":"<< this->hosts[i].get_port() << "\n";
 		}
 		else
 		{
-			std::cerr << "cannot connect into: " << this->hosts[i].get_hostname() +":"+this->hosts[i].get_port() << "\n";
+			// std::cerr << "cannot connect into: " << this->hosts[i].get_hostname() +":"+this->hosts[i].get_port() << "\n";
 		}
 	}
 	if (this->sockets.empty())
 	{
-		std::cerr << "cannot listen to any host\n";
+		// std::cerr << "cannot listen to any host\n";
 		return ;
 		// exit(0);
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
-	char buff[1024];
+	char buff[3072];
 	for(;;)
 	{
 		int status = poll(&this->polls_fd[0], polls_fd.size(), -1);
@@ -76,7 +78,7 @@ void Server::run_server()
 			int client_fd;
 			if (this->polls_fd[i].revents == POLLIN)
 			{
-				std::cout << "event\n";
+				// std::cout << "event\n";
 				int listner_socket = is_socket_ready(this->sockets, this->polls_fd[i].fd);
 				if (listner_socket != -1)
 				{
@@ -86,8 +88,8 @@ void Server::run_server()
 					fcntl(client_fd, F_SETFL,  O_NONBLOCK);
 					if (client_fd != -1)
 					{
-						std::cout << "client:" << client_fd << "\n";
-						std::cout << "established connection with client\n";
+						// std::cout << "client:" << client_fd << "\n";
+						// std::cout << "established connection with client\n";
 						this->add_poll_data(client_fd, POLLIN);
 					}
 					else
@@ -100,16 +102,26 @@ void Server::run_server()
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
+					Request test(hosts.back());
+					
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
-					if (bytes <= 0)
+
+					if(bytes > 0)
 					{
-						this->close_client_connection(sender_fd);
-					}
-					else
-					{
+
+						// for (size_t i=0; i < hosts.size();i++)
+						// {
+						
+						// 	std::cout << "i=" << i<<  ":"<< hosts[i].get_hostname() << ":" << hosts[i].get_port() << "\n";
+						// }
 						std::string line;
 						std::string body;
+						
 						buff[bytes - 1] = 0;
+						test.request_handle(buff);
+						// Error_response r;
+						// test.set_data(buff, r);
+						// std::cout << "buffer:\n" << buff << "\n";
 						std::ifstream page("./html_files/404.html");
 						if (!page)
 						{
@@ -133,6 +145,10 @@ void Server::run_server()
 						{
 							perror("send:");
 						}
+					}
+					else
+					{
+						this->close_client_connection(sender_fd);
 					}
 				}
 				
