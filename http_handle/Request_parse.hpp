@@ -19,7 +19,7 @@ class Request_parse : public Error_response
 
         std::string method;
         std::string path;
-        std::map<std::string, std::string> querry;
+        std::map<std::string, std::string> query;
         std::string http_v;
         std::map<std::string, std::string> headers;
         std::string body;
@@ -30,16 +30,21 @@ class Request_parse : public Error_response
         // getters
         const std::string& get_method(void) const;
         const std::string& get_path(void) const;
-        const std::map<std::string, std::string>& get_querry(void) const;
+        const std::map<std::string, std::string>& get_query(void) const;
         const std::string& get_http_v(void) const;
         const std::string& get_header(const std::string& key) const;
         const std::string& get_body(void) const;
 
+        void fill_err_rquest(int, std::string);
+
         bool set_data(const std::string&);
         bool check_method(const std::string&);
         bool check_headers(std::string);
-
         bool find_host(void);
+        bool check_path_query(std::string );
+        bool check_query(std::string);
+        bool check_http_v(std::string);
+
         const ServerHost& get_config(void);
 
 };

@@ -12,6 +12,14 @@ void Request::parse(void)
 
 void Request::request_handle(std::string req)
 {
-    set_data(req);
-    std::cout << "autoindex = " << config.get_last_location_config()->getAutoIndex() << '\n';
+    if(!set_data(req)){
+        if(get_error_code() != 0)
+            std::cout << get_error_msg() << '\n';
+        else
+            std::cout << "Bed request Form\n";   // ---> i add this in case of bad kind of request geted
+
+    }
+    else
+        std::cout << "pass\n";
+    // std::cout << "autoindex = " << config.get_last_location_config()->getAutoIndex() << '\n';
 }

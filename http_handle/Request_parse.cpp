@@ -1,7 +1,7 @@
 #include "Request_parse.hpp"
 
 Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& config)
-    : Error_response()
+    : Error_response(0)
     , hosts_conf(hosts_conf)
     , config(config)
 {}
@@ -16,9 +16,9 @@ const std::string& Request_parse::get_path(void) const
     return path;
 }
 
-const std::map<std::string, std::string>& Request_parse::get_querry(void) const
+const std::map<std::string, std::string>& Request_parse::get_query(void) const
 {
-    return querry;
+    return query;
 }
 
 const std::string& Request_parse::get_http_v(void) const
@@ -41,13 +41,19 @@ const ServerHost& Request_parse::get_config(void)
     return config;
 }
 
+void Request_parse::fill_err_rquest(int code, std::string err_msg)
+{
+    set_error_code(code);
+    set_error_msg(err_msg);
+    return;
+}
+
 bool Request_parse::find_host(void)
 {
     std::vector<ServerHost>::iterator it;
     std::string host = headers["Host"];
     if(host.empty()){
-        set_error_code(400);
-        set_error_msg("Bad Request");
+        fill_err_rquest(400, "Bad Request");
         config = *hosts_conf.end();
         return false;
     }
@@ -69,6 +75,10 @@ bool Request_parse::check_headers(std::string header)
     int pos_nl, pos_p;
 
     std::string line;
+    if(header.empty()){
+        // bad request 
+        return false;
+    }
     while(!header.empty())
     {
         pos_nl = header.find("\r\n");
@@ -96,23 +106,109 @@ bool Request_parse::check_method(const std::string& meth)
     std::vector<std::string> alowed_meth = config.get_last_location_config()->getAllowedMethods();
     std::vector<std::string>::iterator pos = std::find(alowed_meth.begin(), alowed_meth.end(), meth);
     if((meth == "GET" || meth == "DELETE" || meth == "POST") && (pos == alowed_meth.end())){
-        set_error_code(405);
-        set_error_msg("Method Not Allowed");
+        fill_err_rquest(405, "Method Not Allowed");
         return false;
     }
-    if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-lenght"].empty()){
-        set_error_code(400);
-        set_error_msg("Bad Request");
+    if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-Length"].empty()){
+        fill_err_rquest(400, "Bad Request");
         return false;
     }
-    if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-lenght"].empty()){
-        set_error_code(411);
-        set_error_msg("Lenght Reruired");
+    if(meth == "POST" && (headers["Transfer-Encoding"].empty() || headers["Content-Length"].empty())){
+        fill_err_rquest(411, "Lenght Reruired");
         return false;
     }
-    if(meth == "POST" && std::atoi(headers["Content-lenght"].c_str()) > config.get_client_max_body_size()){
-        set_error_code(413);
-        set_error_msg("Content Too Large"); 
+    if(meth == "POST" && headers["Transfer-Encoding"] != "chunked"){
+        fill_err_rquest(501, "Not Implemented");
+        return false;
+    }
+    if(meth == "POST" && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
+        fill_err_rquest(413, "Content Too Large");
+        return false;
+    }
+    return true;
+}
+
+bool Request_parse::check_query(std::string query)
+{
+    // for now i'm just avoiding the empty or bad queries
+    int pos;
+
+    pos = query.find('&');
+    if(pos != std::string::npos)
+        return false;
+
+    // no need to check space the browser does, move " " to "%20"
+    // pos = query.find(' ');
+    // if(pos != std::string::npos)
+    //     return false;
+    
+    pos = query.find('=');
+    if(pos == std::string::npos)
+        return false;
+
+    return true;
+}
+
+    
+
+bool Request_parse::check_path_query(std::string first_line)
+{
+    int pos = first_line.find_first_of(' ');
+    int n = first_line.find_last_of(' ') - first_line.find_first_of(' ') - 1;
+    if(pos == std::string::npos || n < 0)
+        return false;
+    first_line = first_line.substr(pos + 1, n);
+
+    pos = first_line.find('?');
+    if(pos == std::string::npos){
+        path = first_line;
+        return true;
+    }
+    path = first_line.substr(0, pos);
+
+    std::string queries = first_line.substr(pos + 1);
+    std::string query_portion;
+    while(true)
+    {
+        pos = queries.find_first_of('&');
+        query_portion = queries.substr(0, pos);
+        
+        if(check_query(query_portion))
+        query[query_portion.substr(0, query_portion.find_first_of('='))] = query_portion.substr(query_portion.find_first_of('=') + 1);
+        
+        queries = queries.substr(pos + 1);
+
+        if(pos == std::string::npos)
+            break;
+    }
+
+
+    // show the queries seted
+
+    // std::cout << "queries\n";
+    // m_it it = query.begin();
+    // for(;it != query.end(); it++){
+    //     std::cout << '|' << (*it).first << "|  :  |" << (*it).second << "|\n";
+    // }
+
+    return true;
+}
+
+bool Request_parse::check_http_v(std::string first_line)
+{
+    int pos = first_line.find("HTTP");
+    if(pos == std::string::npos)
+        return false;
+    http_v = first_line.substr(pos + sizeof("HTTP/") - 1);
+
+    if(http_v.length() == 3 && (!isdigit(http_v[0]) || !isdigit(http_v[2]) || http_v[1] != '.'))
+        return false;
+        
+    if(http_v.length() == 1 && !isdigit(http_v[0]))
+        return false;
+
+    if(http_v != "1.1"){
+        fill_err_rquest(505, "HTTP Version Not Suppoerted");
         return false;
     }
     return true;
@@ -120,8 +216,13 @@ bool Request_parse::check_method(const std::string& meth)
 
 bool Request_parse::set_data(const std::string& req)
 {
-    // std::cout << "---> " << req << '\n';
-    if(!check_headers(req.substr(req.find("\r\n") + 2)))
+    std::cout << "--->\n" << req << '\n';
+    if(req.empty())
+        return false;
+
+    int pos;
+    pos = req.find("\r\n");
+    if(pos == std::string::npos || !check_headers(req.substr(pos + 2)))
         return false;
 
     // find the right host config
@@ -129,6 +230,13 @@ bool Request_parse::set_data(const std::string& req)
         return false;
 
     if(!check_method(req.substr(0, req.find(' '))))
+            return false;
+
+    if(!check_path_query(req.substr(0, req.find("\r\n"))))
         return false;
+
+    if(!check_http_v(req.substr(0, req.find("\r\n"))))
+        return false;
+
     return true;
 }
