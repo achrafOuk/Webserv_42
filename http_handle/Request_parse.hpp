@@ -9,6 +9,7 @@
 #include "../src/LocationConfig.hpp"
 #include "../src/Server.hpp"
 #include "Error_response.hpp"
+#include "utils.hpp"
 
 class Request_parse : public Error_response
 {
@@ -30,7 +31,7 @@ class Request_parse : public Error_response
         // getters
         const std::string& get_method(void) const;
         const std::string& get_path(void) const;
-        const std::map<std::string, std::string>& get_query(void) const;
+        std::map<std::string, std::string>& get_query(void);
         const std::string& get_http_v(void) const;
         const std::string& get_header(const std::string& key) const;
         const std::string& get_body(void) const;
@@ -43,6 +44,7 @@ class Request_parse : public Error_response
         bool find_host(void);
         bool check_path_query(std::string );
         bool check_query(std::string);
+        bool check_path(std::string&);
         bool check_http_v(std::string);
 
         const ServerHost& get_config(void);

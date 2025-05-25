@@ -5,10 +5,11 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     , Request_parse(hosts_conf, config)
 {}
 
-void Request::parse(void)
+bool Request::path_handle(void)
 {
-    
+    return true;
 }
+
 
 void Request::request_handle(std::string req)
 {
@@ -20,6 +21,9 @@ void Request::request_handle(std::string req)
 
     }
     else
-        std::cout << "pass\n";
+        std::cout << "Valid request\n";
+
+    routing_path();
+
     // std::cout << "autoindex = " << config.get_last_location_config()->getAutoIndex() << '\n';
 }

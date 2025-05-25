@@ -16,7 +16,7 @@ const std::string& Request_parse::get_path(void) const
     return path;
 }
 
-const std::map<std::string, std::string>& Request_parse::get_query(void) const
+std::map<std::string, std::string>& Request_parse::get_query(void)
 {
     return query;
 }
@@ -149,24 +149,51 @@ bool Request_parse::check_query(std::string query)
     return true;
 }
 
-    
-
-bool Request_parse::check_path_query(std::string first_line)
+bool Request_parse::check_path(std::string& full_path)
 {
-    int pos = first_line.find_first_of(' ');
-    int n = first_line.find_last_of(' ') - first_line.find_first_of(' ') - 1;
+    size_t pos;
+
+    while ((pos = full_path.find("//")) != std::string::npos)
+    {
+        full_path.erase(pos, 1);
+    }
+
+    int i = 0;
+    while((pos = full_path.find('%', i)) != std::string::npos)
+    {
+        char c = decode_hex(full_path.substr(pos + 1, 2));
+        if(c == 0){
+            fill_err_rquest(400, "Bad Request");
+            return false;
+        }
+        full_path.erase(pos, 2);
+        full_path[pos] = c;
+    }
+
+    // std::cout << "new path:\n" << full_path << '\n';
+    return true;
+}
+
+bool Request_parse::check_path_query(std::string full_path)
+{
+    // std::cout << "first line : " << full_path << '\n';
+    int pos = full_path.find_first_of(' ');
+    int n = full_path.find_last_of(' ') - full_path.find_first_of(' ') - 1;
     if(pos == std::string::npos || n < 0)
         return false;
-    first_line = first_line.substr(pos + 1, n);
+    full_path = full_path.substr(pos + 1, n);
 
-    pos = first_line.find('?');
+    if(!check_path(full_path))
+        return false;
+
+    pos = full_path.find('?');
     if(pos == std::string::npos){
-        path = first_line;
+        path = full_path;
         return true;
     }
-    path = first_line.substr(0, pos);
+    path = full_path.substr(0, pos);
 
-    std::string queries = first_line.substr(pos + 1);
+    std::string queries = full_path.substr(pos + 1);
     std::string query_portion;
     while(true)
     {
@@ -216,7 +243,7 @@ bool Request_parse::check_http_v(std::string first_line)
 
 bool Request_parse::set_data(const std::string& req)
 {
-    std::cout << "--->\n" << req << '\n';
+    // std::cout << "--->\n" << req << '\n';
     if(req.empty())
         return false;
 

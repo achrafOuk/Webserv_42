@@ -194,6 +194,12 @@ LocationConfig* ServerHost::get_last_location_config()
 	return &this->location_config.back();
 }
 
+std::vector<LocationConfig> ServerHost::get_locations_config()
+{
+	return location_config;
+}
+
+
 CgiConfig& ServerHost::get_cgi_config()
 {
 	return this->cgi_config;

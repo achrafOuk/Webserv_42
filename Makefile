@@ -5,7 +5,9 @@ FLAGS=-std=c++98 -g -fsanitize=address
 NAME=webserv
 FILES=main.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp src/config/ServerHostFactory.cpp src/LocationConfig.cpp src/CgiConfig.cpp
 
-HTTP_HANDLE= http_handle/Request_parse.cpp 	http_handle/Request.cpp		http_handle/Error_response.cpp	
+HTTP_HANDLE= http_handle/Request_parse.cpp 	http_handle/Request.cpp		http_handle/Error_response.cpp		http_handle/routing_path.cpp
+
+UTILS = http_handle/utils.cpp
 
 HEADERS=src/CgiConfig.hpp src/config/CommentRemover.hpp src/config/Parsing.hpp src/config/ServerHostFactory.hpp src/config/SyntaxError.hpp src/config/Token.hpp src/config/Tokenizer.hpp src/LocationConfig.hpp src/ServerHost.hpp src/Server.hpp src/utils/utils.hpp src/LocationConfig.hpp src/CgiConfig.hpp
 
@@ -13,7 +15,7 @@ HEADERS=src/CgiConfig.hpp src/config/CommentRemover.hpp src/config/Parsing.hpp s
 
 OBJ= $(FILES:.cpp=.o)
 
-HTTP_OBJ = ${HTTP_HANDLE:.cpp=.o}
+HTTP_OBJ = ${HTTP_HANDLE:.cpp=.o} ${UTILS:.cpp=.o}
 
 all: $(NAME)
 

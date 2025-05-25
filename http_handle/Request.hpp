@@ -20,12 +20,18 @@ class Request : public Request_parse
         std::string file_name;
         ServerHost config;
         std::vector<ServerHost>& hosts_conf;
+        LocationConfig location;
 
 
     public:
         Request(std::vector<ServerHost>&);
-        void parse(void);
+        // void parse(void);
         void request_handle(std::string);
+
+        bool path_handle(void);
+
+        void routing_path(void);
+        bool is_location(void);
 
 
 };
