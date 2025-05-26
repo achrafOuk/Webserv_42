@@ -15,7 +15,9 @@ class LocationConfig
 		const std::string& getIndex() const;
 		const std::string& getAlias() const;
 		const std::vector<std::string>& getAllowedMethods() const;
-		const std::map<int, std::string>& getRedirectionsPages() const;
+		std::map<int, std::string>& getRedirectionsPages();
+		std::string get_location_root(void);
+		bool is_redirect(void);
 		// Setters
 		void setUrl(const std::string& u);
 		void setAutoIndex(bool ai);

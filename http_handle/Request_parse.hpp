@@ -11,7 +11,7 @@
 #include "Error_response.hpp"
 #include "utils.hpp"
 
-class Request_parse : public Error_response
+class Request_parse : public response_status
 {
     private:
         ServerHost& config;

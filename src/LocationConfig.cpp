@@ -23,8 +23,18 @@ const std::vector<std::string>& LocationConfig::getAllowedMethods() const {
 	return allowed_methods;
 }
 
-const std::map<int, std::string>& LocationConfig::getRedirectionsPages() const {
+std::map<int, std::string>& LocationConfig::getRedirectionsPages() {
 	return redirections_pages;
+}
+
+std::string LocationConfig::get_location_root(void)
+{
+	return root;
+}
+
+bool LocationConfig::is_redirect(void)
+{
+	return redirections_pages.size() > 0;
 }
 
 void LocationConfig::setUrl(const std::string& u) {

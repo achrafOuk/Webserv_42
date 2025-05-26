@@ -1,25 +1,25 @@
 #include "Error_response.hpp"
 
-Error_response::Error_response(int code)
-    : error_code(code)
+response_status::response_status(int code)
+    : code(code)
 {}
 
-void Error_response::set_error_code(int code)
+void response_status::set_response_code(int code)
 {
-    error_code = code;
+    this->code = code;
 }
 
-void Error_response::set_error_msg(std::string msg)
+void response_status::set_response_msg(std::string msg)
 {
-    error_msg = msg;
+    this->msg = msg;
 }
 
-int Error_response::get_error_code(void)
+int response_status::get_response_code(void)
 {
-    return error_code;
+    return code;
 }
 
-std::string Error_response::get_error_msg(void)
+std::string response_status::get_response_msg(void)
 {
-    return error_msg;
+    return msg;
 }

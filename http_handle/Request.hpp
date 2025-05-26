@@ -21,6 +21,7 @@ class Request : public Request_parse
         ServerHost config;
         std::vector<ServerHost>& hosts_conf;
         LocationConfig location;
+        std::string full_path;
 
 
     public:
@@ -30,6 +31,7 @@ class Request : public Request_parse
 
         bool path_handle(void);
 
+        // routing path
         void routing_path(void);
         bool is_location(void);
 

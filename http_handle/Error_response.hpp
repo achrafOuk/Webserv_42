@@ -5,20 +5,20 @@
 // #include "Request.hpp"
 #include <string>
 
-class Error_response
+class response_status
 {
     private:
-        int error_code;
-        std::string error_msg;
+        int code;
+        std::string msg;
 
     public:
-        Error_response(int);
+        response_status(int);
 
-        void set_error_code(int);
-        void set_error_msg(std::string);
+        void set_response_code(int);
+        void set_response_msg(std::string);
 
-        int get_error_code(void);
-        std::string get_error_msg(void);
+        int get_response_code(void);
+        std::string get_response_msg(void);
 };
 
 #endif

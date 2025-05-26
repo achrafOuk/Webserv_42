@@ -1,7 +1,7 @@
 #include "Request_parse.hpp"
 
 Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& config)
-    : Error_response(0)
+    : response_status(0)
     , hosts_conf(hosts_conf)
     , config(config)
 {}
@@ -43,8 +43,8 @@ const ServerHost& Request_parse::get_config(void)
 
 void Request_parse::fill_err_rquest(int code, std::string err_msg)
 {
-    set_error_code(code);
-    set_error_msg(err_msg);
+    set_response_code(code);
+    set_response_msg(err_msg);
     return;
 }
 
@@ -131,7 +131,7 @@ bool Request_parse::check_method(const std::string& meth)
 bool Request_parse::check_query(std::string query)
 {
     // for now i'm just avoiding the empty or bad queries
-    int pos;
+    size_t pos;
 
     pos = query.find('&');
     if(pos != std::string::npos)
@@ -177,7 +177,7 @@ bool Request_parse::check_path(std::string& full_path)
 bool Request_parse::check_path_query(std::string full_path)
 {
     // std::cout << "first line : " << full_path << '\n';
-    int pos = full_path.find_first_of(' ');
+    size_t pos = full_path.find_first_of(' ');
     int n = full_path.find_last_of(' ') - full_path.find_first_of(' ') - 1;
     if(pos == std::string::npos || n < 0)
         return false;
@@ -223,7 +223,7 @@ bool Request_parse::check_path_query(std::string full_path)
 
 bool Request_parse::check_http_v(std::string first_line)
 {
-    int pos = first_line.find("HTTP");
+    size_t pos = first_line.find("HTTP");
     if(pos == std::string::npos)
         return false;
     http_v = first_line.substr(pos + sizeof("HTTP/") - 1);
@@ -247,7 +247,7 @@ bool Request_parse::set_data(const std::string& req)
     if(req.empty())
         return false;
 
-    int pos;
+    size_t pos;
     pos = req.find("\r\n");
     if(pos == std::string::npos || !check_headers(req.substr(pos + 2)))
         return false;
