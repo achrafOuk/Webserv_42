@@ -15,6 +15,7 @@ class Response
     public:
         Response(Request&);
         void response_generate(void);
+        std::string get_default_err_page(int);
         std::string get_response();
 
 

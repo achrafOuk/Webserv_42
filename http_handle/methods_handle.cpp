@@ -11,7 +11,7 @@ bool Request::is_file(std::string& file_path)
 
 bool Request::try_open(std::string& path)
 {
-    path.erase(1, 1);
+    path.erase(0, 1);
     std::cout << "path = "  << path << '\n';
     if(access(path.c_str(), R_OK) == -1)
     {

@@ -34,7 +34,6 @@ void Request::request_handle(std::string req)
     }
     else
         std::cout << "Valid request\n";
-    std::cout << "request =\n" << req << '\n';
 
     routing_path();
 

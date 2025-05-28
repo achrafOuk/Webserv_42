@@ -4,9 +4,30 @@ Response::Response(Request& req)
     : request(req)
 {}
 
+std::string Response::get_default_err_page(int err_code)
+{
+    switch (err_code)
+    {
+    case 404:
+        return ERROR_404;
+    case 403:
+        return ERROR_403;
+    case 500:
+        return ERROR_500;
+    case 501:
+        return ERROR_501;
+    
+    default:
+        return ERROR_400;
+    }
+}
+
 bool ends_with(const std::string& path, std::string extention)
 {
-    std::string path_ex = path.substr(path.length() - extention.length());
+    int pos = path.length() - extention.length();
+    if(pos < 0)
+        return false;
+    std::string path_ex = path.substr(pos);
 
     if(path_ex == extention)
         return true;
@@ -42,10 +63,10 @@ std::string read_file(int fd)
 
 void Response::response_generate(void)
 {
-    if(request.get_path_fd() != -1)
+    if(request.get_response_code() == 200 && request.get_path_fd() != -1)
         file_data = read_file(request.get_path_fd());
-    else if(request.get_response_code() == 404)
-        file_data = ERROR_404;
+    else
+        file_data = get_default_err_page(request.get_response_code());
     // else
     //     std::cout << "the file required return -1\n" << request.get_response_code() << ": " << request.get_response_msg() << '\n'; 
 

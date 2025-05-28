@@ -121,11 +121,9 @@ void Server::run_server()
 						buff[bytes - 1] = 0;
 						my_request.request_handle(buff);
 
-						std::cout << "the request is end\nresonse = " << my_request.get_response_code() << " " << my_request.get_response_msg() <<'\n';
-
 						Response my_response(my_request);
 						std::string response = my_response.get_response();
-						std::cout << "Response=\n" << response << '\n';
+						// std::cout << "Response=\n" << response << '\n';
 						/*
 						// Error_response r;
 						// test.set_data(buff, r);
