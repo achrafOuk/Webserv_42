@@ -53,8 +53,8 @@ bool Request::is_location(void)
     for(v_it = locations.begin(); v_it != locations.end(); v_it++){
         count_portions = count_path_portions((*v_it).getUrl());
         req_path_portion = path_portion(get_path(), count_portions);
-        std::cout << "cout = " << count_path_portions << '\n';
-        std::cout << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
+        // std::cout << "count = " << count_path_portions << '\n';
+        // std::cout << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
         if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
             location = *v_it;
             full_path = sub_path(get_path(), location.getUrl());
@@ -91,17 +91,22 @@ void Request::routing_path(void)
             set_response_msg("Moved Permanently"); // there more then just 301 so it will at least one for temporary
             return;
         }
+
         if(!location.getAlias().empty()){
             full_path = (location.getAlias()[location.getAlias().length() - 1] == '/' ? location.getAlias() : location.getAlias() + "/") + (full_path[0] == '/' ? full_path.substr(1) : full_path);
             std::cout << "(alias) full path = " << full_path << '\n';
         }
+        
         else{
             full_path = (location.get_location_root()[location.get_location_root().length() - 1] == '/' ? location.get_location_root() : location.get_location_root() + "/") + (get_path()[0] == '/' ? get_path().substr(1) : get_path());
             std::cout << "(root) full path = " << full_path << '\n';
         }
     }
-    else
+    else{
+        full_path = (config.get_root_folder()[config.get_root_folder().length() - 1] == '/' ? config.get_root_folder() : config.get_root_folder() + "/") + (get_path()[0] == '/' ? get_path().substr(1) : get_path());
         std::cout << "not location\n";
+        std::cout << "(server root) full path = " << full_path << '\n';
+    }
 
 
 }

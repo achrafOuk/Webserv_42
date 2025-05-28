@@ -1,7 +1,7 @@
 #include "Request_parse.hpp"
 
 Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& config)
-    : response_status(0)
+    : response_status(200, "OK")
     , hosts_conf(hosts_conf)
     , config(config)
 {}

@@ -12,7 +12,7 @@ class response_status
         std::string msg;
 
     public:
-        response_status(int);
+        response_status(int, std::string);
 
         void set_response_code(int);
         void set_response_msg(std::string);

@@ -2,7 +2,8 @@
 #include "utils/utils.hpp"
 #include <iostream>
 
-#include "/home/mtalbi/Desktop/Webserv_42/http_handle/Request.hpp"
+#include "../http_handle/Request.hpp"
+#include "../http_handle/Response.hpp"
 
 Server::Server()
 {
@@ -102,7 +103,7 @@ void Server::run_server()
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
-					Request test(hosts);
+					Request my_request(hosts);
 					
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
 
@@ -118,7 +119,14 @@ void Server::run_server()
 						std::string body;
 						
 						buff[bytes - 1] = 0;
-						test.request_handle(buff);
+						my_request.request_handle(buff);
+
+						std::cout << "the request is end\nresonse = " << my_request.get_response_code() << " " << my_request.get_response_msg() <<'\n';
+
+						Response my_response(my_request);
+						std::string response = my_response.get_response();
+						std::cout << "Response=\n" << response << '\n';
+						/*
 						// Error_response r;
 						// test.set_data(buff, r);
 						// std::cout << "buffer:\n" << buff << "\n";
@@ -134,6 +142,7 @@ void Server::run_server()
 								body += line;
 							}
 						}
+						
 						std::string response = 
 						"HTTP/1.1 404 NOT_FOUND\r\n"
 						"Content-Type: text/html; charset=UTF-8\r\n"
@@ -141,6 +150,7 @@ void Server::run_server()
 						"Content-Length:" + int_to_string(body.size()) + "\r\n"
 						"Connection: close\r\n"
 						"\r\n" + body;
+						*/
 						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
 						{
 							perror("send:");

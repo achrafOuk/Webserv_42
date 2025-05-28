@@ -5,7 +5,7 @@ FLAGS=-std=c++98 -g -fsanitize=address
 NAME=webserv
 FILES=main.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp src/config/ServerHostFactory.cpp src/LocationConfig.cpp src/CgiConfig.cpp
 
-HTTP_HANDLE= http_handle/Request_parse.cpp 	http_handle/Request.cpp		http_handle/Error_response.cpp		http_handle/routing_path.cpp
+HTTP_HANDLE= http_handle/Request_parse.cpp 	http_handle/Request.cpp		http_handle/Error_response.cpp		http_handle/routing_path.cpp	http_handle/methods_handle.cpp	http_handle/Response.cpp
 
 UTILS = http_handle/utils.cpp
 

@@ -1,7 +1,8 @@
 #include "Error_response.hpp"
 
-response_status::response_status(int code)
+response_status::response_status(int code, std::string msg)
     : code(code)
+    , msg(msg)
 {}
 
 void response_status::set_response_code(int code)
