@@ -12,3 +12,7 @@ bool extract_and_validate_protocol(const std::string &url, size_t &i);
 bool is_string_alnum(const std::string &param);
 int	string_to_int(const std::string &param);
 std::string int_to_string(int value);
+
+bool is_valid_http_status(int status);
+
+bool is_valid_http_error_status(int status);

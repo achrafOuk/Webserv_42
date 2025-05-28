@@ -187,7 +187,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 			int page;
 			std::stringstream ss(params[i]);
 			ss >> page;
-			if (ss.fail() || page < 400 || page > 599)
+			if (ss.fail() || !is_valid_http_error_status(page))
 			{
 				std::cerr << "[ERROR] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
 				return true;
@@ -347,9 +347,9 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
         std::stringstream ss(params[0]);
         int httpstatus;
         ss >> httpstatus;
-        if (ss.fail() || (httpstatus < 100 || httpstatus > 599))
+        if (ss.fail() || ss.eof() || is_valid_http_status(httpstatus) )
         {
-            std::cerr << "[ERROR] HTTP status code in 'return' must be between 100 and 599. Got: " << params[0] << "\n";
+            std::cerr << "[ERROR] HTTP status code in 'return' must be a valid HTTP status. Got: " << params[0] << "\n";
             return true;
         }
 
