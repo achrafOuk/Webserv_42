@@ -30,15 +30,8 @@ bool Request::path_handle(void)
 
 void Request::request_handle(std::string req)
 {
-    if(!set_data(req)){
-        if(get_response_code() != 0)
-            std::cout << get_response_msg() << '\n';
-        else
-            std::cout << "Bed request Form\n";   // ---> i add this in case of bad kind of request geted
-
-    }
-    else
-        std::cout << "Valid request\n";
+    if(!set_data(req))
+        return;
 
     routing_path();
 

@@ -16,7 +16,7 @@
 #include "LocationConfig.hpp"
 #include <cstring> // for memset, bzero, etc.
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), index_file("index.html"),
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), index_file(""),
 	listener_socket(-1)
 {
 }
@@ -31,7 +31,7 @@ ServerHost::ServerHost(const char *hostname, const char *port)
    this->host = (hostname == NULL) ? "localhost" : hostname;
    this->port = port;
    this->has_error_in_config = false;
-   this->index_file = "index.html";
+   this->index_file = "";
 }
 
 bool ServerHost::operator<(const ServerHost &other) const

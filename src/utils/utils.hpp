@@ -13,3 +13,5 @@ bool extract_and_validate_protocol(const std::string &url, size_t &i);
 bool is_string_alnum(const std::string &param);
 int	string_to_int(const std::string &param);
 std::string int_to_string(int value);
+
+int check_path_type(const char* path);

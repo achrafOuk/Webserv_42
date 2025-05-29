@@ -115,11 +115,12 @@ std::string int_to_string(int value)
     return ss.str();
 }
 
-int check_path(const char* path)
+int check_path_type(const char* path)
 {
 	struct stat path_stat;
-	if(stat(path, &path_stat) != 0)
+	if(stat(path, &path_stat) != 0){
 		return -1;
+	}
 	
 	if(S_ISDIR(path_stat.st_mode))
 		return 0; // define is_directory as 0

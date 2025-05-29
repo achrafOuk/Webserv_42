@@ -6,7 +6,11 @@ Response::Response(Request& req)
 
 bool ends_with(const std::string& path, std::string extention)
 {
-    std::string path_ex = path.substr(path.length() - extention.length());
+    int pos = path.length() - extention.length();
+    if(pos < 0)
+        return false;
+
+    std::string path_ex = path.substr(pos);
 
     if(path_ex == extention)
         return true;

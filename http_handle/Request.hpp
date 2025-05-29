@@ -16,6 +16,9 @@
 // #include "Error_response.hpp"
 #include "Request_parse.hpp"
 
+#include <dirent.h>
+#include <cstring>
+
 class Request : public Request_parse
 {
     private:
@@ -46,9 +49,13 @@ class Request : public Request_parse
         // methods handle
         bool get_request(void);
 
+        // for directory, try to find the correct index and check if there auto index there or return a forbiden http error
+        bool join_to_index(void);
+        std::string find_directory_index(std::string path); // open directory and try find propriate index{.html, .php}
+
         // is_?
         // bool is_file_or_dir(std::string&);
-        bool try_open(std::string&);
+        bool try_open(std::string&, int&);
 
 
 };
