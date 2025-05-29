@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <sys/stat.h>
 
 bool is_stop_word(const std::string& token);
 void right_trim(std::string& token);

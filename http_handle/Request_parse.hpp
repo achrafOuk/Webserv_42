@@ -47,7 +47,7 @@ class Request_parse : public response_status
         bool check_path(std::string&);
         bool check_http_v(std::string);
 
-        const ServerHost& get_config(void);
+        ServerHost& get_config(void);
 
 };
 

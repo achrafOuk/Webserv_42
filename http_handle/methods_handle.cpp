@@ -1,18 +1,8 @@
 #include "Request.hpp"
 
-bool Request::is_file(std::string& file_path)
-{
-    std::string::size_type pos;
-    pos = file_path.find_last_of('.');
-    if(pos == std::string::npos)
-        return false;
-    return true;
-}
-
 bool Request::try_open(std::string& path)
 {
     path.erase(0, 1);
-    std::cout << "path = "  << path << '\n';
     if(access(path.c_str(), R_OK) == -1)
     {
         if(errno == ENOENT){
@@ -43,8 +33,7 @@ bool Request::try_open(std::string& path)
 
 bool Request::get_request(void)
 {
-    if(is_file(full_path))
-        if(try_open(full_path))
+    if(check_path(full_path) == 1 && try_open(full_path))
             return false;
     return true;
 }

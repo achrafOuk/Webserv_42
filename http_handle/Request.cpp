@@ -12,6 +12,11 @@ std::string Request::get_full_path(void)
     return full_path;
 }
 
+LocationConfig& Request::get_location(void)
+{
+    return location;
+}
+
 int Request::get_path_fd(void)
 {
     return path_fd;

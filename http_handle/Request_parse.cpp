@@ -36,7 +36,7 @@ const std::string& Request_parse::get_body(void) const
     return body;
 }
 
-const ServerHost& Request_parse::get_config(void)
+ServerHost& Request_parse::get_config(void)
 {
     return config;
 }
@@ -51,15 +51,24 @@ void Request_parse::fill_err_rquest(int code, std::string err_msg)
 bool Request_parse::find_host(void)
 {
     std::vector<ServerHost>::iterator it;
+    std::string::size_type pos;
+
     std::string host = headers["Host"];
-    if(host.empty()){
+    std::string hostname, port;
+
+    pos = host.find(':');
+    if(host.empty() || pos == std::string::npos){
         fill_err_rquest(400, "Bad Request");
         config = *hosts_conf.end();
         return false;
     }
+
+    hostname = host.substr(0, pos);
+    hostname = (hostname == "localhost" ? "127.0.0.1" : hostname);
+    port = host.substr(pos + 1);
+
     for(it = hosts_conf.begin(); it != hosts_conf.end(); it++){
-        std::string host_conf = (*it).get_hostname() + ":" + (*it).get_port();
-        if(host == host_conf){
+        if(hostname == (*it).get_hostname() && port == (*it).get_port()){
             config = (*it);
             return true;
         }

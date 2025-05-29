@@ -114,3 +114,17 @@ std::string int_to_string(int value)
     ss << value;
     return ss.str();
 }
+
+int check_path(const char* path)
+{
+	struct stat path_stat;
+	if(stat(path, &path_stat) != 0)
+		return -1;
+	
+	if(S_ISDIR(path_stat.st_mode))
+		return 0; // define is_directory as 0
+	if(S_ISREG(path_stat.st_mode))
+		return 1;  // is file --> 1
+
+	return -1;
+}

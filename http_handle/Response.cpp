@@ -4,30 +4,9 @@ Response::Response(Request& req)
     : request(req)
 {}
 
-std::string Response::get_default_err_page(int err_code)
-{
-    switch (err_code)
-    {
-    case 404:
-        return ERROR_404;
-    case 403:
-        return ERROR_403;
-    case 500:
-        return ERROR_500;
-    case 501:
-        return ERROR_501;
-    
-    default:
-        return ERROR_400;
-    }
-}
-
 bool ends_with(const std::string& path, std::string extention)
 {
-    int pos = path.length() - extention.length();
-    if(pos < 0)
-        return false;
-    std::string path_ex = path.substr(pos);
+    std::string path_ex = path.substr(path.length() - extention.length());
 
     if(path_ex == extention)
         return true;
@@ -46,11 +25,10 @@ std::string get_mime_type(const std::string &path) {
     return "application/octet-stream"; // default fallback
 }
 
-std::string read_file(int fd)
+void read_and_fill(int fd, std::string& file_data)
 {
     char buffer[1024];
     ssize_t bytes;
-    std::string file_data;
 
     while((bytes = read(fd, buffer, sizeof(buffer))) > 0)
     {
@@ -58,20 +36,42 @@ std::string read_file(int fd)
     }
     close(fd);
 
-    return file_data;
+    return ;
+}
+
+void Response::get_error_page(int error_code, std::string& body)
+{
+    // std::string error_page = request.get_config().get_error_pages()[error_code];
+    // std::string error_page = request.get_location().get_error_page()[404];
+    // if(error_page.empty()){
+
+    // }
+
+    switch (error_code)
+    {
+        case 404:
+            body = ERROR_404;
+            return;
+
+        case 403:
+            body = ERROR_403;
+            return;
+
+    }
 }
 
 void Response::response_generate(void)
 {
     if(request.get_response_code() == 200 && request.get_path_fd() != -1)
-        file_data = read_file(request.get_path_fd());
+        read_and_fill(request.get_path_fd(), file_data);
     else
-        file_data = get_default_err_page(request.get_response_code());
+        get_error_page(request.get_response_code(), file_data);
+    // else
     // else
     //     std::cout << "the file required return -1\n" << request.get_response_code() << ": " << request.get_response_msg() << '\n'; 
 
     response += "HTTP/" + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
-    response += "Content-Type: " + get_mime_type(request.get_full_path()) + "\r\n";
+    response += "Content-Type: " + (request.get_response_code() == 200 ? get_mime_type(request.get_full_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
     response += "Connection: close\r\n";
     response += "\r\n";

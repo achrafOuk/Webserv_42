@@ -128,7 +128,7 @@ std::string& ServerHost::get_root_folder() {
 	return root_folder;
 }
 
-std::map<int, std::string>& ServerHost::get_error_pages() {
+std::map<int, std::string> ServerHost::get_error_pages() {
 	return error_pages;
 }
 

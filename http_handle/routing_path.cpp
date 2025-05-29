@@ -94,18 +94,18 @@ void Request::routing_path(void)
 
         if(!location.getAlias().empty()){
             full_path = (location.getAlias()[location.getAlias().length() - 1] == '/' ? location.getAlias() : location.getAlias() + "/") + (full_path[0] == '/' ? full_path.substr(1) : full_path);
-            std::cout << "(alias) full path = " << full_path << '\n';
+            // std::cout << "(alias) full path = " << full_path << '\n';
         }
         
         else{
             full_path = (location.get_location_root()[location.get_location_root().length() - 1] == '/' ? location.get_location_root() : location.get_location_root() + "/") + (get_path()[0] == '/' ? get_path().substr(1) : get_path());
-            std::cout << "(root) full path = " << full_path << '\n';
+            // std::cout << "(root) full path = " << full_path << '\n';
         }
     }
     else{
         full_path = (config.get_root_folder()[config.get_root_folder().length() - 1] == '/' ? config.get_root_folder() : config.get_root_folder() + "/") + (get_path()[0] == '/' ? get_path().substr(1) : get_path());
-        std::cout << "not location\n";
-        std::cout << "(server root) full path = " << full_path << '\n';
+        // std::cout << "not location\n";
+        // std::cout << "(server root) full path = " << full_path << '\n';
     }
 
 

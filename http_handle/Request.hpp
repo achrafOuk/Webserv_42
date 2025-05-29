@@ -41,13 +41,13 @@ class Request : public Request_parse
         // routing path
         void routing_path(void);
         bool is_location(void);
+        LocationConfig& get_location(void);
 
         // methods handle
         bool get_request(void);
 
         // is_?
-        bool is_file(std::string&);
-        bool is_directory(std::string&);
+        // bool is_file_or_dir(std::string&);
         bool try_open(std::string&);
 
 

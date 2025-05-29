@@ -33,7 +33,7 @@ class ServerHost
 		std::string& get_server_name();
 		std::string& get_index_file();
 		std::string& get_root_folder();
-		std::map<int, std::string>& get_error_pages();
+		std::map<int, std::string> get_error_pages();
 		int get_client_max_body_size() const;
 		bool get_has_error_in_config() const;
 		void add_new_location_config();
