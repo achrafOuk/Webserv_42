@@ -4,6 +4,7 @@
 #include <iostream>
 #include <sstream>
 #include "../HttpStatusEnum.hpp"
+#include <sys/stat.h>
 
 bool is_stop_word(const std::string& token)
 {
@@ -15,18 +16,18 @@ void right_trim(std::string& token)
 	if (token.empty())
 		return ;
 	size_t i = token.size() - 1;
-	while (i!= 0 && std::isspace(token[i]))
+	while (i != 0 && std::isspace(token[i]))
 	{
 		i--;
 	}
-	token = token.substr(0, i+ 1);
+	token = token.substr(0, i + 1);
 }
 
-std::vector<std::string>split(std::string text)
+std::vector<std::string> split(std::string text)
 {
 	std::vector<std::string> result;
-	size_t	start = 0; 
-	size_t	end = 0; 
+	size_t start = 0;
+	size_t end = 0;
 	while (start < text.size())
 	{
 		while (start < text.size() && std::isspace(text[start]))
@@ -42,34 +43,34 @@ std::vector<std::string>split(std::string text)
 
 bool has_illegal_chars(const std::string &url)
 {
-    char illegal_domain_chars[] = {
-    ' ', '!', '"', '#', '$', '%', '&', '\'', '(', ')',
-    '*', ',', ';', '<', '=', '>', '?',
-    '[', '\\', ']', '^', '`', '{', '|', '}', '~',0
-     };
-    size_t i = 0;
-    size_t j = 0;
+	char illegal_domain_chars[] = {
+		' ', '!', '"', '#', '$', '%', '&', '\'', '(', ')',
+		'*', ',', ';', '<', '=', '>', '?',
+		'[', '\\', ']', '^', '`', '{', '|', '}', '~', 0
+	};
+	size_t i = 0;
+	size_t j = 0;
 
-    while (url[i])
-    {
-	    j = 0;
-	    while (illegal_domain_chars[j])
-	    {
-		    if (url[i] == illegal_domain_chars[j] )
-		    {
-			    return true;
-		    }
-		    j++;
-	    }
-	    i++;
-    }
-    return false;
+	while (url[i])
+	{
+		j = 0;
+		while (illegal_domain_chars[j])
+		{
+			if (url[i] == illegal_domain_chars[j])
+			{
+				return true;
+			}
+			j++;
+		}
+		i++;
+	}
+	return false;
 }
 
 bool is_valid_subdomain(const std::string &url)
 {
 	size_t url_size = url.size();
-	return url_size && url_size <= 63 && url[0] != '-' && url[url_size - 1] != '-';
+	return (url_size && url_size <= 63 && url[0] != '-' && url[url_size - 1] != '-');
 }
 
 bool is_valid_protocol(const std::string &url)
@@ -80,7 +81,6 @@ bool is_valid_protocol(const std::string &url)
 bool extract_and_validate_protocol(const std::string &url, size_t &i)
 {
 	size_t pos = 0;
-	// extract url protocol
 	if ((pos = url.find("://")) != std::string::npos)
 	{
 		if (!is_valid_protocol(url.substr(0, pos)))
@@ -92,7 +92,7 @@ bool extract_and_validate_protocol(const std::string &url, size_t &i)
 
 bool is_string_alnum(const std::string &param)
 {
-	for (size_t i = 0; i < param.size();i++)
+	for (size_t i = 0; i < param.size(); i++)
 	{
 		if (!std::isdigit(param[i]))
 			return false;
@@ -100,100 +100,94 @@ bool is_string_alnum(const std::string &param)
 	return true;
 }
 
-int	string_to_int(const std::string &param)
+int string_to_int(const std::string &param)
 {
 	int result;
 	std::stringstream ss(param);
-
 	ss >> result;
 	return result;
 }
 
 std::string int_to_string(int value)
 {
-    std::stringstream ss;
-    ss << value;
-    return ss.str();
+	std::stringstream ss;
+	ss << value;
+	return ss.str();
 }
-
 
 bool is_valid_http_status(int status)
 {
 	const HttpStatus all_http_statuses[] = {
-	    // 1xx
-	    HTTP_CONTINUE,
-	    HTTP_SWITCHING_PROTOCOLS,
-	    HTTP_PROCESSING,
-	    HTTP_EARLY_HINTS,
-
-	    // 2xx
-	    HTTP_OK,
-	    HTTP_CREATED,
-	    HTTP_ACCEPTED,
-	    HTTP_NON_AUTHORITATIVE_INFORMATION,
-	    HTTP_NO_CONTENT,
-	    HTTP_RESET_CONTENT,
-	    HTTP_PARTIAL_CONTENT,
-	    HTTP_MULTI_STATUS,
-	    HTTP_ALREADY_REPORTED,
-	    HTTP_IM_USED,
-
-	    // 3xx
-	    HTTP_MULTIPLE_CHOICES,
-	    HTTP_MOVED_PERMANENTLY,
-	    HTTP_FOUND,
-	    HTTP_SEE_OTHER,
-	    HTTP_NOT_MODIFIED,
-	    HTTP_USE_PROXY,
-	    HTTP_TEMPORARY_REDIRECT,
-	    HTTP_PERMANENT_REDIRECT,
-
-	    // 4xx
-	    HTTP_BAD_REQUEST,
-	    HTTP_UNAUTHORIZED,
-	    HTTP_PAYMENT_REQUIRED,
-	    HTTP_FORBIDDEN,
-	    HTTP_NOT_FOUND,
-	    HTTP_METHOD_NOT_ALLOWED,
-	    HTTP_NOT_ACCEPTABLE,
-	    HTTP_PROXY_AUTH_REQUIRED,
-	    HTTP_REQUEST_TIMEOUT,
-	    HTTP_CONFLICT,
-	    HTTP_GONE,
-	    HTTP_LENGTH_REQUIRED,
-	    HTTP_PRECONDITION_FAILED,
-	    HTTP_PAYLOAD_TOO_LARGE,
-	    HTTP_URI_TOO_LONG,
-	    HTTP_UNSUPPORTED_MEDIA_TYPE,
-	    HTTP_RANGE_NOT_SATISFIABLE,
-	    HTTP_EXPECTATION_FAILED,
-	    HTTP_IM_A_TEAPOT,
-	    HTTP_MISDIRECTED_REQUEST,
-	    HTTP_UNPROCESSABLE_ENTITY,
-	    HTTP_LOCKED,
-	    HTTP_FAILED_DEPENDENCY,
-	    HTTP_TOO_EARLY,
-	    HTTP_UPGRADE_REQUIRED,
-	    HTTP_PRECONDITION_REQUIRED,
-	    HTTP_TOO_MANY_REQUESTS,
-	    HTTP_REQUEST_HEADER_FIELDS_TOO_LARGE,
-	    HTTP_UNAVAILABLE_FOR_LEGAL_REASONS,
-
-	    // 5xx
-	    HTTP_INTERNAL_SERVER_ERROR,
-	    HTTP_NOT_IMPLEMENTED,
-	    HTTP_BAD_GATEWAY,
-	    HTTP_SERVICE_UNAVAILABLE,
-	    HTTP_GATEWAY_TIMEOUT,
-	    HTTP_VERSION_NOT_SUPPORTED,
-	    HTTP_VARIANT_ALSO_NEGOTIATES,
-	    HTTP_INSUFFICIENT_STORAGE,
-	    HTTP_LOOP_DETECTED,
-	    HTTP_NOT_EXTENDED,
-	    HTTP_NETWORK_AUTHENTICATION_REQUIRED
+		// 1xx
+		HTTP_CONTINUE,
+		HTTP_SWITCHING_PROTOCOLS,
+		HTTP_PROCESSING,
+		HTTP_EARLY_HINTS,
+		// 2xx
+		HTTP_OK,
+		HTTP_CREATED,
+		HTTP_ACCEPTED,
+		HTTP_NON_AUTHORITATIVE_INFORMATION,
+		HTTP_NO_CONTENT,
+		HTTP_RESET_CONTENT,
+		HTTP_PARTIAL_CONTENT,
+		HTTP_MULTI_STATUS,
+		HTTP_ALREADY_REPORTED,
+		HTTP_IM_USED,
+		// 3xx
+		HTTP_MULTIPLE_CHOICES,
+		HTTP_MOVED_PERMANENTLY,
+		HTTP_FOUND,
+		HTTP_SEE_OTHER,
+		HTTP_NOT_MODIFIED,
+		HTTP_USE_PROXY,
+		HTTP_TEMPORARY_REDIRECT,
+		HTTP_PERMANENT_REDIRECT,
+		// 4xx
+		HTTP_BAD_REQUEST,
+		HTTP_UNAUTHORIZED,
+		HTTP_PAYMENT_REQUIRED,
+		HTTP_FORBIDDEN,
+		HTTP_NOT_FOUND,
+		HTTP_METHOD_NOT_ALLOWED,
+		HTTP_NOT_ACCEPTABLE,
+		HTTP_PROXY_AUTH_REQUIRED,
+		HTTP_REQUEST_TIMEOUT,
+		HTTP_CONFLICT,
+		HTTP_GONE,
+		HTTP_LENGTH_REQUIRED,
+		HTTP_PRECONDITION_FAILED,
+		HTTP_PAYLOAD_TOO_LARGE,
+		HTTP_URI_TOO_LONG,
+		HTTP_UNSUPPORTED_MEDIA_TYPE,
+		HTTP_RANGE_NOT_SATISFIABLE,
+		HTTP_EXPECTATION_FAILED,
+		HTTP_IM_A_TEAPOT,
+		HTTP_MISDIRECTED_REQUEST,
+		HTTP_UNPROCESSABLE_ENTITY,
+		HTTP_LOCKED,
+		HTTP_FAILED_DEPENDENCY,
+		HTTP_TOO_EARLY,
+		HTTP_UPGRADE_REQUIRED,
+		HTTP_PRECONDITION_REQUIRED,
+		HTTP_TOO_MANY_REQUESTS,
+		HTTP_REQUEST_HEADER_FIELDS_TOO_LARGE,
+		HTTP_UNAVAILABLE_FOR_LEGAL_REASONS,
+		// 5xx
+		HTTP_INTERNAL_SERVER_ERROR,
+		HTTP_NOT_IMPLEMENTED,
+		HTTP_BAD_GATEWAY,
+		HTTP_SERVICE_UNAVAILABLE,
+		HTTP_GATEWAY_TIMEOUT,
+		HTTP_VERSION_NOT_SUPPORTED,
+		HTTP_VARIANT_ALSO_NEGOTIATES,
+		HTTP_INSUFFICIENT_STORAGE,
+		HTTP_LOOP_DETECTED,
+		HTTP_NOT_EXTENDED,
+		HTTP_NETWORK_AUTHENTICATION_REQUIRED
 	};
-	const size_t all_http_statuses_count = sizeof(all_http_statuses) / sizeof(HttpStatus);
-	for (size_t i=0; i < all_http_statuses_count;++i)
+	const size_t count = sizeof(all_http_statuses) / sizeof(HttpStatus);
+	for (size_t i = 0; i < count; ++i)
 	{
 		if (all_http_statuses[i] == status)
 			return true;
@@ -201,60 +195,105 @@ bool is_valid_http_status(int status)
 	return false;
 }
 
-
 bool is_valid_http_error_status(int status)
 {
-	const HttpStatus error_http_statuses[] = 
+	const HttpStatus error_http_statuses[] =
 	{
-	    // 4xx
-	    HTTP_BAD_REQUEST,
-	    HTTP_UNAUTHORIZED,
-	    HTTP_PAYMENT_REQUIRED,
-	    HTTP_FORBIDDEN,
-	    HTTP_NOT_FOUND,
-	    HTTP_METHOD_NOT_ALLOWED,
-	    HTTP_NOT_ACCEPTABLE,
-	    HTTP_PROXY_AUTH_REQUIRED,
-	    HTTP_REQUEST_TIMEOUT,
-	    HTTP_CONFLICT,
-	    HTTP_GONE,
-	    HTTP_LENGTH_REQUIRED,
-	    HTTP_PRECONDITION_FAILED,
-	    HTTP_PAYLOAD_TOO_LARGE,
-	    HTTP_URI_TOO_LONG,
-	    HTTP_UNSUPPORTED_MEDIA_TYPE,
-	    HTTP_RANGE_NOT_SATISFIABLE,
-	    HTTP_EXPECTATION_FAILED,
-	    HTTP_IM_A_TEAPOT,
-	    HTTP_MISDIRECTED_REQUEST,
-	    HTTP_UNPROCESSABLE_ENTITY,
-	    HTTP_LOCKED,
-	    HTTP_FAILED_DEPENDENCY,
-	    HTTP_TOO_EARLY,
-	    HTTP_UPGRADE_REQUIRED,
-	    HTTP_PRECONDITION_REQUIRED,
-	    HTTP_TOO_MANY_REQUESTS,
-	    HTTP_REQUEST_HEADER_FIELDS_TOO_LARGE,
-	    HTTP_UNAVAILABLE_FOR_LEGAL_REASONS,
-
-	    // 5xx
-	    HTTP_INTERNAL_SERVER_ERROR,
-	    HTTP_NOT_IMPLEMENTED,
-	    HTTP_BAD_GATEWAY,
-	    HTTP_SERVICE_UNAVAILABLE,
-	    HTTP_GATEWAY_TIMEOUT,
-	    HTTP_VERSION_NOT_SUPPORTED,
-	    HTTP_VARIANT_ALSO_NEGOTIATES,
-	    HTTP_INSUFFICIENT_STORAGE,
-	    HTTP_LOOP_DETECTED,
-	    HTTP_NOT_EXTENDED,
-	    HTTP_NETWORK_AUTHENTICATION_REQUIRED
+		// 4xx
+		HTTP_BAD_REQUEST,
+		HTTP_UNAUTHORIZED,
+		HTTP_PAYMENT_REQUIRED,
+		HTTP_FORBIDDEN,
+		HTTP_NOT_FOUND,
+		HTTP_METHOD_NOT_ALLOWED,
+		HTTP_NOT_ACCEPTABLE,
+		HTTP_PROXY_AUTH_REQUIRED,
+		HTTP_REQUEST_TIMEOUT,
+		HTTP_CONFLICT,
+		HTTP_GONE,
+		HTTP_LENGTH_REQUIRED,
+		HTTP_PRECONDITION_FAILED,
+		HTTP_PAYLOAD_TOO_LARGE,
+		HTTP_URI_TOO_LONG,
+		HTTP_UNSUPPORTED_MEDIA_TYPE,
+		HTTP_RANGE_NOT_SATISFIABLE,
+		HTTP_EXPECTATION_FAILED,
+		HTTP_IM_A_TEAPOT,
+		HTTP_MISDIRECTED_REQUEST,
+		HTTP_UNPROCESSABLE_ENTITY,
+		HTTP_LOCKED,
+		HTTP_FAILED_DEPENDENCY,
+		HTTP_TOO_EARLY,
+		HTTP_UPGRADE_REQUIRED,
+		HTTP_PRECONDITION_REQUIRED,
+		HTTP_TOO_MANY_REQUESTS,
+		HTTP_REQUEST_HEADER_FIELDS_TOO_LARGE,
+		HTTP_UNAVAILABLE_FOR_LEGAL_REASONS,
+		// 5xx
+		HTTP_INTERNAL_SERVER_ERROR,
+		HTTP_NOT_IMPLEMENTED,
+		HTTP_BAD_GATEWAY,
+		HTTP_SERVICE_UNAVAILABLE,
+		HTTP_GATEWAY_TIMEOUT,
+		HTTP_VERSION_NOT_SUPPORTED,
+		HTTP_VARIANT_ALSO_NEGOTIATES,
+		HTTP_INSUFFICIENT_STORAGE,
+		HTTP_LOOP_DETECTED,
+		HTTP_NOT_EXTENDED,
+		HTTP_NETWORK_AUTHENTICATION_REQUIRED
 	};
-	const size_t error_http_statuses_count = sizeof(error_http_statuses) / sizeof(HttpStatus);
-	for (size_t i=0; i < error_http_statuses_count;++i)
+	const size_t count = sizeof(error_http_statuses) / sizeof(HttpStatus);
+	for (size_t i = 0; i < count; ++i)
 	{
 		if (error_http_statuses[i] == status)
 			return true;
 	}
 	return false;
+}
+
+int check_path(const char* path) {
+	struct stat path_stat;
+	if (stat(path, &path_stat) != 0)
+		return -1;
+	if (S_ISDIR(path_stat.st_mode))
+		return 0;
+	if (S_ISREG(path_stat.st_mode))
+		return 1;
+	return -1;
+}
+
+
+bool is_valid_directory(const std::string &directory)
+{
+	return  (directory.size() <= 256 && directory.size() && directory.find("\\0") == std::string::npos);
+}
+
+bool is_valid_directory_or_file(const std::string &path)
+{
+	const int MAX_PATH_LENGTH_IN_LINUX = 4096;
+	if ( path.size() > MAX_PATH_LENGTH_IN_LINUX || path.empty())
+	{
+		return false;
+	}
+	if (path.find("//") != std::string::npos)
+	{
+		return false;
+	}
+	size_t pos = 0;
+	size_t current_pos = 0;
+	while ((current_pos = path.find("/", pos + 1)) != std::string::npos)
+	{
+		if (!is_valid_directory(path.substr(pos, current_pos - pos)))
+		{
+			return false;
+		}
+		pos = current_pos;
+	}
+	if (pos != std::string::npos)
+	{
+		std::cout << "path:"<< path.substr(pos) << "\n";
+		std::cout << "path:"<< is_valid_directory(path.substr(pos)) << "\n";
+		return is_valid_directory(path.substr(pos));
+	}
+	return true;
 }
