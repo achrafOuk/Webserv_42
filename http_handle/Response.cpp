@@ -31,6 +31,12 @@ std::string get_mime_type(const std::string &path) {
 
 void read_and_fill(int fd, std::string& file_data)
 {
+    if(fd == -2) // in case of the index of the webserve not exit
+    {
+        file_data.append(INDEX_MGINX);
+        return;
+    }
+
     char buffer[1024];
     ssize_t bytes;
 
@@ -66,17 +72,16 @@ void Response::get_error_page(int error_code, std::string& body)
 
 void Response::response_generate(void)
 {
-    if(request.get_response_code() == 200 && request.get_path_fd() != -1)
+    if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);
-    else
+    else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
-    // else
-    // else
-    //     std::cout << "the file required return -1\n" << request.get_response_code() << ": " << request.get_response_msg() << '\n'; 
+
 
     response += "HTTP/" + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
-    response += "Content-Type: " + (request.get_response_code() == 200 ? get_mime_type(request.get_full_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
+    response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_full_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
+    response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_full_path() + "\r\n" : "");
     response += "Connection: close\r\n";
     response += "\r\n";
     response += file_data;

@@ -42,7 +42,7 @@ std::string sub_path(std::string source, std::string to_erase)
     return source.substr(pos);
 }
 
-bool Request::is_location(void)
+bool Request::check_is_location(void)
 {
     typename std::vector<LocationConfig>::iterator v_it;
     std::string url;
@@ -58,10 +58,12 @@ bool Request::is_location(void)
         if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
             location = *v_it;
             full_path = sub_path(get_path(), location.getUrl());
+            isLocation = true;
             return true;
         }
     }
     full_path = get_path();
+    isLocation = false;
     return false;
 }
 
@@ -84,7 +86,7 @@ void Request::routing_path(void)
 
     typename std::map<int, std::string>::iterator m_it;
 
-    if(is_location()){
+    if(check_is_location()){
         if(location.is_redirect()){
             full_path = (*m_it).second;
             set_response_code((*m_it).first);

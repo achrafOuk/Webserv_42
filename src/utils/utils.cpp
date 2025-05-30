@@ -129,3 +129,8 @@ int check_path_type(const char* path)
 
 	return -1;
 }
+
+bool is_redirect_code(int code)
+{
+	return code == 301 || code == 302 || code == 307 || code == 308;
+}

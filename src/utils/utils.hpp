@@ -15,3 +15,4 @@ int	string_to_int(const std::string &param);
 std::string int_to_string(int value);
 
 int check_path_type(const char* path);
+bool is_redirect_code(int);
