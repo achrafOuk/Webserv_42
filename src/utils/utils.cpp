@@ -1,4 +1,3 @@
-
 #include "utils.hpp"
 #include <cctype>
 #include <iostream>
@@ -262,7 +261,6 @@ int check_path(const char* path) {
 	return -1;
 }
 
-
 bool is_valid_directory(const std::string &directory)
 {
 	return  (directory.size() <= 256 && directory.size() && directory.find("\\0") == std::string::npos);
@@ -284,16 +282,25 @@ bool is_valid_directory_or_file(const std::string &path)
 	while ((current_pos = path.find("/", pos + 1)) != std::string::npos)
 	{
 		if (!is_valid_directory(path.substr(pos, current_pos - pos)))
-		{
 			return false;
-		}
 		pos = current_pos;
 	}
 	if (pos != std::string::npos)
-	{
-		std::cout << "path:"<< path.substr(pos) << "\n";
-		std::cout << "path:"<< is_valid_directory(path.substr(pos)) << "\n";
 		return is_valid_directory(path.substr(pos));
+	return true;
+}
+
+
+bool is_valid_location(const std::string &path)
+{
+	if (path.empty())
+		return false;
+	if (path[0] != '/'  || path.find("//") != std::string::npos || path.find("..") != std::string::npos)
+		return false;
+	for (size_t i=0; i < path.size();++i)
+	{
+		if (path[i] != '/' && path[i] != '.' && !std::isalpha(path[i]) && !std::isalnum(path[i]))
+			return false;
 	}
 	return true;
 }

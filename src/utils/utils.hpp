@@ -20,3 +20,5 @@ bool is_valid_http_error_status(int status);
 bool is_valid_path(const std::string &path);
 int check_path(const char* path);
 bool is_valid_directory_or_file(const std::string &path);
+
+bool is_valid_location(const std::string &path);

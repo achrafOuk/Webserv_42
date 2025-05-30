@@ -261,8 +261,11 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 			return true;
 		}
 		std::string location = params[0];
-		if (location != "cgi-bin")
+		// bool is_valid_location(const std::string &path)
+		if (location != "cgi-bin" && !is_valid_location(location))
 		{
+			std::cerr << "[ERROR] invalid 'location' paramter: " << location << "\n";
+			return true;
 		}
 	}
 	return false;
@@ -405,11 +408,16 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
             return true;
         }
         std::string redirect_to = params[1];
-	if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
-        {
+	if (!is_valid_location(redirect_to) && !is_valid_ip(params[0]))
+	{
             std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
             return true;
-        }
+	}
+	// if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
+        // {
+            // std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
+            // return true;
+        // }
     }
     else if (directive == "cgi_path")
     {
@@ -568,8 +576,6 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	return true;
 }
 
-
-
 bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level) 
 {
     size_t i = 0;
@@ -716,8 +722,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
     }
     return false;
 }
-
-
 
 SyntaxError::~SyntaxError()
 {
