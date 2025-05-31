@@ -37,7 +37,7 @@ void Request::request_handle(std::string req)
 
     if(!get_request()){
         // get the error pages for any case
-        std::cout << "request ends with code = " << get_response_code() << '\n';
+        // std::cout << "request ends with code = " << get_response_code() << '\n';
         return ;
     }
 

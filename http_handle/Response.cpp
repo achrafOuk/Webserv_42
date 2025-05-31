@@ -29,11 +29,64 @@ std::string get_mime_type(const std::string &path) {
     return "application/octet-stream"; // default fallback
 }
 
-void read_and_fill(int fd, std::string& file_data)
+std::string generate_autoindex_page(const std::string& dir_path, const std::string& request_path) {
+    DIR* dir = opendir(dir_path.c_str());
+    std::ostringstream html;
+
+    html << "<!DOCTYPE html>\n<html>\n<head><title>Index of " << request_path << "</title></head>\n";
+    html << "<body>\n<h1>Index of " << request_path << "</h1>\n<hr>\n<ul>\n";
+
+    if (!dir) {
+        html << "<p>Unable to open directory: " << strerror(errno) << "</p>\n";
+        html << "</ul>\n<hr>\n<address>mginx server</address>\n</body>\n</html>";
+        return html.str();
+    }
+
+    struct dirent* entry;
+    while ((entry = readdir(dir)) != NULL) {
+        std::string name = entry->d_name;
+
+        // Skip "." and ".."
+        if (name == "." || name == "..") continue;
+
+        std::string full_path = dir_path + "/" + name;
+        struct stat file_stat;
+
+        if (stat(full_path.c_str(), &file_stat) == 0) {
+            std::string display_name = name;
+            std::string href = request_path;
+
+            if (href.empty() || href[href.size() - 1] != '/') {
+                href += "/";
+            }
+            href += name;
+
+            if (S_ISDIR(file_stat.st_mode)) {
+                display_name += "/";
+                href += "/";
+            }
+
+            html << "<li><a href=\"" << href << "\">" << display_name << "</a></li>\n";
+        }
+    }
+
+    closedir(dir);
+    html << "</ul>\n<hr>\n<address>mginx server</address>\n</body>\n</html>";
+    return html.str();
+}
+
+
+void Response::read_and_fill(int fd, std::string& file_data)
 {
     if(fd == -2) // in case of the index of the webserve not exit
     {
         file_data.append(INDEX_MGINX);
+        return;
+    }
+
+    if(fd == -3) // auto index case, should generate a page html with the correct file system content
+    {
+        file_data.append(generate_autoindex_page(request.get_full_path(), request.get_path()));
         return;
     }
 
@@ -51,12 +104,6 @@ void read_and_fill(int fd, std::string& file_data)
 
 void Response::get_error_page(int error_code, std::string& body)
 {
-    // std::string error_page = request.get_config().get_error_pages()[error_code];
-    // std::string error_page = request.get_location().get_error_page()[404];
-    // if(error_page.empty()){
-
-    // }
-
     switch (error_code)
     {
         case 404:
@@ -76,7 +123,6 @@ void Response::response_generate(void)
         read_and_fill(request.get_path_fd(), file_data);
     else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
-
 
     response += "HTTP/" + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_full_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 

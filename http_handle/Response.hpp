@@ -17,6 +17,7 @@ class Response
         void response_generate(void);
         std::string get_default_err_page(int);
         std::string get_response();
+        void read_and_fill(int fd, std::string& file_data);
         void get_error_page(int, std::string&);
 
 
