@@ -59,30 +59,30 @@ std::string Request::find_directory_index(std::string path)
 
 bool Request::join_to_index(void)
 {
-    if(full_path[full_path.length() - 1] != '/' && full_path != "./"){
+    if(requested_path[requested_path.length() - 1] != '/' && requested_path != "./"){
         set_response_code(301);
         set_response_msg("Moved Permanebtly");
-        full_path += "/";
+        requested_path += "/";
         return true;
     }
 
     std::string index = (isLocation ? location.getIndex() : config.get_index_file());
-    if(!index.empty() && try_open(full_path + index, path_fd) && full_path != "./"){
-        full_path += index;
+    if(!index.empty() && try_open(requested_path + index, path_fd) && requested_path != "./"){
+        requested_path += index;
         return true;
     }
     else
     {
-        index = find_directory_index(full_path);
+        index = find_directory_index(requested_path);
         if(index.empty() && get_response_code() == 500)
             return false;
-        if(!index.empty() && try_open(full_path + index, path_fd)){
-            full_path += index;
+        if(!index.empty() && try_open(requested_path + index, path_fd)){
+            requested_path += index;
             return true;
         }
     }
 
-    if(full_path == "./")
+    if(requested_path == "./")
     {
         path_fd = -2; // that means this a root and if no index file should the response get the defined
         return false;
@@ -106,13 +106,13 @@ bool Request::join_to_index(void)
 
 bool Request::get_request(void)
 {
-    full_path = "." + full_path;
+    requested_path = "." + requested_path;
 
-    if(check_path_type(full_path.c_str()) == 1){
-        if(try_open(full_path, path_fd))
+    if(check_path_type(requested_path.c_str()) == 1){
+        if(try_open(requested_path, path_fd))
             return true;
     }
-    else if(check_path_type(full_path.c_str()) == 0){
+    else if(check_path_type(requested_path.c_str()) == 0){
         if(join_to_index())
                 return true;
     }
