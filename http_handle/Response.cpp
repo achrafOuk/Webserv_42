@@ -86,7 +86,7 @@ void Response::read_and_fill(int fd, std::string& file_data)
 
     if(fd == -3) // auto index case, should generate a page html with the correct file system content
     {
-        file_data.append(generate_autoindex_page(request.get_full_path(), request.get_path()));
+        file_data.append(generate_autoindex_page(request.get_requested_path(), request.get_path()));
         return;
     }
 
@@ -125,9 +125,9 @@ void Response::response_generate(void)
         get_error_page(request.get_response_code(), file_data);
 
     response += "HTTP/" + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
-    response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_full_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
+    response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
-    response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_full_path() + "\r\n" : "");
+    response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
     response += "Connection: close\r\n";
     response += "\r\n";
     response += file_data;

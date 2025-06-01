@@ -7,15 +7,15 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
 {
 }
 
-std::string Request::get_full_path(void)
+std::string Request::get_requested_path(void)
 {
-    return full_path;
+    return requested_path;
 }
 
-LocationConfig& Request::get_location(void)
-{
-    return location;
-}
+// LocationConfig& Request::get_location(void)
+// {
+//     return location;
+// }
 
 int Request::get_path_fd(void)
 {
@@ -30,6 +30,7 @@ bool Request::path_handle(void)
 
 void Request::request_handle(std::string req)
 {
+    // std::cout << "req:\n" << req << '\n';
     if(!set_data(req))
         return;
 

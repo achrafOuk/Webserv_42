@@ -4,6 +4,7 @@ Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& co
     : response_status(200, "OK")
     , hosts_conf(hosts_conf)
     , config(config)
+    , isLocation(0)
 {}
 
 const std::string& Request_parse::get_method(void) const
@@ -14,6 +15,11 @@ const std::string& Request_parse::get_method(void) const
 const std::string& Request_parse::get_path(void) const
 {
     return path;
+}
+
+std::string& Request_parse::get_full_path(void)
+{
+    return full_path;
 }
 
 std::map<std::string, std::string>& Request_parse::get_query(void)
@@ -36,9 +42,19 @@ const std::string& Request_parse::get_body(void) const
     return body;
 }
 
+LocationConfig& Request_parse::get_location(void)
+{
+    return location;
+}
+
 ServerHost& Request_parse::get_config(void)
 {
     return config;
+}
+
+bool Request_parse::get_isLocation(void)
+{
+    return isLocation;
 }
 
 void Request_parse::fill_err_rquest(int code, std::string err_msg)
@@ -54,7 +70,7 @@ bool Request_parse::find_host(void)
     std::string::size_type pos;
 
     std::string host = headers["Host"];
-    std::string hostname, port;
+    std::string server_name, port;
 
     pos = host.find(':');
     if(host.empty() || pos == std::string::npos){
@@ -63,12 +79,11 @@ bool Request_parse::find_host(void)
         return false;
     }
 
-    hostname = host.substr(0, pos);
-    hostname = (hostname == "localhost" ? "127.0.0.1" : hostname);
+    server_name = host.substr(0, pos);
     port = host.substr(pos + 1);
 
     for(it = hosts_conf.begin(); it != hosts_conf.end(); it++){
-        if(hostname == (*it).get_hostname() && port == (*it).get_port()){
+        if(server_name == (*it).get_server_name() && port == (*it).get_port()){
             config = (*it);
             return true;
         }
@@ -76,6 +91,7 @@ bool Request_parse::find_host(void)
 
     // should return the default config
     config = *hosts_conf.begin();
+    // ---> config  = genereate_default_config_file()
     return true;
 }
 
@@ -96,9 +112,8 @@ bool Request_parse::check_headers(std::string header)
         line = header.substr(0, pos_nl);
 
         pos_p = line.find(':');
-        if(pos_p == std::string::npos)
-            continue;
-        headers[line.substr(0, pos_p)] = line.substr(pos_p + 2);
+        if(pos_p != std::string::npos)
+            headers[line.substr(0, pos_p)] = line.substr(pos_p + 2);
 
         header = header.substr(pos_nl + 2);
     }
@@ -250,6 +265,32 @@ bool Request_parse::check_http_v(std::string first_line)
     return true;
 }
 
+
+bool Request_parse::check_is_location(void)
+{
+    typename std::vector<LocationConfig>::iterator v_it;
+    std::string url;
+    std::vector<LocationConfig> locations = config.get_locations_config();
+    std::string req_path_portion;
+    int count_portions = 0;
+    
+    for(v_it = locations.begin(); v_it != locations.end(); v_it++){
+        count_portions = count_path_portions((*v_it).getUrl());
+        req_path_portion = path_portion(path, count_portions);
+        // std::cout << "count = " << count_path_portions << '\n';
+        // std::cout << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
+        if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
+            location = *v_it;
+            full_path = sub_path(path, location.getUrl());
+            // isLocation = true;
+            return true;
+        }
+    }
+    full_path = path;
+    // isLocation = false;
+    return false;
+}
+
 bool Request_parse::set_data(const std::string& req)
 {
     // std::cout << "--->\n" << req << '\n';
@@ -265,11 +306,16 @@ bool Request_parse::set_data(const std::string& req)
     if(!find_host())
         return false;
 
+    if(!check_path_query(req.substr(0, req.find("\r\n"))))
+        return false;
+
+
+    // after geting the config we gonna check is there an apropriate location
+    isLocation = check_is_location();
+
     if(!check_method(req.substr(0, req.find(' '))))
             return false;
 
-    if(!check_path_query(req.substr(0, req.find("\r\n"))))
-        return false;
 
     if(!check_http_v(req.substr(0, req.find("\r\n"))))
         return false;
