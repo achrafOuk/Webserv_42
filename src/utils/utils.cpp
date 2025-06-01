@@ -299,7 +299,8 @@ bool is_valid_location(const std::string &path)
 		return false;
 	for (size_t i=0; i < path.size();++i)
 	{
-		if (path[i] != '/' && path[i] != '.' && !std::isalpha(path[i]) && !std::isalnum(path[i]))
+		// has_illegal_chars(path[i]) ? break : continue;
+		if (has_illegal_chars(path[i]))
 			return false;
 	}
 	return true;

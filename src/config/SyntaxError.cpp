@@ -122,7 +122,6 @@ bool SyntaxError::validateLevelZeroDirective(const Token& token)
 		std::cerr << "[ERROR] directive server does not accept parameters\n";
 		return true;
 	}
-	// return (token.get_directive() != "server" || token.get_params_length() );
 	return false;
 }
 
