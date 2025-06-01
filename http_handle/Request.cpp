@@ -35,6 +35,8 @@ void Request::request_handle(std::string req)
         return;
 
     routing_path();
+    if(is_redirect_code(get_response_code()))
+         return;
 
     if(!get_request()){
         // get the error pages for any case

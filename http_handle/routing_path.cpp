@@ -24,12 +24,13 @@ void Request::routing_path(void)
 
     if(isLocation){
         if(location.is_redirect()){
+            m_it = location.getRedirectionsPages().begin();
             requested_path = (*m_it).second;
             set_response_code((*m_it).first);
-            set_response_msg("Moved Permanently"); // there more then just 301 so it will at least one for temporary
+            set_response_msg((*m_it).first == 301 || (*m_it).first == 308 ? "Moved Permanently" : "moved temporarily"); // there more then just 301 so it will at least one for temporary
             return;
         }
-        if(!location.getAlias().empty()){
+        else if(!location.getAlias().empty()){
             std::string alias_dir = (location.getAlias()[0] != '/' ? "/" + location.getAlias() : location.getAlias());
             requested_path = (alias_dir[alias_dir.length() - 1] == '/' ? alias_dir : alias_dir + "/") + (requested_path[0] == '/' ? requested_path.substr(1) : requested_path);
             // std::cout << "(alias) full path = " << requested_path << '\n';

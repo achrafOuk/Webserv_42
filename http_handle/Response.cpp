@@ -104,14 +104,52 @@ void Response::read_and_fill(int fd, std::string& file_data)
 
 void Response::get_error_page(int error_code, std::string& body)
 {
+    std::map<int, std::string> config_error_page;
+    // if(request.get_isLocation()) config_error_page = request.get_location().get_error_pages();
+    // else request.get_config().get_error_pages();
+
+    config_error_page = request.get_config().get_error_pages(); // location error pages not exist yet
+
+    std::string path_err = config_error_page[error_code];
+    int err_fd = -1;
+    path_err = "." + path_err;
+    if(!path_err.empty() && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
+        read_and_fill(err_fd, body);
+        return;
+    }
+
     switch (error_code)
     {
+        case 400:
+            body = ERROR_400;
+            return;
+
+        case 403:
+                body = ERROR_403;
+                return;
+        
         case 404:
             body = ERROR_404;
             return;
 
-        case 403:
-            body = ERROR_403;
+        case 405:
+            body = ERROR_405;
+            return;
+
+        case 411:
+            body = ERROR_411;
+            return;
+
+        case 413:
+            body = ERROR_413;
+            return;
+
+        case 500:
+            body = ERROR_500;
+            return;
+
+        case 501:
+            body = ERROR_501;
             return;
 
     }
@@ -123,6 +161,7 @@ void Response::response_generate(void)
         read_and_fill(request.get_path_fd(), file_data);
     else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
+    std::cout << "ccode = " << request.get_response_code() << '\n';
 
     response += "HTTP/" + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
