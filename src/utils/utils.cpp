@@ -77,7 +77,7 @@ bool is_valid_protocol(const std::string &url)
 	return url == "http" || url == "https";
 }
 
-bool extract_and_validate_protocol(const std::string &url, size_t &i)
+bool extract_and_validate_protocol(const std::string &url, size_t i)
 {
 	size_t pos = 0;
 	if ((pos = url.find("://")) != std::string::npos)
@@ -287,21 +287,5 @@ bool is_valid_directory_or_file(const std::string &path)
 	}
 	if (pos != std::string::npos)
 		return is_valid_directory(path.substr(pos));
-	return true;
-}
-
-
-bool is_valid_location(const std::string &path)
-{
-	if (path.empty())
-		return false;
-	if (path[0] != '/'  || path.find("//") != std::string::npos || path.find("..") != std::string::npos)
-		return false;
-	for (size_t i=0; i < path.size();++i)
-	{
-		// has_illegal_chars(path[i]) ? break : continue;
-		if (has_illegal_chars(path[i]))
-			return false;
-	}
 	return true;
 }

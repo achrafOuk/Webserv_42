@@ -63,7 +63,6 @@ void Server::run_server()
 	{
 		std::cerr << "cannot listen to any host\n";
 		return ;
-		// exit(0);
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
@@ -135,13 +134,10 @@ void Server::run_server()
 						}
 					}
 				}
-				
 			}
 		}
 		polls_fd = this->polls_fd;
-
 	}
-
 }
 
 void Server::add_new_host(ServerHost &host)

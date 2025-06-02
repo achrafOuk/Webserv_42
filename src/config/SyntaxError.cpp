@@ -261,7 +261,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 		}
 		std::string location = params[0];
 		// bool is_valid_location(const std::string &path)
-		if (location != "cgi-bin" && !is_valid_location(location))
+		if (location != "cgi-bin" && !is_valid_location(location, 0))
 		{
 			std::cerr << "[ERROR] invalid 'location' paramter: " << location << "\n";
 			return true;
@@ -407,7 +407,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
             return true;
         }
         std::string redirect_to = params[1];
-	if (!is_valid_location(redirect_to) && !is_valid_ip(params[0]))
+	if (!is_valid_location(redirect_to, 0) && !is_valid_ip(params[0]))
 	{
             std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
             return true;

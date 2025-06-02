@@ -8,7 +8,7 @@ std::vector<std::string>split(std::string text);
 bool has_illegal_chars(const std::string &url);
 bool is_valid_subdomain(const std::string &url);
 bool is_valid_protocol(const std::string &url);
-bool extract_and_validate_protocol(const std::string &url, size_t &i);
+bool extract_and_validate_protocol(const std::string &url, size_t i);
 bool is_string_alnum(const std::string &param);
 int	string_to_int(const std::string &param);
 std::string int_to_string(int value);
@@ -21,4 +21,9 @@ bool is_valid_path(const std::string &path);
 int check_path(const char* path);
 bool is_valid_directory_or_file(const std::string &path);
 
-bool is_valid_location(const std::string &path);
+
+bool is_valid_location(const std::string &path, size_t i);
+
+bool is_valid_url(const std::string &path);
+
+bool is_valid_host(const std::string &path);
