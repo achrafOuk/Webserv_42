@@ -116,8 +116,6 @@ std::string decode_value(const std::string &path)
 	return result;
 }
 
-
-// /page?key=value&key1=value => ['page', 'key=value','key1=value1']
 bool is_valid_page(const std::string &path, bool is_last_section)
 {
 	size_t question_pos = std::string::npos;
@@ -169,8 +167,29 @@ bool is_valid_page(const std::string &path, bool is_last_section)
 	return true;
 }
 
+bool is_valid_url_path(const std::string &path)
+{
+	if (path.empty())
+		return false;
+	if (path.find("//") != std::string::npos || path.find("..") != std::string::npos)
+		return false;
+	std::vector<std::string> s = split(path, '/');
+	for (size_t i=0; i < s.size();++i)
+	{
+		if (i == 0 && !is_valid_host(s[0]))
+			return false;
+		else if (i!=0 && !is_valid_page(s[i], i == s.size() - 1))
+			return false;
+		std::string result = decode_value(path);
+		if (result.empty())
+			return false;
+	}
+	return true;
+}
+
 bool is_valid_url(const std::string &path)
 {
+	std::cout << path << "\n";
 	if (path.empty())
 		return false;
 	size_t  i = 0;
@@ -183,12 +202,9 @@ bool is_valid_url(const std::string &path)
 	std::vector<std::string> s = split(path.substr(i), '/');
 	for (size_t i=0; i < s.size();++i)
 	{
-		if (i == 0 && !is_valid_host(s[0]))
+		if (i== 0 && !is_valid_host(s[0]))
 			return false;
 		else if (i!=0 && !is_valid_page(s[i], i == s.size() - 1))
-			return false;
-		std::string result = decode_value(path);
-		if (result.empty())
 			return false;
 	}
 	return true;

@@ -26,4 +26,6 @@ bool is_valid_location(const std::string &path, size_t i);
 
 bool is_valid_url(const std::string &path);
 
+
+bool is_valid_url_path(const std::string &path);
 bool is_valid_host(const std::string &path);

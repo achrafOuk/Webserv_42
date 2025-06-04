@@ -196,9 +196,10 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 			
 			i++;
 		}
-		if (!is_valid_directory_or_file(params[params.size() - 1]))
+		std::string redirect_to = params[params.size() - 1];
+		if (!is_valid_directory_or_file(redirect_to) && !is_valid_url(redirect_to))
 		{
-			std::cerr << "[ERROR] Invalid error page path: " << params[params.size() - 1] << "\n";
+			std::cerr << "[ERROR] Invalid error page path: " << redirect_to << "\n";
 			return true;
 		}
 	}
@@ -230,6 +231,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 			std::cerr << "[ERROR] 'root' directive requires exactly one parameter.\n";
 			return true;
 		}
+		// is_valid_directory_or_file
 		if (!is_valid_directory_or_file(params[0]))
 		{
 			// std::cout << params[0] <<"\n";
@@ -260,8 +262,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 			return true;
 		}
 		std::string location = params[0];
-		// bool is_valid_location(const std::string &path)
-		if (location != "cgi-bin" && !is_valid_location(location, 0))
+		if (location != "cgi-bin" && !is_valid_url_path(location))
 		{
 			std::cerr << "[ERROR] invalid 'location' paramter: " << location << "\n";
 			return true;
@@ -269,41 +270,6 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	}
 	return false;
 }
-
-bool SyntaxError::is_valid_url(const std::string &url)
-{
-		size_t url_size = url.size();
-	if (has_illegal_chars(url) || url_size > 253)
-		return false;
-	size_t i = 0;
-	size_t pos = 0;
-	// extract url protocol
-	if (!extract_and_validate_protocol(url, i))
-		return false;
-	size_t points_counter = 0;
-	size_t word_counter = 0;
-	// check illegal characters in domain name
-	if (url.find(":",i) != std::string::npos || url.find("/",i) != std::string::npos)
-		return false;
-	while (i < url.size())
-	{
-		pos = i;
-		while (pos < url.size() && (std::isalpha(url[pos]) || url[pos] == '-'))
-			pos++;
-		std::string substr = (pos != url.size()) ? url.substr(i, pos - i) : url.substr(i);
-		if (!is_valid_subdomain((substr)))
-		{
-			return false;
-		}
-		if (substr.size() != 0)
-			word_counter++;
-		if (url[pos] == '.') points_counter++;
-		i = pos;
-		i++;
-	}
-	return  (word_counter == points_counter + 1) || (word_counter !=0 && points_counter == 0);
-}
-
 
 bool SyntaxError::is_valid_directory_path(const std::string &path)
 {
@@ -407,16 +373,15 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
             return true;
         }
         std::string redirect_to = params[1];
-	if (!is_valid_location(redirect_to, 0) && !is_valid_ip(params[0]))
+	// std::cout << "redirect:"<<redirect_to << "\n";
+	// std::cout << redirect_to<<":path:"<<(is_valid_url_path("http://localhost")) << "\n";
+	//
+	std::cout << "url:"<< is_valid_url("http://location") << "\n";
+	if (!is_valid_url_path(redirect_to) && !is_valid_ip(redirect_to) && !is_valid_url(redirect_to))
 	{
             std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
             return true;
 	}
-	// if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
-        // {
-            // std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
-            // return true;
-        // }
     }
     else if (directive == "cgi_path")
     {
@@ -472,7 +437,9 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 		if (expression.empty())
 			return false;
 		int result; conv >> result ;
-		if (ss.fail()  || result < 0 || 255 < result || expressions.size() > 4)
+		if (ss.fail() || result < 0 || 255 < result || expressions.size() > 4)
+			return false;
+		if (expression.size() > 1 && expression[0] == '0')
 			return false;
 		expressions.push_back(expression);
 	}
@@ -534,7 +501,6 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 {
 	if (token.empty())
 		return false;
-	// std::string directives[] = {"listen", "host","root"};
 	std::vector <std::pair<std::string,int > >directives;
         directives.push_back(std::make_pair(std::string("listen"), 1));	
         directives.push_back(std::make_pair(std::string("host"), 1));	
