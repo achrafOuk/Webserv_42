@@ -90,6 +90,11 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						serverhost->set_error_page(code, page);
 					}
 				}
+				else if (directive == "allow_methods")
+				{
+					for (size_t j =0; j < params.size();j++)
+						serverhost->addAllowedMethod(params[j]);
+				}
 				else if (directive == "client_max_body_size")
 				{
 					int size = string_to_int(params[0]);

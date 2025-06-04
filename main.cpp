@@ -1,8 +1,6 @@
 #include "src/Server.hpp"
-#include "src/ServerHost.hpp"
 #include "src/config/Parsing.hpp"
 #include "src/config/ServerHostFactory.hpp"
-#include "src/utils/utils.hpp"
 
 
 int main(int argc, char **argv)
@@ -10,8 +8,6 @@ int main(int argc, char **argv)
    (void)argc;
    (void)argv;
 
-
-    std::cout << "url main:"<< is_valid_url("http://location") << "\n";
     // load config file and parse it
     Parsing parse;
     // "../Webserv_42/config/default.config"

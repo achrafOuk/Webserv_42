@@ -38,6 +38,7 @@ class ServerHost
 		bool get_has_error_in_config() const;
 		void add_new_location_config();
 		LocationConfig* get_last_location_config();
+		const std::vector<std::string>& getAllowedMethods() const;
 		// LocationConfig& get_location_config();
 		CgiConfig& get_cgi_config();
 
@@ -51,6 +52,7 @@ class ServerHost
 		void set_error_page(int error, const std::string& page);
 		void set_client_max_body_size(int size);
 		void set_has_error_in_config(bool has_error);
+		void addAllowedMethod(const std::string& method);
 		void set_socket_fd(int fd);
 		bool operator<(const ServerHost &other) const;
 		~ServerHost();
@@ -61,6 +63,7 @@ class ServerHost
 		std::string server_name;
 		std::string index_file;
 		std::string root_folder;
+		std::vector<std::string>allowed_methods;
 		std::map<int, std::string> error_pages;
 		int client_max_body_size;
 		bool has_error_in_config;

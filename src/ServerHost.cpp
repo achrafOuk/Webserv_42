@@ -199,3 +199,12 @@ CgiConfig& ServerHost::get_cgi_config()
 	return this->cgi_config;
 }
 
+const std::vector<std::string>& ServerHost::getAllowedMethods() const 
+{
+	return allowed_methods;
+}
+
+void ServerHost::addAllowedMethod(const std::string& method )
+{
+	this->allowed_methods.push_back(method);
+}

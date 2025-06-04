@@ -54,7 +54,7 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 
 bool SyntaxError::is_valid_level_one_directive(const Token &token)
 {
-	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" };
+	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" ,"allow_methods"};
 	size_t i = 0;
 	size_t directives_length = sizeof(level_one_directives) / sizeof(std::string);
 	for(; i < directives_length; i++)
@@ -252,6 +252,32 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 		{
 			std::cerr << "[ERROR] 'index' directive has invalid file path: " << params[0] << "\n";
 			return true;
+		}
+	}
+	else if (directive == "allow_methods")
+	{
+		std::set<std::string> methods;
+
+		methods.insert("POST"); 
+		methods.insert("GET");
+		methods.insert("DELETE");
+		methods.insert("HEAD");
+		methods.insert("PUT");
+		methods.insert("OPTIONS");
+		std::set<std::string> found_methods;
+		for (size_t i = 0; i < params.size(); ++i)
+		{
+		    if (methods.find(params[i]) == methods.end())
+		    {
+			std::cerr << "[ERROR] Invalid HTTP method in 'allow_methods': " << params[i] << "\n";
+			return true;
+		    }
+		    if (found_methods.find(params[i]) != found_methods.end())
+		    {
+			std::cerr << "[ERROR] Duplicate method in 'allow_methods': " << params[i] << "\n";
+			return true;
+		    }
+		    found_methods.insert(params[i]);
 		}
 	}
 	else if (directive == "location")
@@ -617,7 +643,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                 }
                 if (this->validateLevelOneDirective(tokens[i]))
                 {
-                    std::cerr << "[ERROR] Failed validation for level 1 directive: " << directive << "\n";
                     return true;
                 }
                 if (directive == "listen" || directive == "host" || directive == "root")
@@ -635,7 +660,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                 }
                 if (this->validateLevelTwoDirective(tokens[i]))
                 {
-                    std::cerr << "[ERROR] Failed validation for level 2 directive: " << directive << "\n";
                     return true;
                 }
                 if (directive == "root")
