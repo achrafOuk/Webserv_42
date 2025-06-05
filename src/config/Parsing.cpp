@@ -29,10 +29,13 @@ bool Parsing::parse_config_file(std::string const &file_path)
 	tokenizer.extract_tokens(line, line_count++);
     }
     this->tokens = tokenizer.join_tokens();
-    if ( syntaxerror.checkSyntax(tokens))
+    if (this->tokens.empty())
     {
+	    std::cerr << "[ERROR] don't leave config file empty\n";
 	    return true;
     }
+    if (syntaxerror.checkSyntax(tokens))
+	    return true;
     int level=0;
     if (syntaxerror.checkSimenticError(tokens, level))
     {

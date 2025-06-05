@@ -13,15 +13,11 @@ int main(int argc, char **argv)
     // "../Webserv_42/config/default.config"
     bool has_error = parse.parse_config_file("./config/default.config");
     if (has_error)
-    {
 	    return 1;
-    }
     ServerHostFactory servers_hosts;
     std::vector<ServerHost> servershosts =  servers_hosts.servers_hosts(parse.get_tokens());
     if (servershosts.empty())
-    {
 	    return 1;
-    }
     // run server and wait for respone
     Server server;
     server.set_servers_hosts(servershosts);

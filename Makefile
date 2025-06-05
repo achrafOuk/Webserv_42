@@ -1,6 +1,6 @@
 COMPILER=c++
 # FLAGS=-Wall -Wextra -Werror -std=c++98 -fsanitize=address
-FLAGS=-std=c++98 -O0 -g -gdwarf-4 -fsanitize=address 
+FLAGS=-std=c++98 -O0 -g -gdwarf-4 #-fsanitize=address 
 
 NAME=webserv
 FILES=main.cpp src/config/CommentRemover.cpp src/config/Parsing.cpp src/config/SyntaxError.cpp src/config/Token.cpp src/config/Tokenizer.cpp src/Server.cpp src/ServerHost.cpp src/utils/utils.cpp src/utils/url_parser_utils.cpp src/config/ServerHostFactory.cpp src/LocationConfig.cpp src/CgiConfig.cpp

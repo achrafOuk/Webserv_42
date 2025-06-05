@@ -234,7 +234,6 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 		// is_valid_directory_or_file
 		if (!is_valid_directory_or_file(params[0]))
 		{
-			// std::cout << params[0] <<"\n";
 			std::cerr << "[ERROR] Invalid root folder in 'root' in server: " << params[0] << "\n";
 			return true;
 		}
@@ -399,10 +398,6 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
             return true;
         }
         std::string redirect_to = params[1];
-	// std::cout << "redirect:"<<redirect_to << "\n";
-	// std::cout << redirect_to<<":path:"<<(is_valid_url_path("http://localhost")) << "\n";
-	//
-	std::cout << "url:"<< is_valid_url("http://location") << "\n";
 	if (!is_valid_url_path(redirect_to) && !is_valid_ip(redirect_to) && !is_valid_url(redirect_to))
 	{
             std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
@@ -531,8 +526,7 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
         directives.push_back(std::make_pair(std::string("listen"), 1));	
         directives.push_back(std::make_pair(std::string("host"), 1));	
         directives.push_back(std::make_pair(std::string("root"), 1));	
-        directives.push_back(std::make_pair(std::string("root"), 2));	
-        for (size_t i=0; i < 4;++i)
+        for (size_t i=0; i < directives.size();++i)
 	{
 		size_t j=0;
 		for (; j < token.size();++j)
@@ -549,6 +543,27 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	size_t cgi_counter = 0;
 	size_t j=0;
 	bool is_cgi_path_found = true;
+
+	std::vector <std::string> lvl2_listen;
+        lvl2_listen.push_back("root");	
+        lvl2_listen.push_back("alias");	
+        lvl2_listen.push_back("return");	
+	size_t i=0;
+	for (; i < lvl2_listen.size();++i)
+	{
+		size_t j=0;
+		for (; j < token.size();++j)
+		{
+			if (lvl2_listen[i] == token[j].first && 2 == token[j].second)
+				return false;
+		}
+	}
+	if (i == lvl2_listen.size())
+	{
+		std::cerr << "[ERROR] Missing directive [root, alias, return] inside location directive\n";
+		return true;
+	}
+
 	for (; j < token.size();++j)
 	{
 		if (token[j].first == "cgi-bin")
@@ -561,9 +576,15 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	if (cgi_counter == 0 || cgi_counter == 7)
 		return false;
 	else if (cgi_counter == 1)
+	{
 		std::cerr << "[ERROR] Missing cgi_ext and cgi_path directives inside the cgi-bin location\n";
+		return true;
+	}
 	else
-	std::cerr << "[ERROR] Missing " << (cgi_counter == 5 ? "cgi_ext" : "cgi_path") << " directive inside the cgi-bin location\n";
+	{
+		std::cerr << "[ERROR] Missing " << (cgi_counter == 5 ? "cgi_ext" : "cgi_path") << " directive inside the cgi-bin location\n";
+		return true;
+	}
 	return true;
 }
 
