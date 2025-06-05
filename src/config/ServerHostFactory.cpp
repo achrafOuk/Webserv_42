@@ -188,6 +188,15 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							serverhost->set_error_page(code, page);
 						}
 					}
+					else if (directive == "index")
+					{
+						
+						serverhost->get_last_location_config()->getIndexes().clear();
+						for (size_t j =0; j < params.size(); j++)
+						{
+							serverhost->get_last_location_config()->setIndex(params[j]);
+						}
+					}
 				}
 				break;
 		}

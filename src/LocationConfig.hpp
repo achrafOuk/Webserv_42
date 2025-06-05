@@ -12,7 +12,7 @@ class LocationConfig
 		// Getters
 		const std::string& getUrl() const;
 		bool getAutoIndex() const;
-		const std::string& getIndex() const;
+		std::vector<std::string>& getIndexes() ;
 		const std::string& getAlias() const;
 		const std::vector<std::string>& getAllowedMethods() const;
 		const std::map<int, std::string>& getRedirectionsPages() const;
@@ -27,7 +27,7 @@ class LocationConfig
 	private:
 		std::string url;
 		bool autoindex;
-		std::string index;
+		std::vector<std::string>indexes;
 		std::string root;
 		std::string alias;
 		std::map<int, std::string> error_pages;

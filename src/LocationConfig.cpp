@@ -1,7 +1,10 @@
 #include "LocationConfig.hpp"
 
 // Constructor
-LocationConfig::LocationConfig() : autoindex(false), index("index.html") {}
+LocationConfig::LocationConfig() : autoindex(false)
+{
+	indexes.push_back("index.html");
+}
 
 const std::string& LocationConfig::getUrl() const {
 	return url;
@@ -11,8 +14,9 @@ bool LocationConfig::getAutoIndex() const {
 	return autoindex;
 }
 
-const std::string& LocationConfig::getIndex() const {
-	return index;
+std::vector<std::string>& LocationConfig::getIndexes() 
+{
+	return indexes;
 }
 
 const std::string& LocationConfig::getAlias() const {
@@ -36,7 +40,7 @@ void LocationConfig::setAutoIndex(bool ai) {
 }
 
 void LocationConfig::setIndex(const std::string& idx) {
-	index = idx;
+	indexes.push_back(idx);
 }
 
 void LocationConfig::setAlias(const std::string& a) {
