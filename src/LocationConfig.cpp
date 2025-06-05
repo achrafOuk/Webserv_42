@@ -57,4 +57,13 @@ void LocationConfig::addRedirectionPage(int http_code, const std::string& page )
 	this->redirections_pages[http_code] = page;
 }
 
+std::map<int, std::string>& LocationConfig::get_error_pages() 
+{
+	return error_pages;
+}
+
+void LocationConfig::set_error_page(int error, const std::string& page)
+{
+	this->error_pages[error] = page;
+}
 

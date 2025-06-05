@@ -30,6 +30,10 @@ class LocationConfig
 		std::string index;
 		std::string root;
 		std::string alias;
+		std::map<int, std::string> error_pages;
 		std::vector<std::string>allowed_methods;
 		std::map<int, std::string>redirections_pages;
+		void set_error_page(int error, const std::string& page);
+		std::map<int, std::string>& get_error_pages();
+
 };

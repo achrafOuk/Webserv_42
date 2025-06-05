@@ -177,6 +177,16 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							->addRedirectionPage(string_to_int(params[j]), page);
 						}
 					}
+					else if (directive == "error_page")
+					{
+						// collect error pages
+						std::string page = params[params.size() - 1];
+						for (int i =0; i < params.size() - 1;++i)
+						{
+							int code = string_to_int(params[i]);
+							serverhost->set_error_page(code, page);
+						}
+					}
 				}
 				break;
 		}

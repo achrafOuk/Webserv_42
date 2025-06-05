@@ -172,6 +172,7 @@ void ServerHost::set_error_page(int error, const std::string& page)
 	this->error_pages[error] = page;
 }
 
+
 void ServerHost::set_client_max_body_size(int size) {
 	this->client_max_body_size = size;
 }

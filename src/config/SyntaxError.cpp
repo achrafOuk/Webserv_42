@@ -68,8 +68,8 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
- static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
-    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
+    const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias","error_page"};
+    const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -330,6 +330,39 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
             return true;
         }
     }
+    else if (directive == "error_page")
+    {
+	if (params.size() < 2)
+	{
+		std::cerr << "[ERROR] 'error_page' directive requires at least two parameters.\n";
+		return true;
+	}
+	size_t i = 0;
+	while (i < params.size() - 1)
+	{
+		if (!is_string_alnum(params[i]))
+		{
+			std::cerr << "[ERROR] 'error_page' status code must be alphanumeric: " << params[i] << "\n";
+			return true;
+		}
+		int page;
+		std::stringstream ss(params[i]);
+		ss >> page;
+		if (ss.fail() || !is_valid_http_error_status(page))
+		{
+			std::cerr << "[ERROR] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
+			return true;
+		}			
+		
+		i++;
+	}
+	std::string redirect_to = params[params.size() - 1];
+	if (!is_valid_directory_or_file(redirect_to) && !is_valid_url(redirect_to))
+	{
+		std::cerr << "[ERROR] Invalid error page path: " << redirect_to << "\n";
+		return true;
+	}
+   }
     else if (directive == "allow_methods")
     {
         std::set<std::string> methods;
