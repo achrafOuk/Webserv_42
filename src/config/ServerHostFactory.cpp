@@ -8,12 +8,10 @@ std::vector<ServerHost> filter_duplicate_servers(std::vector<ServerHost>servers)
 	std::set<ServerHost> filtered_servers;
 	for (size_t i = servers_size ; i != 0;--i)
 	{
-		std::cout << "index:" << i << "\n";
 		filtered_servers.insert(servers[i]);
 	}
 	std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
 	filtered_servers.insert(servers[0]);
-	std::cout << servers_size << ":size:" << filtered_servers.size() << "\n";
 	return std::vector<ServerHost>(filtered_servers.begin(),filtered_servers.end());
 }
 
@@ -102,8 +100,11 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				}
 				else if (directive == "index")
 				{
+					serverhost->get_indexes_files().clear();
 					for (size_t j =0; j < params.size(); j++)
+					{
 						serverhost->set_index_file(params[j]);
+					}
 				}
 				else if (directive == "root")
 					serverhost->set_root_folder(params[0]);

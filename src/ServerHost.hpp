@@ -31,7 +31,7 @@ class ServerHost
 
 		// New Getters
 		std::string& get_server_name();
-		std::string& get_index_file();
+		std::vector<std::string>& get_indexes_files();
 		std::string& get_root_folder();
 		std::map<int, std::string>& get_error_pages();
 		int get_client_max_body_size() const;
@@ -39,14 +39,12 @@ class ServerHost
 		void add_new_location_config();
 		LocationConfig* get_last_location_config();
 		const std::vector<std::string>& getAllowedMethods() const;
-		// LocationConfig& get_location_config();
 		CgiConfig& get_cgi_config();
 
 		// Setters
 		void set_hostname(const std::string& hostname);
 		void set_port(const std::string& port);
 		void set_server_name(const std::string& name);
-		void set_index_file(const std::string& file);
 		void set_root_folder(const std::string& folder);
 		void set_error_pages(const std::map<int, std::string>& pages);
 		void set_error_page(int error, const std::string& page);
@@ -55,13 +53,15 @@ class ServerHost
 		void addAllowedMethod(const std::string& method);
 		void set_socket_fd(int fd);
 		bool operator<(const ServerHost &other) const;
+		void set_index_file(const std::string& file);
 		~ServerHost();
 
 	private:
 		std::string host;
 		std::string port;
 		std::string server_name;
-		std::string index_file;
+		// std::string index_file;
+		std::vector<std::string> indexes_files;
 		std::string root_folder;
 		std::vector<std::string>allowed_methods;
 		std::map<int, std::string> error_pages;

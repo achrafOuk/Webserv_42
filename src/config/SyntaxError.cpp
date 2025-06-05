@@ -241,16 +241,18 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	}
 	else if (directive == "index")
 	{
-		if (params.size() != 1)
+		if (params.empty())
 		{
-			std::cerr << "[ERROR] 'index' directive requires exactly one parameter.\n";
+			std::cerr << "[ERROR] 'index' directive does not accept empty parameters.\n";
 			return true;
 		}
-		index = params[0];
-		if (!is_valid_directory_or_file(params[0]))
+		for (size_t i=0; i < params.size();++i)
 		{
-			std::cerr << "[ERROR] 'index' directive has invalid file path: " << params[0] << "\n";
-			return true;
+			if (!is_valid_directory_or_file(params[i]))
+			{
+				std::cerr << "[ERROR] 'index' directive has invalid file path: " << params[i] << "\n";
+				return true;
+			}
 		}
 	}
 	else if (directive == "allow_methods")

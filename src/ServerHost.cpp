@@ -16,9 +16,10 @@
 #include "LocationConfig.hpp"
 #include <cstring> // for memset, bzero, etc.
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), index_file("index.html"),
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false),
 	listener_socket(-1)
 {
+	indexes_files.push_back("index.html");
 }
 
 
@@ -31,7 +32,7 @@ ServerHost::ServerHost(const char *hostname, const char *port)
    this->host = (hostname == NULL) ? "localhost" : hostname;
    this->port = port;
    this->has_error_in_config = false;
-   this->index_file = "index.html";
+   indexes_files.push_back("index.html");
 }
 
 bool ServerHost::operator<(const ServerHost &other) const
@@ -120,8 +121,10 @@ std::string& ServerHost::get_server_name() {
 	return server_name;
 }
 
-std::string& ServerHost::get_index_file() {
-	return index_file;
+
+// std::vector&<std::string> get_indexes_files();
+std::vector<std::string>& ServerHost::get_indexes_files() {
+	return indexes_files;
 }
 
 std::string& ServerHost::get_root_folder() {
@@ -156,7 +159,7 @@ void ServerHost::set_server_name(const std::string& name) {
 }
 
 void ServerHost::set_index_file(const std::string& file) {
-	this->index_file = file;
+	indexes_files.push_back(file);
 }
 
 void ServerHost::set_root_folder(const std::string& folder) {
@@ -171,7 +174,6 @@ void ServerHost::set_error_page(int error, const std::string& page)
 {
 	this->error_pages[error] = page;
 }
-
 
 void ServerHost::set_client_max_body_size(int size) {
 	this->client_max_body_size = size;
