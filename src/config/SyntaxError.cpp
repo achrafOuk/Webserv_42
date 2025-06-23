@@ -242,39 +242,39 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	return false;
 }
 
-bool SyntaxError::is_valid_url(const std::string &url)
-{
-		size_t url_size = url.size();
-	if (has_illegal_chars(url) || url_size > 253)
-		return false;
-	size_t i = 0;
-	size_t pos = 0;
-	// extract url protocol
-	if (!extract_and_validate_protocol(url, i))
-	{
-		return false;
-	}
-	size_t points_counter = 0;
-	size_t word_counter = 0;
-	// check illegal characters in domain name
-	if (url.find(":",i) != std::string::npos || url.find("/",i) != std::string::npos)
-		return false;
-	while (i < url.size())
-	{
-		pos = i;
-		while (pos < url.size() && (std::isalpha(url[pos]) || url[pos] == '-'))
-			pos++;
-		std::string substr = (pos != url.size()) ? url.substr(i, pos - i) : url.substr(i);
-		if (!is_valid_subdomain((substr)))
-			return false;
-		if (substr.size() != 0)
-			word_counter++;
-		if (url[pos] == '.') points_counter++;
-		i = pos;
-		i++;
-	}
-	return  (word_counter == points_counter + 1) || (word_counter !=0 && points_counter == 0);
-}
+// bool SyntaxError::is_valid_url(const std::string &url)
+// {
+// 		size_t url_size = url.size();
+// 	if (has_illegal_chars(url) || url_size > 253)
+// 		return false;
+// 	size_t i = 0;
+// 	size_t pos = 0;
+// 	// extract url protocol
+// 	if (!extract_and_validate_protocol(url, i))
+// 	{
+// 		return false;
+// 	}
+// 	size_t points_counter = 0;
+// 	size_t word_counter = 0;
+// 	// check illegal characters in domain name
+// 	if (url.find(":",i) != std::string::npos || url.find("/",i) != std::string::npos)
+// 		return false;
+// 	while (i < url.size())
+// 	{
+// 		pos = i;
+// 		while (pos < url.size() && (std::isalpha(url[pos]) || url[pos] == '-'))
+// 			pos++;
+// 		std::string substr = (pos != url.size()) ? url.substr(i, pos - i) : url.substr(i);
+// 		if (!is_valid_subdomain((substr)))
+// 			return false;
+// 		if (substr.size() != 0)
+// 			word_counter++;
+// 		if (url[pos] == '.') points_counter++;
+// 		i = pos;
+// 		i++;
+// 	}
+// 	return  (word_counter == points_counter + 1) || (word_counter !=0 && points_counter == 0);
+// }
 
 
 bool SyntaxError::is_valid_directory_path(const std::string &path)
