@@ -19,7 +19,7 @@
 
 ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), listener_socket(-1)
 {
-	indexes_files.push_back("index.html");
+//	indexes_files.push_back("index.html");
 }
 
 
@@ -32,7 +32,7 @@ ServerHost::ServerHost(const char *hostname, const char *port)
    this->host = (hostname == NULL) ? "localhost" : hostname;
    this->port = port;
    this->has_error_in_config = false;
-   indexes_files.push_back("index.html");
+  // indexes_files.push_back("index.html");
 }
 
 bool ServerHost::operator<(const ServerHost &other) const

@@ -4,7 +4,7 @@
 
 LocationConfig::LocationConfig() : autoindex(false)
 {
-	indexes.push_back("index.html");
+	//indexes.push_back("index.html");
 }
 
 const std::string& LocationConfig::getUrl() const {

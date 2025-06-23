@@ -67,7 +67,16 @@ bool Request::join_to_index(void)
     }
 
     // to fix
-    std::string index = (isLocation ? location.getIndexes()[0] : config.get_indexes_files()[0]);
+    std::string index = "";
+    if (location.getIndexes().size() && isLocation)
+    {
+        index = location.getIndexes()[0] ;
+    }
+    else if (!isLocation && config.get_indexes_files().size())
+    {
+        index = config.get_indexes_files()[0]; 
+    }
+    //std::string index = (isLocation ? location.getIndexes()[0] : config.get_indexes_files()[0]);
     if(!index.empty() && try_open(requested_path + index, path_fd) && requested_path != "./"){
         requested_path += index;
         return true;
