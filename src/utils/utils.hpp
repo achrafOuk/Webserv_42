@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <sys/stat.h>
 
 bool is_stop_word(const std::string& token);
 void right_trim(std::string& token);
@@ -12,6 +13,7 @@ bool extract_and_validate_protocol(const std::string &url, size_t i);
 bool is_string_alnum(const std::string &param);
 int	string_to_int(const std::string &param);
 std::string int_to_string(int value);
+
 
 bool is_valid_http_status(int status);
 
@@ -29,3 +31,8 @@ bool is_valid_url(const std::string &path);
 
 bool is_valid_url_path(const std::string &path);
 bool is_valid_host(const std::string &path);
+int check_path_type(const char* path);
+bool is_redirect_code(int);
+
+
+

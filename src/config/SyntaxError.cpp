@@ -29,6 +29,7 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 	size_t brace_count = 0;
 	if (tokens.empty())
 		return true;
+	
 	std::string curr;
 	std::string prev;
 	for (size_t i = 0; i < tokens.size();i++)
@@ -38,9 +39,9 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 		if (curr == "{") ++brace_count;
 		else if (curr == "}")  --brace_count;
 		if ((curr == ";" && prev == "{") || (prev == ";" && curr == "{") || (prev == "{" && curr == "{") || 
-		(prev == "}" && curr == "{") || (prev == "{" && curr == "}"))
+		(prev == "}" && curr == "{") ||  (prev == "{" && curr == "}"))
 		{
-			std::cerr << "[ERROR] Syntax error: unexpected sequence '" << prev << " " << curr  << "'\n";
+			std::cerr << "[ERROR] Syntax error: unexpected sequence " << prev << " " << curr  << "\n";
 			return true;
 		}
 	}
@@ -54,7 +55,7 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 
 bool SyntaxError::is_valid_level_one_directive(const Token &token)
 {
-	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" ,"allow_methods"};
+	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" };
 	size_t i = 0;
 	size_t directives_length = sizeof(level_one_directives) / sizeof(std::string);
 	for(; i < directives_length; i++)
@@ -68,8 +69,8 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
-    const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias","error_page"};
-    const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
+ static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
+    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -114,14 +115,15 @@ bool SyntaxError::validateLevelZeroDirective(const Token& token)
 {
 	if (token.get_directive() != "server" )
 	{
-		std::cerr << "[ERROR] Exepect 'server' directive, got"<< token.get_directive() <<"\n";
+		std::cerr << "[Error] Exepect 'server' directive, got"<< token.get_directive() <<"\n";
 		return true;
 	}
 	if (token.get_params_length())
 	{
-		std::cerr << "[ERROR] directive server does not accept parameters\n";
+		std::cerr << "[Error] directive server does not accept parameters\n";
 		return true;
 	}
+	// return (token.get_directive() != "server" || token.get_params_length() );
 	return false;
 }
 
@@ -129,18 +131,16 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 {
 	std::string directive = token.get_directive();
 	std::vector<std::string> params = token.get_params();
-	std::string root;
-	std::string index;
 	if (directive == "listen")
 	{
 		if (params.size() != 1)
 		{
-			std::cerr << "[ERROR] 'listen' directive requires exactly one parameter.\n";
+			std::cerr << "[Error] 'listen' directive requires exactly one parameter.\n";
 			return true;
 		}
 	        if (!check_if_port_is_valid(params[0]))
 		{
-			std::cerr << "[ERROR] 'server_name' directive has invalid URL: " << params[0] << "\n";
+			std::cerr << "[Error] 'server_name' directive has invalid URL: " << params[0] << "\n";
 			return true;
 		}	
 	}
@@ -148,12 +148,12 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() != 1) 
 		{
-			std::cerr << "[ERROR] 'host' directive requires exactly one parameter.\n";
+			std::cerr << "[Error] 'host' directive requires exactly one parameter.\n";
 			return true;
 		}
 		if (!is_valid_ip(params[0])) 
 		{
-			std::cerr << "[ERROR] 'host' directive has invalid IP address: " << params[0] << "\n";
+			std::cerr << "[Error] 'host' directive has invalid IP address: " << params[0] << "\n";
 			return true;
 		}	
 	}
@@ -161,12 +161,12 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() != 1)
 		{
-			std::cerr << "[ERROR] 'server_name' directive requires at least two parameters.\n";
+			std::cerr << "[Error] 'server_name' directive requires at least two parameters.\n";
 			return true;
 		}
 		if (!is_valid_url(params[0]))
 		{
-			std::cerr << "[ERROR] 'server_name' directive has invalid URL: " << params[0] << "\n";
+			std::cerr << "[Error] 'server_name' directive has invalid URL: " << params[0] << "\n";
 			return true;
 		}
 	}
@@ -174,7 +174,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() < 2)
 		{
-			std::cerr << "[ERROR] 'error_page' directive requires at least two parameters.\n";
+			std::cerr << "[Error] 'error_page' directive requires at least two parameters.\n";
 			return true;
 		}
 		size_t i = 0;
@@ -182,37 +182,30 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 		{
 			if (!is_string_alnum(params[i]))
 			{
-				std::cerr << "[ERROR] 'error_page' status code must be alphanumeric: " << params[i] << "\n";
+				std::cerr << "[Error] 'error_page' status code must be alphanumeric: " << params[i] << "\n";
 				return true;
 			}
 			int page;
 			std::stringstream ss(params[i]);
 			ss >> page;
-			if (ss.fail() || !is_valid_http_error_status(page))
+			if (ss.fail() || page < 400 || page > 599)
 			{
-				std::cerr << "[ERROR] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
+				std::cerr << "[Error] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
 				return true;
 			}			
-			
 			i++;
-		}
-		std::string redirect_to = params[params.size() - 1];
-		if (!is_valid_directory_or_file(redirect_to) && !is_valid_url(redirect_to))
-		{
-			std::cerr << "[ERROR] Invalid error page path: " << redirect_to << "\n";
-			return true;
 		}
 	}
 	else if (directive == "client_max_body_size")
 	{
 		if (params.size() != 1)
 		{
-			std::cerr << "[ERROR] 'client_max_body_size' directive requires exactly one parameter.\n";
+			std::cerr << "[Error] 'client_max_body_size' directive requires exactly one parameter.\n";
 			return true;
 		}
 		if (!is_string_alnum(params[0]))
 		{
-			std::cerr << "[ERROR] Invalid value for 'client_max_body_size': " << params[0] << "\n";
+			std::cerr << "[Error] Invalid value for 'client_max_body_size': " << params[0] << "\n";
 			return true;
 		}
 		std::stringstream ss(params[0]);
@@ -220,7 +213,7 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 		ss >> result;
 		if (ss.fail())
 		{
-			std::cerr << "[ERROR] Failed to parse 'client_max_body_size' value: " << params[0] << "\n";
+			std::cerr << "[Error] Failed to parse 'client_max_body_size' value: " << params[0] << "\n";
 			return true;
 		}
 	}
@@ -228,75 +221,61 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	{
 		if (params.size() != 1)
 		{
-			std::cerr << "[ERROR] 'root' directive requires exactly one parameter.\n";
+			std::cerr << "[Error] 'root' directive requires exactly one parameter.\n";
 			return true;
 		}
-		// is_valid_directory_or_file
-		if (!is_valid_directory_or_file(params[0]))
-		{
-			std::cerr << "[ERROR] Invalid root folder in 'root' in server: " << params[0] << "\n";
-			return true;
-		}
-		root = params[0];
 	}
 	else if (directive == "index")
 	{
-		if (params.empty())
-		{
-			std::cerr << "[ERROR] 'index' directive does not accept empty parameters.\n";
-			return true;
-		}
-		for (size_t i=0; i < params.size();++i)
-		{
-			if (!is_valid_directory_or_file(params[i]))
-			{
-				std::cerr << "[ERROR] 'index' directive has invalid file path: " << params[i] << "\n";
-				return true;
-			}
-		}
-	}
-	else if (directive == "allow_methods")
-	{
-		std::set<std::string> methods;
-
-		methods.insert("POST"); 
-		methods.insert("GET");
-		methods.insert("DELETE");
-		methods.insert("HEAD");
-		methods.insert("PUT");
-		methods.insert("OPTIONS");
-		std::set<std::string> found_methods;
-		for (size_t i = 0; i < params.size(); ++i)
-		{
-		    if (methods.find(params[i]) == methods.end())
-		    {
-			std::cerr << "[ERROR] Invalid HTTP method in 'allow_methods': " << params[i] << "\n";
-			return true;
-		    }
-		    if (found_methods.find(params[i]) != found_methods.end())
-		    {
-			std::cerr << "[ERROR] Duplicate method in 'allow_methods': " << params[i] << "\n";
-			return true;
-		    }
-		    found_methods.insert(params[i]);
-		}
-	}
-	else if (directive == "location")
-	{
 		if (params.size() != 1)
 		{
-			std::cerr << "[ERROR] 'location' directive requires exactly one parameter.\n";
+			std::cerr << "[Error] 'index' directive requires exactly one parameter.\n";
 			return true;
 		}
-		std::string location = params[0];
-		if (location != "cgi-bin" && !is_valid_url_path(location))
+		size_t pos;
+		if ((pos = params[0].find('/')) != std::string::npos)
 		{
-			std::cerr << "[ERROR] invalid 'location' paramter: " << location << "\n";
+			std::cerr << "[Error] 'index' directive has invalid URL: " << params[0] << "\n";
 			return true;
 		}
 	}
 	return false;
 }
+
+bool SyntaxError::is_valid_url(const std::string &url)
+{
+		size_t url_size = url.size();
+	if (has_illegal_chars(url) || url_size > 253)
+		return false;
+	size_t i = 0;
+	size_t pos = 0;
+	// extract url protocol
+	if (!extract_and_validate_protocol(url, i))
+	{
+		return false;
+	}
+	size_t points_counter = 0;
+	size_t word_counter = 0;
+	// check illegal characters in domain name
+	if (url.find(":",i) != std::string::npos || url.find("/",i) != std::string::npos)
+		return false;
+	while (i < url.size())
+	{
+		pos = i;
+		while (pos < url.size() && (std::isalpha(url[pos]) || url[pos] == '-'))
+			pos++;
+		std::string substr = (pos != url.size()) ? url.substr(i, pos - i) : url.substr(i);
+		if (!is_valid_subdomain((substr)))
+			return false;
+		if (substr.size() != 0)
+			word_counter++;
+		if (url[pos] == '.') points_counter++;
+		i = pos;
+		i++;
+	}
+	return  (word_counter == points_counter + 1) || (word_counter !=0 && points_counter == 0);
+}
+
 
 bool SyntaxError::is_valid_directory_path(const std::string &path)
 {
@@ -325,46 +304,13 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
     {
         if (params.size() != 1 || (params[0] != "on" && params[0] != "off"))
         {
-            std::cerr << "[ERROR] 'autoindex' expects a single parameter: 'on' or 'off'. Got: ";
+            std::cerr << "[Error] 'autoindex' expects a single parameter: 'on' or 'off'. Got: ";
             for (size_t i = 0; i < params.size(); ++i)
                 std::cerr << params[i] << " ";
             std::cerr << "\n";
             return true;
         }
     }
-    else if (directive == "error_page")
-    {
-	if (params.size() < 2)
-	{
-		std::cerr << "[ERROR] 'error_page' directive requires at least two parameters.\n";
-		return true;
-	}
-	size_t i = 0;
-	while (i < params.size() - 1)
-	{
-		if (!is_string_alnum(params[i]))
-		{
-			std::cerr << "[ERROR] 'error_page' status code must be alphanumeric: " << params[i] << "\n";
-			return true;
-		}
-		int page;
-		std::stringstream ss(params[i]);
-		ss >> page;
-		if (ss.fail() || !is_valid_http_error_status(page))
-		{
-			std::cerr << "[ERROR] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
-			return true;
-		}			
-		
-		i++;
-	}
-	std::string redirect_to = params[params.size() - 1];
-	if (!is_valid_directory_or_file(redirect_to) && !is_valid_url(redirect_to))
-	{
-		std::cerr << "[ERROR] Invalid error page path: " << redirect_to << "\n";
-		return true;
-	}
-   }
     else if (directive == "allow_methods")
     {
         std::set<std::string> methods;
@@ -380,68 +326,40 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
         {
             if (methods.find(params[i]) == methods.end())
             {
-                std::cerr << "[ERROR] Invalid HTTP method in 'allow_methods': " << params[i] << "\n";
+                std::cerr << "[Error] Invalid HTTP method in 'allow_methods': " << params[i] << "\n";
                 return true;
             }
             if (found_methods.find(params[i]) != found_methods.end())
             {
-                std::cerr << "[ERROR] Duplicate method in 'allow_methods': " << params[i] << "\n";
+                std::cerr << "[Error] Duplicate method in 'allow_methods': " << params[i] << "\n";
                 return true;
             }
             found_methods.insert(params[i]);
         }
     }
-    else if (directive == "index")
-    {
-	if (params.empty())
-	{
-		std::cerr << "[ERROR] 'index' directive requires at least one parameter.\n";
-		return true;
-	}
-
-	for (size_t i=0; i < params.size();++i)
-	{
-		if (!is_valid_directory_or_file(params[i]))
-		{
-			std::cerr << "[ERROR] 'index' directive has invalid file path: " << params[i] << "\n";
-			return true;
-		}
-	}
-    }
-    else if (directive == "root")
-    {
-        if (params.size() != 1)
-	{
-		std::cerr << "[ERROR] 'root' directive requires exactly one parameter.\n";
-		return true;
-	}
-	if (!is_valid_directory_or_file(params[0]))
-	{
-		std::cerr << "[ERROR] Invalid root folder in 'root': " << params[0] << "\n";
-		return true;
-	}
-    }
     else if (directive == "return")
     {
         if (params.size() == 1 || !is_string_alnum(params[0]))
         {
-            std::cerr << "[ERROR] Invalid HTTP status code in 'return': " << params[0] << "\n";
+            std::cerr << "[Error] Invalid HTTP status code in 'return': " << params[0] << "\n";
             return true;
         }
+
         std::stringstream ss(params[0]);
         int httpstatus;
         ss >> httpstatus;
-	if (ss.fail() || !is_valid_http_status(httpstatus))
+        if (ss.fail() || (httpstatus < 100 || httpstatus > 599))
         {
-            std::cerr << "[ERROR] HTTP status code in 'return' must be a valid HTTP status. Got: " << params[0] << "\n";
+            std::cerr << "[Error] HTTP status code in 'return' must be between 100 and 599. Got: " << params[0] << "\n";
             return true;
         }
+
         std::string redirect_to = params[1];
-	if (!is_valid_url_path(redirect_to) && !is_valid_ip(redirect_to) && !is_valid_url(redirect_to))
-	{
-            std::cerr << "[ERROR] Invalid redirect path in 'return': " << redirect_to << "\n";
+        if (redirect_to.find("/") != 0 && redirect_to.find("http://") != 0 && redirect_to.find("https://") != 0)
+        {
+            std::cerr << "[Error] Invalid redirect path in 'return': " << redirect_to << "\n";
             return true;
-	}
+        }
     }
     else if (directive == "cgi_path")
     {
@@ -449,7 +367,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
         {
             if (!this->is_valid_directory_path(token.get_params()[i]))
             {
-                std::cerr << "[ERROR] Invalid directory path in 'cgi_path': " << token.get_params()[i] << "\n";
+                std::cerr << "[Error] Invalid directory path in 'cgi_path': " << token.get_params()[i] << "\n";
                 return true;
             }
         }
@@ -460,7 +378,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
         {
             if (!this->is_valid_extention(token.get_params()[i]))
             {
-                std::cerr << "[ERROR] Invalid file extension in 'cgi_ext': " << token.get_params()[i] << "\n";
+                std::cerr << "[Error] Invalid file extension in 'cgi_ext': " << token.get_params()[i] << "\n";
                 return true;
             }
         }
@@ -498,8 +416,6 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 			return false;
 		int result; conv >> result ;
 		if (ss.fail() || result < 0 || 255 < result || expressions.size() > 4)
-			return false;
-		if (expression.size() > 1 && expression[0] == '0')
 			return false;
 		expressions.push_back(expression);
 	}
@@ -561,11 +477,13 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 {
 	if (token.empty())
 		return false;
+	// std::string directives[] = {"listen", "host","root"};
 	std::vector <std::pair<std::string,int > >directives;
         directives.push_back(std::make_pair(std::string("listen"), 1));	
         directives.push_back(std::make_pair(std::string("host"), 1));	
         directives.push_back(std::make_pair(std::string("root"), 1));	
-        for (size_t i=0; i < directives.size();++i)
+        directives.push_back(std::make_pair(std::string("root"), 2));	
+        for (size_t i=0; i < 4;++i)
 	{
 		size_t j=0;
 		for (; j < token.size();++j)
@@ -582,27 +500,6 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	size_t cgi_counter = 0;
 	size_t j=0;
 	bool is_cgi_path_found = true;
-
-	std::vector <std::string> lvl2_listen;
-        lvl2_listen.push_back("root");	
-        lvl2_listen.push_back("alias");	
-        lvl2_listen.push_back("return");	
-	size_t i=0;
-	for (; i < lvl2_listen.size();++i)
-	{
-		size_t j=0;
-		for (; j < token.size();++j)
-		{
-			if (lvl2_listen[i] == token[j].first && 2 == token[j].second)
-				return false;
-		}
-	}
-	if (i == lvl2_listen.size())
-	{
-		std::cerr << "[ERROR] Missing directive [root, alias, return] inside location directive\n";
-		return true;
-	}
-
 	for (; j < token.size();++j)
 	{
 		if (token[j].first == "cgi-bin")
@@ -614,16 +511,10 @@ bool find_missing_directives(const std::vector<std::pair<std::string,int > >& to
 	}
 	if (cgi_counter == 0 || cgi_counter == 7)
 		return false;
-	else if (cgi_counter == 1)
-	{
+	if (cgi_counter == 1)
 		std::cerr << "[ERROR] Missing cgi_ext and cgi_path directives inside the cgi-bin location\n";
-		return true;
-	}
-	else
-	{
-		std::cerr << "[ERROR] Missing " << (cgi_counter == 5 ? "cgi_ext" : "cgi_path") << " directive inside the cgi-bin location\n";
-		return true;
-	}
+
+	std::cerr << "[ERROR] Missing " << (cgi_counter == 5 ? "cgi_ext" : "cgi_path") << " directive inside the cgi-bin location\n";
 	return true;
 }
 
@@ -642,7 +533,9 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
         std::cerr << "[ERROR] The config file is empty\n";
         return true;
     }
+
     std::vector<std::pair<std::string, int> > mandatory_directives;
+
     while (i < tokens_size)
     {
         directive = tokens[i].get_directive();
@@ -663,20 +556,23 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
 
         if (directive == "location")
         {
-	    if (tokens[i].get_params().size() != 1)
-	    {
-		    std::cerr << "[ERROR] Invalid paraters numbers in location directive\n";
-		    return true;
-	    }
-            if (tokens[i].get_params()[0] == "cgi-bin")
+			if (tokens[i].get_params().size() != 1)
+			{
+				std::cerr << "[ERROR] Invalid number of paramters in location directive\n";
+				return true;
+			}
+            if (!tokens[i].get_params().empty() && tokens[i].get_params()[0] == "cgi-bin")
             {
                 std::pair<std::string, int> p(tokens[i].get_params()[0], level);
                 mandatory_directives.push_back(p);
                 is_cgi_location = true;
             }
             else
+            {
                 is_cgi_location = false;
+            }
         }
+
         switch (level)
         {
             case 0:
@@ -703,6 +599,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                 }
                 if (this->validateLevelOneDirective(tokens[i]))
                 {
+                    std::cerr << "[ERROR] Failed validation for level 1 directive: " << directive << "\n";
                     return true;
                 }
                 if (directive == "listen" || directive == "host" || directive == "root")
@@ -720,6 +617,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                 }
                 if (this->validateLevelTwoDirective(tokens[i]))
                 {
+                    std::cerr << "[ERROR] Failed validation for level 2 directive: " << directive << "\n";
                     return true;
                 }
                 if (directive == "root")
@@ -763,7 +661,10 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
     }
 
     if (this->find_duplicate_directives(tokens))
+    {
         return true;
+    }
+
     if (find_missing_directives(mandatory_directives))
     {
         std::cerr << "[ERROR] Missing mandatory directives after parsing\n";
@@ -775,4 +676,3 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
 SyntaxError::~SyntaxError()
 {
 }
-

@@ -33,10 +33,11 @@ class ServerHost
 		std::string& get_server_name();
 		std::vector<std::string>& get_indexes_files();
 		std::string& get_root_folder();
-		std::map<int, std::string>& get_error_pages();
+		std::map<int, std::string> get_error_pages();
 		int get_client_max_body_size() const;
 		bool get_has_error_in_config() const;
 		void add_new_location_config();
+		std::vector<LocationConfig> get_locations_config();
 		LocationConfig* get_last_location_config();
 		const std::vector<std::string>& getAllowedMethods() const;
 		CgiConfig& get_cgi_config();
@@ -55,7 +56,7 @@ class ServerHost
 		bool operator<(const ServerHost &other) const;
 		void set_index_file(const std::string& file);
 		~ServerHost();
-
+	std::vector<LocationConfig> location_config;
 	private:
 		std::string host;
 		std::string port;
@@ -69,7 +70,7 @@ class ServerHost
 		bool has_error_in_config;
 		int listener_socket;
 		// vector here
-		std::vector<LocationConfig> location_config;
+		
 		CgiConfig cgi_config;
 };
 

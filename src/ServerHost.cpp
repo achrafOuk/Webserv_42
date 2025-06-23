@@ -16,8 +16,8 @@
 #include "LocationConfig.hpp"
 #include <cstring> // for memset, bzero, etc.
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false),
-	listener_socket(-1)
+
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), listener_socket(-1)
 {
 	indexes_files.push_back("index.html");
 }
@@ -66,10 +66,10 @@ void ServerHost::get_listner_socket()
 	conn_info.ai_socktype = SOCK_STREAM;
 	conn_info.ai_flags = AI_PASSIVE;
 	status = getaddrinfo(this->host.c_str(), this->port.c_str(), &conn_info, &res);
-	std::cerr << "host:" << this->host.c_str() << ",port : "<< port << " \n";
+	// std::cerr << "host:" << this->host.c_str() << ",port : "<< port << " \n";
 	if (status != 0)
 	{
-		std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
+		// std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
 		return ;
 	}
 	// create the socket
@@ -94,18 +94,18 @@ void ServerHost::get_listner_socket()
 	if (p == NULL)
 	{
 		freeaddrinfo(res); // All done with this
-		std::cout << "here 1 \n";
+		// std::cout << "here 1 \n";
 		return ;
 	}
 	if (listen(listner_socket, 10) == -1)
 	{
 		freeaddrinfo(res); // All done with this
-		std::cout << "here 2 \n";
+		// std::cout << "here 2 \n";
 		return ;
 	}
 	freeaddrinfo(res); // All done with this
 	this->listener_socket = listner_socket;	
-	std::cout << "here\n";
+	// std::cout << "here\n";
 }
 
 int ServerHost::get_socket_fd() 
@@ -131,7 +131,7 @@ std::string& ServerHost::get_root_folder() {
 	return root_folder;
 }
 
-std::map<int, std::string>& ServerHost::get_error_pages() {
+std::map<int, std::string> ServerHost::get_error_pages() {
 	return error_pages;
 }
 
@@ -151,7 +151,7 @@ void ServerHost::set_hostname(const std::string& hostname) {
 void ServerHost::set_port(const std::string& p) 
 {
 	this->port = p;
-	std::cout << this->port << "\n";
+	// std::cout << this->port << "\n";
 }
 
 void ServerHost::set_server_name(const std::string& name) {
@@ -196,6 +196,12 @@ LocationConfig* ServerHost::get_last_location_config()
 {
 	return &this->location_config.back();
 }
+
+std::vector<LocationConfig> ServerHost::get_locations_config()
+{
+	return location_config;
+}
+
 
 CgiConfig& ServerHost::get_cgi_config()
 {

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Simple Modern Website</title>
+    <style>
+        /* Reset default browser styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Basic styling for the body and overall page layout */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #24292f; /* GitHub-style dark background */
+            color: white;
+            padding: 10px 0;
+        }
+
+        header nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+
+        header .logo a {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        header .nav-links {
+            list-style: none;
+            display: flex;
+        }
+
+        header .nav-links li {
+            margin-left: 20px;
+        }
+
+        header .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-size: 16px;
+        }
+
+        header .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        /* Hero section */
+        .hero {
+            background-color: #007bff;
+            color: white;
+            text-align: center;
+            padding: 80px 20px;
+        }
+
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+
+        .hero .cta {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #ff5c5c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .hero .cta:hover {
+            background-color: #e04d4d;
+        }
+
+        /* Content section */
+        .content {
+            display: flex;
+            justify-content: space-around;
+            padding: 40px 20px;
+        }
+
+        .content-item {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 30%;
+            text-align: center;
+        }
+
+        .content-item h2 {
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+
+        .content-item p {
+            font-size: 16px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #24292f;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+
+        footer p {
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">
+                <a href="#">MySite</a>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">Home</a></li>
+                <li><a href="#">About</a></li>
+                <li><a href="#">Services</a></li>
+                <li><a href="#">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Welcome to MySite</h1>
+            <p>Building modern web experiences with simplicity and elegance.</p>
+            <button class="cta">Learn More</button>
+        </section>
+
+        <section class="content">
+            <div class="content-item">
+                <h2>Feature 1</h2>
+                <p>Learn how we can help you achieve your goals.</p>
+            </div>
+            <div class="content-item">
+                <h2>Feature 2</h2>
+                <p>Explore our cutting-edge technologies.</p>
+            </div>
+            <div class="content-item">
+                <h2>Feature 3</h2>
+                <p>Get in touch for a consultation.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2025 MySite. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

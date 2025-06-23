@@ -289,3 +289,23 @@ bool is_valid_directory_or_file(const std::string &path)
 		return is_valid_directory(path.substr(pos));
 	return true;
 }
+
+int check_path_type(const char* path)
+{
+	struct stat path_stat;
+	if(stat(path, &path_stat) != 0){
+		return -1;
+	}
+	
+	if(S_ISDIR(path_stat.st_mode))
+		return 0; // define is_directory as 0
+	if(S_ISREG(path_stat.st_mode))
+		return 1;  // is file --> 1
+
+	return -1;
+}
+
+bool is_redirect_code(int code)
+{
+	return code == 301 || code == 302 || code == 307 || code == 308;
+}

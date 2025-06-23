@@ -1,0 +1,328 @@
+#include "Request_parse.hpp"
+
+Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& config)
+    : response_status(200, "OK")
+    , hosts_conf(hosts_conf)
+    , config(config)
+    , isLocation(0)
+{}
+
+const std::string& Request_parse::get_method(void) const
+{
+    return method;
+}
+
+const std::string& Request_parse::get_path(void) const
+{
+    return path;
+}
+
+std::string& Request_parse::get_full_path(void)
+{
+    return full_path;
+}
+
+std::map<std::string, std::string>& Request_parse::get_query(void)
+{
+    return query;
+}
+
+const std::string& Request_parse::get_http_v(void) const
+{
+    return http_v;
+}
+
+const std::string& Request_parse::get_header(const std::string& key) const
+{
+    return headers.at(key); // i am not sure just filling it
+}
+
+const std::string& Request_parse::get_body(void) const
+{
+    return body;
+}
+
+LocationConfig& Request_parse::get_location(void)
+{
+    return location;
+}
+
+ServerHost& Request_parse::get_config(void)
+{
+    return config;
+}
+
+bool Request_parse::get_isLocation(void)
+{
+    return isLocation;
+}
+
+void Request_parse::fill_err_rquest(int code, std::string err_msg)
+{
+    set_response_code(code);
+    set_response_msg(err_msg);
+    return;
+}
+
+bool Request_parse::find_host(void)
+{
+    std::vector<ServerHost>::iterator it;
+    std::string::size_type pos;
+
+    std::string host = headers["Host"];
+    std::string server_name, port;
+
+    pos = host.find(':');
+    if(host.empty() || pos == std::string::npos){
+        fill_err_rquest(400, "Bad Request");
+        config = *hosts_conf.end();
+        return false;
+    }
+
+    server_name = host.substr(0, pos);
+    port = host.substr(pos + 1);
+
+    for(it = hosts_conf.begin(); it != hosts_conf.end(); it++){
+        if(server_name == (*it).get_server_name() && port == (*it).get_port()){
+            config = (*it);
+            return true;
+        }
+    }
+
+    // should return the default config
+    config = *hosts_conf.begin();
+    // ---> config  = genereate_default_config_file()
+    return true;
+}
+
+bool Request_parse::check_headers(std::string header)
+{
+    int pos_nl, pos_p;
+
+    std::string line;
+    if(header.empty()){
+        // bad request 
+        return false;
+    }
+    while(!header.empty())
+    {
+        pos_nl = header.find("\r\n");
+        if(pos_nl == std::string::npos)
+            break;
+        line = header.substr(0, pos_nl);
+
+        pos_p = line.find(':');
+        if(pos_p != std::string::npos)
+            headers[line.substr(0, pos_p)] = line.substr(pos_p + 2);
+
+        header = header.substr(pos_nl + 2);
+    }
+
+    // for(m_it it = headers.begin(); it != headers.end(); it++){
+    //     std::cout << "|" << (*it).first << "|   :   |" << (*it).second << "|\n";
+    // }
+    
+    return true;
+}
+
+bool Request_parse::check_method(const std::string& meth)
+{
+    std::vector<std::string> alowed_meth;
+    if(!isLocation) alowed_meth = config.get_last_location_config()->getAllowedMethods();
+    else alowed_meth = location.getAllowedMethods();
+    std::vector<std::string>::iterator pos = std::find(alowed_meth.begin(), alowed_meth.end(), meth);
+    if((meth == "GET" || meth == "DELETE" || meth == "POST") && (pos == alowed_meth.end())){
+        fill_err_rquest(405, "Method Not Allowed");
+        return false;
+    }
+    if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-Length"].empty()){
+        fill_err_rquest(400, "Bad Request");
+        return false;
+    }
+    if(meth == "POST" && (headers["Transfer-Encoding"].empty() || headers["Content-Length"].empty())){
+        fill_err_rquest(411, "Lenght Reruired");
+        return false;
+    }
+    if(meth == "POST" && headers["Transfer-Encoding"] != "chunked"){
+        fill_err_rquest(501, "Not Implemented");
+        return false;
+    }
+    if(meth == "POST" && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
+        fill_err_rquest(413, "Content Too Large");
+        return false;
+    }
+    return true;
+}
+
+bool Request_parse::check_query(std::string query)
+{
+    // for now i'm just avoiding the empty or bad queries
+    size_t pos;
+
+    pos = query.find('&');
+    if(pos != std::string::npos)
+        return false;
+
+    // no need to check space the browser does, move " " to "%20"
+    // pos = query.find(' ');
+    // if(pos != std::string::npos)
+    //     return false;
+    
+    pos = query.find('=');
+    if(pos == std::string::npos)
+        return false;
+
+    return true;
+}
+
+bool Request_parse::check_path(std::string& full_path)
+{
+    size_t pos;
+
+    while ((pos = full_path.find("//")) != std::string::npos)
+    {
+        full_path.erase(pos, 1);
+    }
+
+    int i = 0;
+    while((pos = full_path.find('%', i)) != std::string::npos)
+    {
+        char c = decode_hex(full_path.substr(pos + 1, 2));
+        if(c == 0){
+            fill_err_rquest(400, "Bad Request");
+            return false;
+        }
+        full_path.erase(pos, 2);
+        full_path[pos] = c;
+    }
+
+    // std::cout << "new path:\n" << full_path << '\n';
+    return true;
+}
+
+bool Request_parse::check_path_query(std::string full_path)
+{
+    // std::cout << "first line : " << full_path << '\n';
+    size_t pos = full_path.find_first_of(' ');
+    int n = full_path.find_last_of(' ') - full_path.find_first_of(' ') - 1;
+    if(pos == std::string::npos || n < 0)
+        return false;
+    full_path = full_path.substr(pos + 1, n);
+
+    if(!check_path(full_path))
+        return false;
+
+    pos = full_path.find('?');
+    if(pos == std::string::npos){
+        path = full_path;
+        return true;
+    }
+    path = full_path.substr(0, pos);
+
+    std::string queries = full_path.substr(pos + 1);
+    std::string query_portion;
+    while(true)
+    {
+        pos = queries.find_first_of('&');
+        query_portion = queries.substr(0, pos);
+        
+        if(check_query(query_portion))
+        query[query_portion.substr(0, query_portion.find_first_of('='))] = query_portion.substr(query_portion.find_first_of('=') + 1);
+        
+        queries = queries.substr(pos + 1);
+
+        if(pos == std::string::npos)
+            break;
+    }
+
+
+    // show the queries seted
+
+    // std::cout << "queries\n";
+    // m_it it = query.begin();
+    // for(;it != query.end(); it++){
+    //     std::cout << '|' << (*it).first << "|  :  |" << (*it).second << "|\n";
+    // }
+
+    return true;
+}
+
+bool Request_parse::check_http_v(std::string first_line)
+{
+    size_t pos = first_line.find("HTTP");
+    if(pos == std::string::npos)
+        return false;
+    http_v = first_line.substr(pos + sizeof("HTTP/") - 1);
+
+    if(http_v.length() == 3 && (!isdigit(http_v[0]) || !isdigit(http_v[2]) || http_v[1] != '.'))
+        return false;
+        
+    if(http_v.length() == 1 && !isdigit(http_v[0]))
+        return false;
+
+    if(http_v != "1.1"){
+        fill_err_rquest(505, "HTTP Version Not Suppoerted");
+        return false;
+    }
+    return true;
+}
+
+
+bool Request_parse::check_is_location(void)
+{
+    typename std::vector<LocationConfig>::iterator v_it;
+    std::string url;
+    std::vector<LocationConfig> locations = config.get_locations_config();
+    std::string req_path_portion;
+    int count_portions = 0;
+    
+    for(v_it = locations.begin(); v_it != locations.end(); v_it++){
+        count_portions = count_path_portions((*v_it).getUrl());
+        req_path_portion = path_portion(path, count_portions);
+        // std::cout << "count = " << count_path_portions << '\n';
+        // std::cout << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
+        if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
+            location = *v_it;
+            full_path = sub_path(path, location.getUrl());
+            // isLocation = true;
+            return true;
+        }
+    }
+    full_path = path;
+    // isLocation = false;
+    return false;
+}
+
+bool Request_parse::set_data(const std::string& req)
+{
+    // std::cout << "--->\n" << req << '\n';
+    if(req.empty())
+        return false;
+
+    size_t pos;
+    pos = req.find("\r\n");
+    if(pos == std::string::npos || !check_headers(req.substr(pos + 2))){
+        fill_err_rquest(400, "Bad Request");
+        return false;
+    }
+
+    // find the right host config
+    if(!find_host())
+        return false;
+
+    if(!check_path_query(req.substr(0, req.find("\r\n"))))
+        return false;
+
+
+    // after geting the config we gonna check is there an apropriate location
+    isLocation = check_is_location();
+
+    if(!check_method(req.substr(0, req.find(' '))))
+            return false;
+
+
+    if(!check_http_v(req.substr(0, req.find("\r\n"))))
+        return false;
+
+    return true;
+}

@@ -8,10 +8,12 @@ std::vector<ServerHost> filter_duplicate_servers(std::vector<ServerHost>servers)
 	std::set<ServerHost> filtered_servers;
 	for (size_t i = servers_size ; i != 0;--i)
 	{
+		// std::cout << "index:" << i << "\n";
 		filtered_servers.insert(servers[i]);
 	}
-	std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
+	// std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
 	filtered_servers.insert(servers[0]);
+	// std::cout << servers_size << ":size:" << filtered_servers.size() << "\n";
 	return std::vector<ServerHost>(filtered_servers.begin(),filtered_servers.end());
 }
 
@@ -88,11 +90,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						serverhost->set_error_page(code, page);
 					}
 				}
-				else if (directive == "allow_methods")
-				{
-					for (size_t j =0; j < params.size();j++)
-						serverhost->addAllowedMethod(params[j]);
-				}
 				else if (directive == "client_max_body_size")
 				{
 					int size = string_to_int(params[0]);
@@ -100,17 +97,15 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				}
 				else if (directive == "index")
 				{
-					serverhost->get_indexes_files().clear();
 					for (size_t j =0; j < params.size(); j++)
-					{
 						serverhost->set_index_file(params[j]);
-					}
 				}
 				else if (directive == "root")
 					serverhost->set_root_folder(params[0]);
 				else if (directive == "location" && !is_cgi_location)
 				{						
 					serverhost->add_new_location_config();
+					//std::cout << "location:" << params[0] << "\n";
 					serverhost->get_last_location_config()->setUrl(params[0]);
 				}
 				break;
@@ -151,57 +146,38 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							serverhost->get_cgi_config().addCgiInterpreter(extention, path);
 						}
 					}
-					
 				}
 				else
-				{
-					if (directive == "root")
-						serverhost->get_last_location_config()->setRoot(params[0]);
-					else if (directive == "autoindex")
 					{
-						bool autoindex = params[0] == "on" ? 1 : 0;
-						serverhost->get_last_location_config()->setAutoIndex(autoindex);
-					}
-					else if (directive == "allow_methods")
-					{
-						for (size_t j=0; j< params.size();++j)
-							serverhost->get_last_location_config()->addAllowedMethod(params[j]);
-					}
-					else if (directive == "alias")
-							serverhost->get_last_location_config()->setAlias(params[0]);
-					else if (directive == "return")
-					{
-						std::string page = params[params.size() - 1];
-						for (size_t j=0; j< params.size() - 1;++j)
+						if (directive == "root")
+							serverhost->get_last_location_config()->setRoot(params[0]);
+						else if (directive == "autoindex")
 						{
-							serverhost->get_last_location_config()
-							->addRedirectionPage(string_to_int(params[j]), page);
+							bool autoindex = params[0] == "on" ? 1 : 0;
+							// std::cout <<"autoindex:" << autoindex << "\n";
+							serverhost->get_last_location_config()->setAutoIndex(autoindex);
+						}
+						else if (directive == "allow_methods")
+						{
+							for (size_t j=0; j< params.size();++j)
+								serverhost->get_last_location_config()->addAllowedMethod(params[j]);
+						}
+						else if (directive == "alias")
+								serverhost->get_last_location_config()->setAlias(params[0]);
+						else if (directive == "return")
+						{
+							std::string page = params[params.size() - 1];
+							for (size_t j=0; j< params.size() - 1;++j)
+							{
+								serverhost->get_last_location_config()
+								->addRedirectionPage(string_to_int(params[j]), page);
+							}
 						}
 					}
-					else if (directive == "error_page")
-					{
-						// collect error pages
-						std::string page = params[params.size() - 1];
-						for (int i =0; i < params.size() - 1;++i)
-						{
-							int code = string_to_int(params[i]);
-							serverhost->set_error_page(code, page);
-						}
-					}
-					else if (directive == "index")
-					{
-						
-						serverhost->get_last_location_config()->getIndexes().clear();
-						for (size_t j =0; j < params.size(); j++)
-						{
-							serverhost->get_last_location_config()->setIndex(params[j]);
-						}
-					}
-				}
 				break;
 		}
 		i++;
 	}
-	std::cout << "create new server host:"<< servers.size() <<"\n";
+	// std::cout << "create new server host:"<< servers.back().location_config.size() <<"\n";
 	return filter_duplicate_servers(servers);
 }
