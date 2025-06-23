@@ -8,7 +8,7 @@
 #include "../src/ServerHost.hpp"
 #include "../src/LocationConfig.hpp"
 #include "../src/Server.hpp"
-#include "Error_response.hpp"
+#include "response_status.hpp"
 #include "utils.hpp"
 
 class Request_parse : public response_status

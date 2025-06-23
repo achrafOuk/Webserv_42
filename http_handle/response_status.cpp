@@ -1,4 +1,4 @@
-#include "Error_response.hpp"
+#include "response_status.hpp"
 
 response_status::response_status(int code, std::string msg)
     : code(code)
