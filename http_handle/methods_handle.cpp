@@ -2,6 +2,7 @@
 
 bool Request::try_open(std::string path, int& fd)
 {
+    //std::cout << "try open:" << path << "\n";
     if(get_response_code() != 200)  // just in case of index not found and still path as directory
         return false;
 
@@ -117,6 +118,7 @@ bool Request::join_to_index(void)
 bool Request::get_request(void)
 {
     requested_path = "." + requested_path;
+    std::cout << requested_path << "\n";
 
     if(check_path_type(requested_path.c_str()) == 1){
         if(try_open(requested_path, path_fd))

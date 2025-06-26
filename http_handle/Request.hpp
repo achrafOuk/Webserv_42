@@ -56,8 +56,6 @@ class Request : public Request_parse
         // is_?
         // bool is_file_or_dir(std::string&);
         bool try_open(std::string, int&);
-
-
 };
 
 

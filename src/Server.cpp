@@ -1,7 +1,6 @@
 #include "Server.hpp" 
 #include "utils/utils.hpp"
 #include <iostream>
-
 #include "../http_handle/Request.hpp"
 #include "../http_handle/Response.hpp"
 
@@ -55,21 +54,16 @@ void Server::run_server()
 			fd.events = POLLIN;
 			this->polls_fd.push_back(fd);
 			this->sockets.push_back(socket_fd);
-			// std::cout << "listening on port: " << this->hosts[i].get_hostname() <<":"<< this->hosts[i].get_port() << "\n";
-		}
-		else
-		{
-			// std::cerr << "cannot connect into: " << this->hosts[i].get_hostname() +":"+this->hosts[i].get_port() << "\n";
 		}
 	}
 	if (this->sockets.empty())
 	{
-		// std::cerr << "cannot listen to any host\n";
+		std::cerr << "cannot listen to any host\n";
 		return ;
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
-	char buff[3072];
+	char buff[1024];
 	for(;;)
 	{
 		int status = poll(&this->polls_fd[0], polls_fd.size(), -1);
@@ -78,7 +72,6 @@ void Server::run_server()
 			int client_fd;
 			if (this->polls_fd[i].revents == POLLIN)
 			{
-				// std::cout << "event\n";
 				int listner_socket = is_socket_ready(this->sockets, this->polls_fd[i].fd);
 				if (listner_socket != -1)
 				{
@@ -87,71 +80,28 @@ void Server::run_server()
 					client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
 					fcntl(client_fd, F_SETFL,  O_NONBLOCK);
 					if (client_fd != -1)
-					{
-						// std::cout << "client:" << client_fd << "\n";
-						// std::cout << "established connection with client\n";
 						this->add_poll_data(client_fd, POLLIN);
-					}
 					else
 					{
 						perror("perror:");
 						continue;
 					}
+					std::cout << "clien_fd" << client_fd << "\n";
 				}
 				else
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
 					Request my_request(hosts);
-					
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
-
 					if(bytes > 0)
 					{
-
-						// for (size_t i=0; i < hosts.size();i++)
-						// {
-						
-						// 	std::cout << "i=" << i<<  ":"<< hosts[i].get_hostname() << ":" << hosts[i].get_port() << "\n";
-						// }
-						std::string line;
-						std::string body;
-						
 						buff[bytes - 1] = 0;
 						my_request.request_handle(buff);
-
 						Response my_response(my_request);
 						std::string response = my_response.get_response();
-						// std::cout << "Response=\n" << response << '\n';
-						/*
-						// Error_response r;
-						// test.set_data(buff, r);
-						// std::cout << "buffer:\n" << buff << "\n";
-						std::ifstream page("./html_files/404.html");
-						if (!page)
-						{
-							std::cerr << "cannot find the file\n";
-						}
-						else
-						{
-							while (std::getline(page, line))
-							{
-								body += line;
-							}
-						}
-						
-						std::string response = 
-						"HTTP/1.1 404 NOT_FOUND\r\n"
-						"Content-Type: text/html; charset=UTF-8\r\n"
-						"Server: HyperServer\r\n"
-						"Content-Length:" + int_to_string(body.size()) + "\r\n"
-						"Connection: close\r\n"
-						"\r\n" + body;
-						*/
 						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
-						{
 							perror("send:");
-						}
 					}
 					else
 					{

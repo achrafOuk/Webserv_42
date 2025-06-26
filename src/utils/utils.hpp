@@ -6,6 +6,7 @@
 bool is_stop_word(const std::string& token);
 void right_trim(std::string& token);
 std::vector<std::string>split(std::string text);
+std::vector<std::string> split(std::string text, char a);
 bool has_illegal_chars(const std::string &url);
 bool is_valid_subdomain(const std::string &url);
 bool is_valid_protocol(const std::string &url);

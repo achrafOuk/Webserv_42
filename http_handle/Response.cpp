@@ -157,6 +157,14 @@ void Response::get_error_page(int error_code, std::string& body)
 
 void Response::response_generate(void)
 {
+   if (request.get_method() == "DELETE")
+   {
+	   response = "HTTP/1.1 " + int_to_string(request.get_response_code()) + " "+ request.get_response_msg() + "\r\n";
+	   response += "Content-Length: 0\r\n";
+	    response += "Connection: close\r\n";
+	    response += "\r\n";
+	    return ;
+   }
     if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);
     else if (!is_redirect_code(request.get_response_code()))
