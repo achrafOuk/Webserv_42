@@ -75,7 +75,7 @@ bool Request_parse::find_host(void)
     pos = host.find(':');
     if(host.empty() || pos == std::string::npos){
         fill_err_rquest(400, "Bad Request");
-        config = *hosts_conf.end();
+        // config = *hosts_conf.end();
         return false;
     }
 
@@ -139,15 +139,15 @@ bool Request_parse::check_method(const std::string& meth)
         fill_err_rquest(400, "Bad Request");
         return false;
     }
-    if(meth == "POST" && (headers["Transfer-Encoding"].empty() || headers["Content-Length"].empty())){
-        fill_err_rquest(411, "Lenght Reruired");
+    if(meth == "POST" && (!headers["Transfer-Encoding"].empty() && headers["Content-Length"].empty())){
+        fill_err_rquest(411, "Lenght Required");
         return false;
     }
-    if(meth == "POST" && headers["Transfer-Encoding"] != "chunked"){
+    if(meth == "POST" && !headers["Transfer-Encoding"].empty() && headers["Transfer-Encoding"] != "chunked"){
         fill_err_rquest(501, "Not Implemented");
         return false;
     }
-    if(meth == "POST" && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
+    if(meth == "POST" && config.get_client_max_body_size() >= 0 && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
         fill_err_rquest(413, "Content Too Large");
         return false;
     }

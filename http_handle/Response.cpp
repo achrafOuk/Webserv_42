@@ -29,7 +29,8 @@ std::string get_mime_type(const std::string &path) {
     return "application/octet-stream"; // default fallback
 }
 
-std::string generate_autoindex_page(const std::string& dir_path, const std::string& request_path) {
+std::string generate_autoindex_page(const std::string& dir_path, const std::string& request_path)
+{
     DIR* dir = opendir(dir_path.c_str());
     std::ostringstream html;
 
@@ -113,7 +114,7 @@ void Response::get_error_page(int error_code, std::string& body)
     std::string path_err = config_error_page[error_code];
     int err_fd = -1;
     path_err = "." + path_err;
-    if(!path_err.empty() && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
+    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
         read_and_fill(err_fd, body);
         return;
     }
@@ -175,9 +176,11 @@ void Response::response_generate(void)
     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
     response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
-    response += "Connection: close\r\n";
+    response += "Connection: keeo-alive\r\n";
     response += "\r\n";
-    response += file_data;
+    response += file_data + "\r\n";
+
+    // std::cout << "response: \n" << response;
 }
 
 std::string Response::get_response(void)

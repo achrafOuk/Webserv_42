@@ -17,7 +17,7 @@
 #include <cstring> // for memset, bzero, etc.
 
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), listener_socket(-1)
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), listener_socket(-1), client_max_body_size(-1)
 {
 //	indexes_files.push_back("index.html");
 }
