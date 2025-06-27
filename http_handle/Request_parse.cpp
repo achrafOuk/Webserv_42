@@ -311,10 +311,9 @@ bool Request_parse::set_data(const std::string& req)
     if(!find_host())
         return false;
 
-    if(!check_path_query(req.substr(0, req.find("\r\n"))))
+    std::string start_line = req.substr(0, req.find("\r\n"));
+    if(!check_path_query(start_line))
         return false;
-
-
     // after geting the config we gonna check is there an apropriate location
     isLocation = check_is_location();
 
