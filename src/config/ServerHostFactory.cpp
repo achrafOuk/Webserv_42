@@ -64,9 +64,8 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				serverhost = &servers.back();
 				break;
 			case 1:
-				if (serverhost->get_has_error_in_config() || checker.validateLevelOneDirective(tokens[i]))
+				if ( checker.validateLevelOneDirective(tokens[i]))
 				{
-					serverhost->set_has_error_in_config(true);
 					i++;
 					continue;
 				}
@@ -102,17 +101,21 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				}
 				else if (directive == "root")
 					serverhost->set_root_folder(params[0]);
+				else if (directive == "autoindex")
+				{
+					bool autoindex = params[0] == "on" ? 1 : 0;
+					serverhost->set_autoindex(autoindex);
+				}
 				else if (directive == "location" && !is_cgi_location)
 				{						
 					serverhost->add_new_location_config();
-					//std::cout << "location:" << params[0] << "\n";
 					serverhost->get_last_location_config()->setUrl(params[0]);
 				}
+
 				break;
 			case 2:
-				if (serverhost->get_has_error_in_config() ||checker.validateLevelTwoDirective(tokens[i]))
+				if (checker.validateLevelTwoDirective(tokens[i]))
 				{
-					serverhost->set_has_error_in_config(true);
 					i++;
 					continue;
 				}
@@ -135,7 +138,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 					{
 						if (tokens[cgi_paths].get_params().size() != tokens[cgi_extentions].get_params().size())
 						{
-							serverhost->set_has_error_in_config(true);
 							i++;
 							continue;
 						}
@@ -146,6 +148,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							serverhost->get_cgi_config().addCgiInterpreter(extention, path);
 						}
 					}
+					
 				}
 				else
 					{
@@ -154,7 +157,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						else if (directive == "autoindex")
 						{
 							bool autoindex = params[0] == "on" ? 1 : 0;
-							// std::cout <<"autoindex:" << autoindex << "\n";
 							serverhost->get_last_location_config()->setAutoIndex(autoindex);
 						}
 						else if (directive == "allow_methods")

@@ -17,9 +17,8 @@
 #include <cstring> // for memset, bzero, etc.
 
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),has_error_in_config(false), listener_socket(-1), client_max_body_size(-1)
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"),autoindex(false), listener_socket(-1), client_max_body_size(-1)
 {
-//	indexes_files.push_back("index.html");
 }
 
 
@@ -31,7 +30,6 @@ ServerHost::ServerHost(const char *hostname, const char *port)
 {
    this->host = (hostname == NULL) ? "localhost" : hostname;
    this->port = port;
-   this->has_error_in_config = false;
   // indexes_files.push_back("index.html");
 }
 
@@ -139,9 +137,7 @@ int ServerHost::get_client_max_body_size() const {
 	return client_max_body_size;
 }
 
-bool ServerHost::get_has_error_in_config() const {
-	return has_error_in_config;
-}
+
 
 // Setters
 void ServerHost::set_hostname(const std::string& hostname) {
@@ -179,10 +175,6 @@ void ServerHost::set_client_max_body_size(int size) {
 	this->client_max_body_size = size;
 }
 
-void ServerHost::set_has_error_in_config(bool has_error) {
-	this->has_error_in_config = has_error;
-}
-
 void ServerHost::set_socket_fd(int fd) {
 	this->listener_socket = fd;
 }
@@ -216,4 +208,13 @@ const std::vector<std::string>& ServerHost::getAllowedMethods() const
 void ServerHost::addAllowedMethod(const std::string& method )
 {
 	this->allowed_methods.push_back(method);
+}
+bool ServerHost::get_autoindex() 
+{
+	return this->autoindex;
+} 
+
+void ServerHost::set_autoindex(bool autoindex)
+{
+	this->autoindex = autoindex;
 }

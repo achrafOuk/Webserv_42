@@ -21,7 +21,6 @@ class SyntaxError
 	    bool find_duplicate_directives(const std::vector<Token>& token);
 	    bool is_duplicate(const std::vector<Token>& token);
 
-
 	    bool is_valid_level_one_directive(const Token &token);
 	    bool is_valid_level_two_directive(const Token &token, bool is_cgi_location);
 	    // bool is_valid_url(const std::string &url);
