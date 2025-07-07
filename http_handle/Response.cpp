@@ -168,6 +168,8 @@ void Response::response_generate(void)
    }
     if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);
+    if(request.get_response_code() == 201)
+        file_data = CREATED_201;
     else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
     std::cout << "ccode = " << request.get_response_code() << '\n';

@@ -73,14 +73,14 @@ bool Request_parse::find_host(void)
     std::string server_name, port;
 
     pos = host.find(':');
-    if(host.empty() || pos == std::string::npos){
+    if(host.empty()){
         fill_err_rquest(400, "Bad Request");
         // config = *hosts_conf.end();
         return false;
     }
 
     server_name = host.substr(0, pos);
-    port = host.substr(pos + 1);
+    port = (pos != std::string::npos ? host.substr(pos + 1) : "80");
 
     for(it = hosts_conf.begin(); it != hosts_conf.end(); it++){
         if(server_name == (*it).get_server_name() && port == (*it).get_port()){
@@ -147,10 +147,14 @@ bool Request_parse::check_method(const std::string& meth)
         fill_err_rquest(501, "Not Implemented");
         return false;
     }
+    // std::cout << "||||||||||||||||||" << config.get_client_max_body_size() << "|||||||||||||||||||\n";
     if(meth == "POST" && config.get_client_max_body_size() >= 0 && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
         fill_err_rquest(413, "Content Too Large");
         return false;
     }
+
+    if(meth == "POST") set_response_code(201); // initial the successful response
+    
     method = meth;
     return true;
 }
@@ -308,21 +312,31 @@ bool Request_parse::set_data(const std::string& req)
     }
 
     // find the right host config
-    if(!find_host())
+    if(!find_host()){
+        fill_err_rquest(400, "Bad Request");
         return false;
+    }
 
-    std::string start_line = req.substr(0, req.find("\r\n"));
-    if(!check_path_query(start_line))
+    pos = req.find("\r\n");
+    std::string start_line = req.substr(0, pos);
+    if(pos == std::string::npos || !check_path_query(start_line)){
+        fill_err_rquest(400, "Bad Request");
         return false;
+    }
     // after geting the config we gonna check is there an apropriate location
     isLocation = check_is_location();
 
-    if(!check_method(req.substr(0, req.find(' '))))
-            return false;
-
-
-    if(!check_http_v(req.substr(0, req.find("\r\n"))))
+    pos = req.find(' ');
+    if(pos == std::string::npos && !check_method(req.substr(0, pos))){
+        fill_err_rquest(400, "Bad Request");
         return false;
+    }
+
+    pos = req.find("\r\n");
+    if(pos == std::string::npos || !check_http_v(req.substr(0, pos))){
+        fill_err_rquest(400, "Bad Request");
+        return false;
+    }
 
     return true;
 }

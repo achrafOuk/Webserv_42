@@ -1,4 +1,5 @@
 #include "Request.hpp"
+#include "../src/HttpStatusEnum.hpp"
 
 bool Request::try_open(std::string path, int& fd)
 {
@@ -118,7 +119,7 @@ bool Request::join_to_index(void)
 bool Request::get_request(void)
 {
     requested_path = "." + requested_path;
-    std::cout << requested_path << "\n";
+    // std::cout << requested_path << "\n";
 
     if(check_path_type(requested_path.c_str()) == 1){
         if(try_open(requested_path, path_fd))
@@ -126,12 +127,43 @@ bool Request::get_request(void)
     }
     else if(check_path_type(requested_path.c_str()) == 0){
         if(join_to_index())
-                return true;
+            return true;
     }
     else{
         // std::cout << "other type path\n";  // in case stat doesn't find the path
         fill_err_rquest(404, "Not Found");
         return false;
     }    
+    return true;
+}
+
+bool Request::delete_request(void)
+{
+    std::string file_path =  '.' + this->get_requested_path();
+    int path_type = check_path_type(file_path.c_str());
+    switch(path_type)
+    {
+    case -1 :
+        this->fill_err_rquest(HTTP_NOT_FOUND, "Page not found");
+        break;
+    case 0 :
+        this->fill_err_rquest(HTTP_FORBIDDEN, "Forbidden");
+        break;
+    case 1:
+        if (access(file_path.c_str(), W_OK) == -1)
+        {
+            if (errno == EACCES)
+                this->fill_err_rquest(HTTP_FORBIDDEN, "Forbidden");
+            else
+                this->fill_err_rquest(500, "Internal error");
+        }
+        this->fill_err_rquest(HTTP_NO_CONTENT, "No content");
+    }
+    return true;
+}
+
+bool Request::post_request(void)
+{
+
     return true;
 }

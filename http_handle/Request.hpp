@@ -30,13 +30,15 @@ class Request : public Request_parse
         bool isLocation;
         std::string requested_path;
 
+        bool body_collection_step;
+
         int path_fd;
 
 
     public:
         Request(std::vector<ServerHost>&);
         // void parse(void);
-        void request_handle(std::string);
+        int request_handle(std::string);
         std::string get_requested_path(void);
         int get_path_fd(void);
 
@@ -48,6 +50,8 @@ class Request : public Request_parse
 
         // methods handle
         bool get_request(void);
+        bool post_request(void);
+        bool delete_request(void);
 
         // for directory, try to find the correct index and check if there auto index there or return a forbiden http error
         bool join_to_index(void);

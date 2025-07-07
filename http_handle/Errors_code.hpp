@@ -15,6 +15,32 @@
 #define ERROR_501 "<!DOCTYPE html>\n<html>\n<head>\n<title>501 Not Implemented</title>\n</head>\n<body>\n<center><h1>501 Not Implemented</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 
 
+#define CREATED_201 \
+"<!DOCTYPE html>" \
+"<html lang=\"en\">" \
+"<head>" \
+"  <meta charset=\"UTF-8\">" \
+"  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">" \
+"  <title>201 Created</title>" \
+"  <style>" \
+"    body { font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 0; padding: 40px; }" \
+"    .container { max-width: 600px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }" \
+"    h1 { color: #28a745; }" \
+"    p { font-size: 1.1em; color: #333; }" \
+"    a { color: #007bff; text-decoration: none; }" \
+"    a:hover { text-decoration: underline; }" \
+"  </style>" \
+"</head>" \
+"<body>" \
+"  <div class=\"container\">" \
+"    <h1>Resource Created Successfully</h1>" \
+"    <p>Your request has been processed successfully, and the new resource has been created.</p>" \
+"    <p><a href=\"/\">Return to homepage</a></p>" \
+"  </div>" \
+"</body>" \
+"</html>"
+
+
 #define INDEX_MGINX "<!DOCTYPE html>\n<html>\n<head>\n<title>Welcome to mginx!</title>\n<style>body { width: 35em; margin: 0 auto; font-family: Tahoma, Verdana, Arial, sans-serif; background-color: #f8f8f8; color: #333; } h1 { color: #0f6cbf; }</style>\n</head>\n<body>\n<h1>Welcome to mginx!</h1>\n<p>If you see this page, the mginx web server is successfully working. Further configuration is required.</p>\n<p><em>Thank you for using mginx.</em></p>\n</body>\n</html>"
 
 // std::string error_404 = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>404 Not Found</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      text-align: center;\n      padding: 50px;\n      background-color: #f2f2f2;\n    }\n    h1 {\n      font-size: 48px;\n      color: #333;\n    }\n    p {\n      font-size: 18px;\n      color: #666;\n    }\n  </style>\n</head>\n<body>\n  <h1>404</h1>\n  <p>Oops! The page you're looking for doesn't exist.</p>\n</body>\n</html>";
