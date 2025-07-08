@@ -162,8 +162,22 @@ bool Request::delete_request(void)
     return true;
 }
 
-bool Request::post_request(void)
+bool Request::post_request(std::string &req)
 {
+    size_t pos = req.find("\r\n\r\n");
+    if(!body_collection_step && pos == std::string::npos)
+    {
+        return 0; // headers not sent completly
+    }
+    else if(pos == std::string::npos) pos = 0;
+    (pos) && (pos + 4);
+    body_collection_step = true;
+
+    file_name += req.substr(pos);
+    std::cout << "file_name = " << file_name << '\n';
+
+    // if(file_name.length() < string_to_int(get_header("Content-Length")))
+        return false;
 
     return true;
 }

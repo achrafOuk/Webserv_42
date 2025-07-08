@@ -37,11 +37,13 @@ int Request::request_handle(std::string req)
     // parse request and extract data from it
     if(!body_collection_step && !set_data(req))
         return 1;
-    routing_path();
+
+    if(!body_collection_step) routing_path();
 
     if (get_method() == "DELETE") return delete_request();
 
-	if(get_method() == "POST") post_request(); // i should handle tha the chunked request and the big data
+	if(get_method() == "POST" && !post_request(req)) // i should handle that the chunked request and the big data
+        return 0; // that mean that the request not finished yet
 
     if(is_redirect_code(get_response_code()))
         return 1;

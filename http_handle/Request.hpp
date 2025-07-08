@@ -50,7 +50,7 @@ class Request : public Request_parse
 
         // methods handle
         bool get_request(void);
-        bool post_request(void);
+        bool post_request(std::string&);
         bool delete_request(void);
 
         // for directory, try to find the correct index and check if there auto index there or return a forbiden http error

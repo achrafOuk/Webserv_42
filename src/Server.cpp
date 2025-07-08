@@ -63,7 +63,7 @@ void Server::run_server()
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
-	char buff[1024];  // khlid 3 kilobite 3lax katbedelha l 1
+	char buff[3072];  // khlid 3 kilobite 3lax katbedelha l 1
 	for(;;)
 	{
 		int status = poll(&this->polls_fd[0], polls_fd.size(), -1);
@@ -99,10 +99,13 @@ void Server::run_server()
 						buff[bytes - 1] = 0;
 						int finished = 0;
 						finished = my_request.request_handle(buff);
-						Response my_response(my_request);
-						std::string response = my_response.get_response();
-						if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
-							perror("send:");
+						if(finished){
+							std::cout << "request finish\n";
+							Response my_response(my_request);
+							std::string response = my_response.get_response();
+							if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
+								perror("send:");
+						}
 					}
 					else
 					{

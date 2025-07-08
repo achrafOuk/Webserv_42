@@ -300,7 +300,7 @@ bool Request_parse::check_is_location(void)
 
 bool Request_parse::set_data(const std::string& req)
 {
-    // std::cout << "--->\n" << req << '\n';
+    std::cout << "--->\n" << req << '\n';
     if(req.empty())
         return false;
 
@@ -327,7 +327,7 @@ bool Request_parse::set_data(const std::string& req)
     isLocation = check_is_location();
 
     pos = req.find(' ');
-    if(pos == std::string::npos && !check_method(req.substr(0, pos))){
+    if(pos == std::string::npos || !check_method(req.substr(0, pos))){
         fill_err_rquest(400, "Bad Request");
         return false;
     }
