@@ -9,6 +9,7 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     , path_fd(-1)
 	, body_collection_step(0)
 {
+    std::cout << "request created\n";
 }
 
 std::string Request::get_requested_path(void)
@@ -36,7 +37,8 @@ int Request::request_handle(std::string req)
 {
     // parse request and extract data from it
     if(!body_collection_step && !set_data(req))
-        return 1;
+        return 0;
+    std::cout << "host =  " << get_header("Host") << '\n';
 
     if(!body_collection_step) routing_path();
 

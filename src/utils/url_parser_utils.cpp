@@ -79,7 +79,7 @@ bool is_hex_digit(char c)
 int encode_url_string(const std::string &hex)
 {
     int value = -1;
-    std::istringstream stream(hex);
+    std::istringstream stream(hex); // 0x10
     stream >> std::hex >> value;
     if (stream.fail() || value < 0 || value > 255)
         return -1;

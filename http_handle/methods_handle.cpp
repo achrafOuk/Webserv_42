@@ -170,14 +170,15 @@ bool Request::post_request(std::string &req)
         return 0; // headers not sent completly
     }
     else if(pos == std::string::npos) pos = 0;
-    (pos) && (pos + 4);
+    (pos) && (pos += 4);
     body_collection_step = true;
 
     file_name += req.substr(pos);
-    std::cout << "file_name = " << file_name << '\n';
+    // std::cout << "file_name = " << file_name << "\nlenght = " << file_name.length() << " || content-lenght = " << get_header("Content-Length") << '\n';
 
-    // if(file_name.length() < string_to_int(get_header("Content-Length")))
+    if(file_name.length() + 1 < string_to_int(get_header("Content-Length")) || (pos = req.find("\r\n") != std::string::npos)){
         return false;
+    }
 
     return true;
 }

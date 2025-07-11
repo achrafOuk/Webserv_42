@@ -300,7 +300,7 @@ bool Request_parse::check_is_location(void)
 
 bool Request_parse::set_data(const std::string& req)
 {
-    std::cout << "--->\n" << req << '\n';
+    // std::cout << "--->\n" << req << '\n';
     if(req.empty())
         return false;
 

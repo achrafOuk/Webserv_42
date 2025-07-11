@@ -63,7 +63,9 @@ void Server::run_server()
 	}
 	std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
-	char buff[3072];  // khlid 3 kilobite 3lax katbedelha l 1
+	char buff[3072];
+	std::map<int, Request*> client;
+
 	for(;;)
 	{
 		int status = poll(&this->polls_fd[0], polls_fd.size(), -1);
@@ -78,6 +80,8 @@ void Server::run_server()
 					// accept new connection from a client
 					socklen_t addrlen = sizeof remoteaddr;
 					client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
+					Request *my_request = new Request(hosts);
+					client[client_fd] = my_request;
 					fcntl(client_fd, F_SETFL,  O_NONBLOCK);
 					if (client_fd != -1)
 						this->add_poll_data(client_fd, POLLIN);
@@ -92,24 +96,31 @@ void Server::run_server()
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
-					Request my_request(hosts);
+					// Request my_request(hosts);
 					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
 					if(bytes > 0)
 					{
 						buff[bytes - 1] = 0;
 						int finished = 0;
-						finished = my_request.request_handle(buff);
+						finished = client[sender_fd]->request_handle(buff);
+						// std::cout << "path = " << client[sender_fd]->get_path() << '\n';
+						// finished = my_request.request_handle(buff);
 						if(finished){
 							std::cout << "request finish\n";
-							Response my_response(my_request);
+							Response my_response(*client[sender_fd]);
 							std::string response = my_response.get_response();
 							if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
 								perror("send:");
+							delete client[sender_fd];
+							// this->close_client_connection(sender_fd);
+						    // client.erase(sender_fd);
 						}
 					}
-					else
+					else 
 					{
+						std::cout << "close connection witht the client:" << sender_fd << "\n";
 						this->close_client_connection(sender_fd);
+						client.erase(sender_fd);
 					}
 				}
 			}
