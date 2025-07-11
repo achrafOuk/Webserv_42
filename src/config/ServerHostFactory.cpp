@@ -180,6 +180,5 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 		}
 		i++;
 	}
-	// std::cout << "create new server host:"<< servers.back().location_config.size() <<"\n";
 	return filter_duplicate_servers(servers);
 }

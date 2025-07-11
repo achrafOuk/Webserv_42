@@ -55,7 +55,7 @@ bool SyntaxError::checkSyntax(const std::vector<Token>&tokens)
 
 bool SyntaxError::is_valid_level_one_directive(const Token &token)
 {
-	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" };
+	std::string level_one_directives[] = { "listen", "host", "server_name", "error_page", "client_max_body_size", "root", "index", "location" ,"autoindex"};
 	size_t i = 0;
 	size_t directives_length = sizeof(level_one_directives) / sizeof(std::string);
 	for(; i < directives_length; i++)
@@ -69,7 +69,7 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
- static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias"};
+ static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias", "error_page"};
     static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
 
     const std::string* tokens = NULL;
@@ -338,6 +338,32 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
             return true;
         }
     }
+	else if (directive == "error_page")
+	{
+		if (params.size() < 2)
+		{
+			std::cerr << "[Error] 'error_page' directive requires at least two parameters.\n";
+			return true;
+		}
+		size_t i = 0;
+		while (i < params.size() - 1)
+		{
+			if (!is_string_alnum(params[i]))
+			{
+				std::cerr << "[Error] 'error_page' status code must be alphanumeric: " << params[i] << "\n";
+				return true;
+			}
+			int page;
+			std::stringstream ss(params[i]);
+			ss >> page;
+			if (ss.fail() || page < 400 || page > 599)
+			{
+				std::cerr << "[Error] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
+				return true;
+			}			
+			i++;
+		}
+	}
     else if (directive == "cgi_path")
     {
         for (size_t i = 0; i < token.get_params_length(); i++)
