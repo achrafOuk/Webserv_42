@@ -44,8 +44,9 @@ void Server::run_server()
 	// initial poll fd
 	for(int i = 0; i < this->hosts.size();i++)
 	{
-		this->hosts[i].get_listner_socket();
+		this->hosts[i].setup_listner_socket();
 		int socket_fd = this->hosts[i].get_socket_fd();
+		std::cout << "socket_fd:" << socket_fd << "\n";
 		if (socket_fd != -1)
 		{
 			fcntl(socket_fd, F_SETFL,  O_NONBLOCK);

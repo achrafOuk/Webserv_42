@@ -34,7 +34,7 @@ class ServerHost
 	public:
 		ServerHost();
 		ServerHost(const char *hostname, const char *port);
-		void get_listner_socket();
+		void setup_listner_socket();
 		void create_socket_fd();
 
 		// Existing getters

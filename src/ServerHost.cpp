@@ -17,7 +17,7 @@
 #include <cstring> // for memset, bzero, etc.
 
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"),autoindex(false), listener_socket(-1), client_max_body_size(-1)
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"), listener_socket(-1)
 {
 }
 
@@ -30,7 +30,6 @@ ServerHost::ServerHost(const char *hostname, const char *port)
 {
    this->host = (hostname == NULL) ? "localhost" : hostname;
    this->port = port;
-  // indexes_files.push_back("index.html");
 }
 
 bool ServerHost::operator<(const ServerHost &other) const
@@ -51,23 +50,25 @@ std::string& ServerHost::get_port()
 	return this->port;
 }
 
-void ServerHost::get_listner_socket() 
+void ServerHost::setup_listner_socket() 
 {
-        // Get listener socket
+	// Get listener socket
+	
 	struct addrinfo conn_info, *res, *p;
 	int listner_socket, status;
 	// to remove
 	this->listener_socket = -1;
-	bzero(&conn_info, sizeof(conn_info));
+	/* bzero(&conn_info, sizeof(conn_info)); */
+	std::memset(&conn_info, 0,sizeof(conn_info));
 	// setup socket connection info
 	conn_info.ai_family = AF_UNSPEC;
-	conn_info.ai_socktype = SOCK_STREAM;
-	conn_info.ai_flags = AI_PASSIVE;
+	conn_info.ai_socktype = SOCK_STREAM;// TCP stream sockets 
+	conn_info.ai_flags = AI_PASSIVE; 
+	conn_info.ai_protocol = IPPROTO_TCP; //tcp
 	status = getaddrinfo(this->host.c_str(), this->port.c_str(), &conn_info, &res);
-	// std::cerr << "host:" << this->host.c_str() << ",port : "<< port << " \n";
 	if (status != 0)
 	{
-		// std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
+		std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
 		return ;
 	}
 	// create the socket
@@ -75,35 +76,36 @@ void ServerHost::get_listner_socket()
 	{
 		listner_socket = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
 		if (listner_socket < 0)
-		{
 			continue;
-		}
 		// Lose the pesky "address already in use" error message
 		int yes = 1;
 		setsockopt(listner_socket,SOL_SOCKET , SO_REUSEADDR, &yes, sizeof(int));
 		// bind the socket to the connection
 		if (bind(listner_socket, p->ai_addr, p->ai_addrlen) < 0)
 		{
+			std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
 			close(listner_socket);
+			this->listener_socket = -1;
 			continue;
 		}
+		if (listen(listner_socket, 10) == -1)
+		{
+			std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
+			close(listner_socket);
+			this->listener_socket = -1;
+			continue;
+		}
+		if (fcntl(listner_socket, F_SETFL, O_NONBLOCK) < 0)
+		{
+				std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
+				close(listner_socket);
+				this->listener_socket = -1;
+		    continue;
+		}
+		this->listener_socket = listner_socket;	
 		break;
 	}
-	if (p == NULL)
-	{
-		freeaddrinfo(res); // All done with this
-		// std::cout << "here 1 \n";
-		return ;
-	}
-	if (listen(listner_socket, 10) == -1)
-	{
-		freeaddrinfo(res); // All done with this
-		// std::cout << "here 2 \n";
-		return ;
-	}
 	freeaddrinfo(res); // All done with this
-	this->listener_socket = listner_socket;	
-	// std::cout << "here\n";
 }
 
 int ServerHost::get_socket_fd() 
@@ -112,8 +114,6 @@ int ServerHost::get_socket_fd()
     return this->listener_socket;
 }
 
-
-// Getters
 
 std::string& ServerHost::get_server_name() {
 	return server_name;
@@ -136,8 +136,6 @@ std::map<int, std::string> ServerHost::get_error_pages() {
 int ServerHost::get_client_max_body_size() const {
 	return client_max_body_size;
 }
-
-
 
 // Setters
 void ServerHost::set_hostname(const std::string& hostname) {
@@ -162,7 +160,8 @@ void ServerHost::set_root_folder(const std::string& folder) {
 	this->root_folder = folder;
 }
 
-void ServerHost::set_error_pages(const std::map<int, std::string>& pages) {
+void ServerHost::set_error_pages(const std::map<int, std::string>& pages) 
+{
 	this->error_pages = pages;
 }
 
@@ -173,6 +172,11 @@ void ServerHost::set_error_page(int error, const std::string& page)
 
 void ServerHost::set_client_max_body_size(int size) {
 	this->client_max_body_size = size;
+}
+
+void ServerHost::set_autoindex(bool autoindex)
+{
+	this->autoindex = autoindex;
 }
 
 void ServerHost::set_socket_fd(int fd) {
@@ -200,6 +204,8 @@ CgiConfig& ServerHost::get_cgi_config()
 	return this->cgi_config;
 }
 
+
+
 const std::vector<std::string>& ServerHost::getAllowedMethods() const 
 {
 	return allowed_methods;
@@ -209,12 +215,8 @@ void ServerHost::addAllowedMethod(const std::string& method )
 {
 	this->allowed_methods.push_back(method);
 }
+
 bool ServerHost::get_autoindex() 
 {
 	return this->autoindex;
 } 
-
-void ServerHost::set_autoindex(bool autoindex)
-{
-	this->autoindex = autoindex;
-}
