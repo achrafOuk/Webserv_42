@@ -10,6 +10,7 @@ int main(int argc, char **argv)
    (void)argc;
    (void)argv;
 
+    signal(SIGPIPE, SIG_IGN);
     // load config file and parse it
     Parsing parse;
 	// "../Webserv_42/config/default.config"
