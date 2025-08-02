@@ -16,10 +16,10 @@ void Tokenizer::extract_tokens(std::string& line, size_t line_count)
     while (start < line.size())
     {
         // extract tokens
-        while (line[start] && std::isspace(line[start]))
+        while (start < line.size() && std::isspace(line[start]))
             start++;
         end = start + 1;
-        while (line[end] && !std::isspace(line[end]) && line[end]!='}' && line[end]!='{' && line[end]!=';')
+        while (end < line.size() && !std::isspace(line[end]) && line[end]!='}' && line[end]!='{' && line[end]!=';')
             end++;
         token = line.substr(start, end - start);
 	right_trim(token);

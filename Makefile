@@ -1,5 +1,5 @@
 COMPILER = c++
-FLAGS = -std=c++98 -O0 -g -gdwarf-4 -fsanitize=address
+FLAGS = -std=c++98 -O0 -g -fsanitize=address
 
 NAME = webserv
 
