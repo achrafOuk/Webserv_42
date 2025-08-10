@@ -67,8 +67,10 @@ void Server::run_server()
 	}
 	// std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
-	char buff[3072];
+	char buff[4092];
 	std::map<int, Request*> client;
+	ssize_t bytes;
+	std::vector<char> req;
 
 	for(;;)
 	{
@@ -106,21 +108,26 @@ void Server::run_server()
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
-					// Request my_request(hosts);
-					int bytes = recv(sender_fd, buff, sizeof(buff), 0);
+					int bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
 					if(bytes > 0)
 					{
-						buff[bytes - 1] = 0;
+						buff[bytes] = 0;
+						req.clear();
+						for(size_t i = 0; i < bytes; i++){
+							req.push_back(buff[i]);
+						}
 						int finished = 0;
-						finished = client[sender_fd]->request_handle(buff);
+						finished = client[sender_fd]->request_handle(req);
 						if(finished){
 							std::cout << "request finish\n";
 							Response my_response(*client[sender_fd]);
 							std::string response = my_response.get_response();
 							if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
 								std::cerr << "send error\n";
-							delete client[sender_fd];
 							close(sender_fd);
+							// unlink(client[sender_fd]->get_filename().c_str());
+							close(client[sender_fd]->get_body_fd());
+							delete client[sender_fd];
 							this->polls_fd.erase(this->polls_fd.begin() + i);
 							i--;
 							continue;

@@ -7,14 +7,26 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     : hosts_conf(hosts_conf)
     , Request_parse(hosts_conf, config)
     , path_fd(-1)
-	, body_collection_step(0)
+	, partion_step(0)
 {
-    std::cout << "request created\n";
+    // std::cout << "request created\n";
+    file_counter = 0;
+    partion_step = 0;
 }
 
 std::string Request::get_requested_path(void)
 {
     return requested_path;
+}
+
+std::string Request::get_filename(void)
+{
+    return file_name;
+}
+
+int Request::get_body_fd(void)
+{
+    return temp_fd;
 }
 
 // LocationConfig& Request::get_location(void)
@@ -32,26 +44,65 @@ bool Request::path_handle(void)
     return true;
 }
 
-
-int Request::request_handle(std::string req)
+int Request::get_full_request(std::string& partial_req)
 {
-    // parse request and extract data from it
-    if(!body_collection_step && !set_data(req))
-        return 0;
-    std::cout << "host =  " << get_header("Host") << '\n';
+    size_t pos;
+    size_t _pos;
+    std::string req;
 
-    if(!body_collection_step) routing_path();
+    request += partial_req;
+
+    pos = request.find("\r\n\r\n"); // to check if request line and headers are all came
+    if(pos == std::string::npos){
+        return 0;
+    }
+    partion_step = LINE_HEADER_LEV;
+    req = partial_req.substr(0, pos);
+    partial_req.erase(0, pos + 4);
+
+    request += req;
+
+    return 1;
+}
+
+int Request::request_handle(std::vector<char> _req)
+{
+    std::string req;
+    for(int i = 0; i < _req.size(); i++){
+        req += _req[i];
+    }
+
+    // std::cout << "+++++++++++++++++++++\n" << req << "\n++++++++++++++++++++\n";
+
+    if (partion_step == START && !get_full_request(req)){
+        return 0; // not finished
+    }
+
+    if (partion_step == LINE_HEADER_LEV){
+        if (!set_data(request))
+            return 1;
+        else
+            partion_step = L_H_PARSE;
+    }
+
+
+    if(partion_step == L_H_PARSE){
+        routing_path();
+        partion_step = BODY_LEV_OPEN_FILE;
+    }
 
     if (get_method() == "DELETE") return delete_request();
 
-	if(get_method() == "POST" && !post_request(req)) // i should handle that the chunked request and the big data
+    if(get_method() == "POST" && (partion_step == BODY_LEV_OPEN_FILE || partion_step == BODY_COLLECT) && !post_request(req))
         return 0; // that mean that the request not finished yet
 
     if(is_redirect_code(get_response_code()))
         return 1;
 
-    if(!get_request())
+    // std::cout << "++++++ body ++++++ \n" << body << "\n--" << get_boundary() << "--" << '\n';
+
+     if(!get_request())
         return 1;
 
-	return 1;
+    return 1;
 }

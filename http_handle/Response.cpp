@@ -174,11 +174,11 @@ void Response::response_generate(void)
         get_error_page(request.get_response_code(), file_data);
     std::cout << "ccode = " << request.get_response_code() << '\n';
 
-    response += "HTTP/" + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
-    response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : ".html") + "\r\n";  // make this as default, but should be handled if there provided in config 
+    response += "HTTP/1.1 " + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
+    response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
     response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
-    response += "Connection: keeo-alive\r\n";
+    response += "Connection: keep-alive\r\n";
     response += "\r\n";
     response += file_data + "\r\n";
 

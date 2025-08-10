@@ -18,8 +18,8 @@ void Request::routing_path(void)
     // the server now deny any return in server scoop
 
     typename std::map<int, std::string>::iterator m_it;
-    isLocation = get_isLocation();
     location = get_location();
+    isLocation = get_isLocation();
     requested_path = get_full_path();
 
     if(isLocation){

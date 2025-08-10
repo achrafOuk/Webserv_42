@@ -27,6 +27,12 @@ class Request_parse : public response_status
         std::string http_v;
         std::map<std::string, std::string> headers;
         std::string body;
+
+        // for Post
+        std::ofstream tmp_file;
+        std::string boundary;
+        bool is_chunked;
+        std::size_t chunk_lenght;
         
     public:
         Request_parse(std::vector<ServerHost>&, ServerHost&);
@@ -39,11 +45,12 @@ class Request_parse : public response_status
         const std::string& get_http_v(void) const;
         const std::string& get_header(const std::string& key) const;
         const std::string& get_body(void) const;
+        const std::string get_boundary(void);
 
         LocationConfig& get_location(void);
         bool get_isLocation(void);
 
-        void fill_err_rquest(int, std::string);
+        void fill_err_request(int, std::string);
 
         bool set_data(const std::string&);
         bool check_method(const std::string&);
@@ -54,6 +61,9 @@ class Request_parse : public response_status
         bool check_query(std::string);
         bool check_path(std::string&);
         bool check_http_v(std::string);
+
+        // post edit
+        bool find_boundary(void);
 
         ServerHost& get_config(void);
 

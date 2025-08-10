@@ -1,6 +1,7 @@
 #include "utils.hpp"
 
-int hexToDecimal(const std::string& hex) {
+int hexToDecimal(const std::string& hex)
+{
     int decimal = 0;
     int base = 1; // 16^0
 

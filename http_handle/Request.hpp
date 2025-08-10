@@ -23,14 +23,21 @@ class Request : public Request_parse
 {
     private:
         std::string request;
-        std::string file_name;
+        std::string body;
         ServerHost config;
         std::vector<ServerHost>& hosts_conf;
         LocationConfig location;
         bool isLocation;
         std::string requested_path;
 
-        bool body_collection_step;
+        std::string file_name;
+        int temp_fd;
+        int file_counter;
+        std::string chunked_body;
+        int chunk_lenght;
+        bool chunk_wait;
+        
+        int partion_step;  // 0 first line + headders collection  1 fl and headers parse  2 body handle  3 finish request
 
         int path_fd;
 
@@ -38,7 +45,9 @@ class Request : public Request_parse
     public:
         Request(std::vector<ServerHost>&);
         // void parse(void);
-        int request_handle(std::string);
+        int request_handle(std::vector<char>);
+        int get_full_request(std::string&);
+
         std::string get_requested_path(void);
         int get_path_fd(void);
 
@@ -53,6 +62,15 @@ class Request : public Request_parse
         bool post_request(std::string&);
         bool delete_request(void);
 
+        // post 
+        void open_temp_file(void);
+        bool appendBodyToFile(const std::string&);
+        bool chunked_handle(void);
+        int get_chunk_lenght(void);
+
+        std::string get_filename(void);
+        int get_body_fd(void);
+
         // for directory, try to find the correct index and check if there auto index there or return a forbiden http error
         bool join_to_index(void);
         std::string find_directory_index(std::string path); // open directory and try find propriate index{.html, .php}
@@ -62,5 +80,15 @@ class Request : public Request_parse
         bool try_open(std::string, int&);
 };
 
+
+enum request_level
+{
+    START = 0,
+    LINE_HEADER_LEV = 1,
+    L_H_PARSE = 2,
+    BODY_LEV_OPEN_FILE = 3,
+    BODY_COLLECT = 4,
+    FINISH = 5,
+};
 
 #endif

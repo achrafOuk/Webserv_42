@@ -57,7 +57,12 @@ bool Request_parse::get_isLocation(void)
     return isLocation;
 }
 
-void Request_parse::fill_err_rquest(int code, std::string err_msg)
+const std::string Request_parse::get_boundary(void)
+{
+    return boundary;
+}
+
+void Request_parse::fill_err_request(int code, std::string err_msg)
 {
     set_response_code(code);
     set_response_msg(err_msg);
@@ -74,7 +79,7 @@ bool Request_parse::find_host(void)
 
     pos = host.find(':');
     if(host.empty()){
-        fill_err_rquest(400, "Bad Request");
+        fill_err_request(400, "Bad Request");
         // config = *hosts_conf.end();
         return false;
     }
@@ -97,11 +102,11 @@ bool Request_parse::find_host(void)
 
 bool Request_parse::check_headers(std::string header)
 {
-    int pos_nl, pos_p;
+    int pos_nl, pos_2p;
 
     std::string line;
     if(header.empty()){
-        // bad request 
+        // bad request
         return false;
     }
     while(!header.empty())
@@ -111,9 +116,12 @@ bool Request_parse::check_headers(std::string header)
             break;
         line = header.substr(0, pos_nl);
 
-        pos_p = line.find(':');
-        if(pos_p != std::string::npos)
-            headers[line.substr(0, pos_p)] = line.substr(pos_p + 2);
+        pos_2p = line.find(": ");
+        if(line.empty())
+            break;
+        if(pos_2p != std::string::npos)
+            headers[line.substr(0, pos_2p)] = line.substr(pos_2p + 2);
+        else return false;
 
         header = header.substr(pos_nl + 2);
     }
@@ -132,24 +140,24 @@ bool Request_parse::check_method(const std::string& meth)
     else alowed_meth = location.getAllowedMethods();
     std::vector<std::string>::iterator pos = std::find(alowed_meth.begin(), alowed_meth.end(), meth);
     if((meth == "GET" || meth == "DELETE" || meth == "POST") && (pos == alowed_meth.end())){
-        fill_err_rquest(405, "Method Not Allowed");
+        fill_err_request(405, "Method Not Allowed");
         return false;
     }
     if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-Length"].empty()){
-        fill_err_rquest(400, "Bad Request");
+        fill_err_request(400, "Bad Request");
         return false;
     }
-    if(meth == "POST" && (!headers["Transfer-Encoding"].empty() && headers["Content-Length"].empty())){
-        fill_err_rquest(411, "Lenght Required");
+    if(meth == "POST" && (headers["Transfer-Encoding"] != "chunked" && headers["Content-Length"].empty())){
+        fill_err_request(411, "Lenght Required");
         return false;
     }
     if(meth == "POST" && !headers["Transfer-Encoding"].empty() && headers["Transfer-Encoding"] != "chunked"){
-        fill_err_rquest(501, "Not Implemented");
+        fill_err_request(501, "Not Implemented");
         return false;
     }
     // std::cout << "||||||||||||||||||" << config.get_client_max_body_size() << "|||||||||||||||||||\n";
     if(meth == "POST" && config.get_client_max_body_size() >= 0 && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
-        fill_err_rquest(413, "Content Too Large");
+        fill_err_request(413, "Content Too Large");
         return false;
     }
 
@@ -194,7 +202,7 @@ bool Request_parse::check_path(std::string& full_path)
     {
         char c = decode_hex(full_path.substr(pos + 1, 2));
         if(c == 0){
-            fill_err_rquest(400, "Bad Request");
+            fill_err_request(400, "Bad Request");
             return false;
         }
         full_path.erase(pos, 2);
@@ -266,7 +274,7 @@ bool Request_parse::check_http_v(std::string first_line)
         return false;
 
     if(http_v != "1.1"){
-        fill_err_rquest(505, "HTTP Version Not Suppoerted");
+        fill_err_request(505, "HTTP Version Not Suppoerted");
         return false;
     }
     return true;
@@ -298,6 +306,30 @@ bool Request_parse::check_is_location(void)
     return false;
 }
 
+bool Request_parse::find_boundary(void)
+{
+    size_t pos;
+    std::string content_type = headers["Content-Type"];
+
+    if(!content_type.empty() && content_type.substr(0, sizeof("multipart/form-data") - 1) == "multipart/form-data"){
+        pos = content_type.find("; ");
+        if(pos == std::string::npos){
+            fill_err_request(400, "Bad Request");
+            return false;
+        }
+        headers["Content-Type"] = content_type.substr(0, pos - 1);
+        boundary = content_type.substr(pos + sizeof("; "));
+        if(pos + sizeof("; boundary=") >= content_type.length()){
+            fill_err_request(400, "Bad Request");
+            return false;
+        }
+        boundary = content_type.substr(pos + sizeof("boundary=") + 1);
+        return true;
+    }
+    return true;
+    
+}
+
 bool Request_parse::set_data(const std::string& req)
 {
     // std::cout << "--->\n" << req << '\n';
@@ -307,36 +339,45 @@ bool Request_parse::set_data(const std::string& req)
     size_t pos;
     pos = req.find("\r\n");
     if(pos == std::string::npos || !check_headers(req.substr(pos + 2))){
-        fill_err_rquest(400, "Bad Request");
+        fill_err_request(400, "Bad Request");
         return false;
     }
 
     // find the right host config
     if(!find_host()){
-        fill_err_rquest(400, "Bad Request");
+        fill_err_request(400, "Bad Request");
         return false;
     }
 
     pos = req.find("\r\n");
     std::string start_line = req.substr(0, pos);
     if(pos == std::string::npos || !check_path_query(start_line)){
-        fill_err_rquest(400, "Bad Request");
+        fill_err_request(400, "Bad Request");
         return false;
     }
     // after geting the config we gonna check is there an apropriate location
     isLocation = check_is_location();
 
     pos = req.find(' ');
-    if(pos == std::string::npos || !check_method(req.substr(0, pos))){
-        fill_err_rquest(400, "Bad Request");
+    if(pos == std::string::npos){
+        fill_err_request(400, "Bad Request");
         return false;
     }
+    if(!check_method(req.substr(0, pos)))
+        return false;
 
     pos = req.find("\r\n");
-    if(pos == std::string::npos || !check_http_v(req.substr(0, pos))){
-        fill_err_rquest(400, "Bad Request");
+    if(pos == std::string::npos){
+        fill_err_request(400, "Bad Request");
         return false;
     }
+    if(!check_http_v(req.substr(0, pos)))
+        return false;
+
+    if(method == "POST" && !find_boundary())
+        return false;
+
+    is_chunked = (headers["Transfer-Encoding"] == "chunked");
 
     return true;
 }

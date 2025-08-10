@@ -41,7 +41,7 @@ std::string Request::find_directory_index(std::string path)
 
     DIR* dir = opendir(path.c_str());
     if(!dir){
-        fill_err_rquest(500, "Internal Server Error");
+        fill_err_request(500, "Internal Server Error");
         return "";
     }
 
@@ -103,13 +103,13 @@ bool Request::join_to_index(void)
     bool auto_index = (isLocation ? location.getAutoIndex() : true);
     if(auto_index)
     {
-        fill_err_rquest(200, "OK");
+        fill_err_request(200, "OK");
         path_fd = -3; // thet means no file descriptor, but now error beacuse we gonna generate a auto index html page on response
         return false;
     }
     else
     {
-        fill_err_rquest(403, "Forbiden");
+        fill_err_request(403, "Forbiden");
         return false;
     }
 
@@ -131,7 +131,7 @@ bool Request::get_request(void)
     }
     else{
         // std::cout << "other type path\n";  // in case stat doesn't find the path
-        fill_err_rquest(404, "Not Found");
+        fill_err_request(404, "Not Found");
         return false;
     }    
     return true;
@@ -144,41 +144,139 @@ bool Request::delete_request(void)
     switch(path_type)
     {
     case -1 :
-        this->fill_err_rquest(HTTP_NOT_FOUND, "Page not found");
+        this->fill_err_request(HTTP_NOT_FOUND, "Page not found");
         break;
     case 0 :
-        this->fill_err_rquest(HTTP_FORBIDDEN, "Forbidden");
+        this->fill_err_request(HTTP_FORBIDDEN, "Forbidden");
         break;
     case 1:
         if (access(file_path.c_str(), W_OK) == -1)
         {
             if (errno == EACCES)
-                this->fill_err_rquest(HTTP_FORBIDDEN, "Forbidden");
+                this->fill_err_request(HTTP_FORBIDDEN, "Forbidden");
             else
-                this->fill_err_rquest(500, "Internal error");
+                this->fill_err_request(500, "Internal error");
         }
-        this->fill_err_rquest(HTTP_NO_CONTENT, "No content");
+        this->fill_err_request(HTTP_NO_CONTENT, "No content");
     }
+    return true;
+}
+
+void Request::open_temp_file(void)
+{
+    // std::string base_name("/tmp/webserv_temp_"); // should be this but i will create in root project for now
+    std::string base_name("./temp_file/webserv_temp_");
+    for(int i = 0; ; i++){
+        file_name = base_name + int_to_string(i);
+        if((temp_fd = open(file_name.c_str(), O_CREAT | O_RDWR | O_EXCL, 0600)) >= 0)
+            break;
+    }
+    // unlink(file_name.c_str());
+}
+
+void write_chars(std::string name, std::string s)
+{
+    std::cout << "\n---------------------------- " << name << " ----------------------------\n";
+    for(int i = 0; i < s.length(); i++){
+        if (s[i] == '\r') std::cout << "/r";
+        else if (s[i] == '\n') std::cout << "/n\n";
+        else std::cout << s[i];
+    }
+    std::cout << "\n--------------------------------------------------------------------------------------------------------------------------------------------\n";
+}
+
+int Request::get_chunk_lenght(void)
+{
+    size_t pos;
+    size_t sep;
+    size_t _chunk_lenght;
+
+
+
+    // std::cout << "\nfind in pos = " << chunked_body.find("\r\n") << '\n';
+    // write_chars("chunked body", chunked_body);
+
+    pos = chunked_body.find("\r\n");
+    if(pos == std::string::npos)
+        return -1;
+    sep = chunked_body.find(";");
+    if(sep == std::string::npos || sep > pos) sep = pos;
+
+    _chunk_lenght = hexToDecimal(chunked_body.substr(0, sep)); // should use the other one that return -1 to check if 0 not from an error
+    chunked_body.erase(0, pos + 2); // for "\r\n"
+
+    // check if still not received that lenght in the chunk
+
+    return _chunk_lenght;
+}
+
+bool Request::chunked_handle(void)
+{
+    if(chunk_wait == false){
+        chunk_lenght = get_chunk_lenght();
+        if(chunk_lenght == -1){
+            std::cout << "\n||/r/n not found||\n";   
+            return false;
+        }
+        chunk_wait = true;
+    }
+
+    if(chunk_lenght == 0){
+        if (chunked_body.substr(0, 2) == "\r\n")
+            chunked_body.erase(0, 2);
+        return true;
+    }
+    if(chunked_body.length() < chunk_lenght + 2) return false;
+
+    body = chunked_body.substr(0, chunk_lenght);
+    chunked_body.erase(0, chunk_lenght + 2); // there is "\r\n" at the end but not sure in case of chunk merged with other
+
+    write(temp_fd, body.c_str(), body.length());
+    file_counter += body.length();
+    body.clear();
+
+    chunk_wait = false; // now chunk is finish, should start with the next one
+
+    // check that the final "0\r\n\r\n" is reached
+    if(chunked_body == "0\r\n\r\n")
+        return true;
+
+    return false;
+
+}
+
+bool Request::appendBodyToFile(const std::string& body_part)
+{
+    if(get_header("Transfer-Encoding") == "chunked")
+    {
+        chunked_body += body_part;
+        if(!chunked_handle())
+            return false;
+        return true;
+    }
+    // else body += body_part;
+
+    write(temp_fd, body_part.c_str(), body_part.length());
+    file_counter += body_part.length();
+
     return true;
 }
 
 bool Request::post_request(std::string &req)
 {
-    size_t pos = req.find("\r\n\r\n");
-    if(!body_collection_step && pos == std::string::npos)
-    {
-        return 0; // headers not sent completly
+    if(partion_step == BODY_LEV_OPEN_FILE){
+        open_temp_file();
+        partion_step = BODY_COLLECT;
     }
-    else if(pos == std::string::npos) pos = 0;
-    (pos) && (pos += 4);
-    body_collection_step = true;
 
-    file_name += req.substr(pos);
-    // std::cout << "file_name = " << file_name << "\nlenght = " << file_name.length() << " || content-lenght = " << get_header("Content-Length") << '\n';
-
-    if(file_name.length() + 1 < string_to_int(get_header("Content-Length")) || (pos = req.find("\r\n") != std::string::npos)){
+    if(!appendBodyToFile(req))
         return false;
+
+    if(file_counter == string_to_int(get_header("Content-Length")) || get_header("Transfer-Encoding") == "chunked")
+    {
+        // partion_step = BODY_PARSE;
+        return true;
     }
 
-    return true;
+    return false;
 }
