@@ -1,4 +1,5 @@
 #include "Response.hpp"
+#include "Cgi_handler.hpp"
 
 Response::Response(Request& req)
     : request(req)
@@ -166,15 +167,43 @@ void Response::response_generate(void)
 	    response += "\r\n";
 	    return ;
    }
+    std::string file_path =  request.get_requested_path();
+    std::string file_extention = file_path.substr(file_path.rfind("."));
+    std::cout << "file path:"<<file_path << "\n";
+    if (file_extention == ".php")
+    {
+        // to remove after
+        if (access(file_path.c_str(), F_OK) == -1)
+        {
+            request.set_response_code(404);
+	    this->response = "HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 13\r\n\r\n404 Not Found";
+	    return ;
+        }
+        else if (access(file_path.c_str(), R_OK) == -1)
+        {
+            request.set_response_code(403);
+	    this->response  = "HTTP/1.1 403 Forbidden\r\nContent-Length: 13\r\n\r\n403 Forbidden";;
+	    return ;
+        }
+        else
+        {
+            Cgi_handler cgi;
+            cgi.set_cgi_headers(request, file_path);
+            cgi.run_http_request(request);
+            this->response =  cgi.get_cgi_response() ;
+	    std::cout << "cgi response:\n" << response << "\n";
+            /* is_cgi_file  = true; */
+            return ;
+        }
+    }
     if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);
     if(request.get_response_code() == 201)
         file_data = CREATED_201;
     else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
-    std::cout << "ccode = " << request.get_response_code() << '\n';
 
-    response += "HTTP/1.1 " + request.get_http_v() + " " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
+    response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
     response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");

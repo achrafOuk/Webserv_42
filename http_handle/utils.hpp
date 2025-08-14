@@ -4,6 +4,7 @@
 #include <string>
 #include <iostream>
 #include <cctype>
+#include <vector>
 
 char decode_hex(std::string c);
 int hexToDecimal(const std::string& hex);

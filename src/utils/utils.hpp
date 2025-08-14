@@ -36,4 +36,5 @@ int check_path_type(const char* path);
 bool is_redirect_code(int);
 
 
-
+char *convert_string_to_char(const std::string &str);
+std::string capitalize_header(const std::string& header) ;

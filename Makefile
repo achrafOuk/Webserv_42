@@ -23,7 +23,8 @@ SRC = \
 	http_handle/routing_path.cpp \
 	http_handle/methods_handle.cpp \
 	http_handle/Response.cpp \
-	http_handle/utils.cpp
+	http_handle/utils.cpp \
+	http_handle/Cgi_handler.cpp \
 
 HEADERS = \
 	src/CgiConfig.hpp \
@@ -38,13 +39,15 @@ HEADERS = \
 	src/Server.hpp \
 	src/utils/utils.hpp \
 	src/LocationConfig.hpp \
-	src/CgiConfig.hpp
+	src/CgiConfig.hpp \
+	http_handle/Cgi_handler.hpp 
 
 OBJ = $(SRC:.cpp=.o)
 
 all: $(NAME)
 
 $(NAME): $(OBJ)
+	@mkdir -p temp_file
 	$(COMPILER) $(FLAGS) -o $(NAME) $(OBJ)
 
 %.o: %.cpp $(HEADERS)

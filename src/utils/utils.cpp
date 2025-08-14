@@ -4,6 +4,7 @@
 #include <sstream>
 #include "../HttpStatusEnum.hpp"
 #include <sys/stat.h>
+#include <cstring>
 
 bool is_stop_word(const std::string& token)
 {
@@ -308,4 +309,28 @@ int check_path_type(const char* path)
 bool is_redirect_code(int code)
 {
 	return code == 301 || code == 302 || code == 307 || code == 308;
+}
+
+char *convert_string_to_char(const std::string &str)
+{
+	char *result =  new char[str.length() + 1];
+	// Copy contents
+        std::strcpy(result, str.c_str());
+	return result;
+}
+
+std::string capitalize_header(const std::string& header) 
+{
+    std::string result = header;
+    bool capitalizeNext = true;
+
+    for (std::string::size_type i = 0; i < result.length(); ++i) {
+        if (capitalizeNext && std::islower(static_cast<unsigned char>(result[i]))) {
+            result[i] = static_cast<char>(std::toupper(static_cast<unsigned char>(result[i])));
+        }
+
+        capitalizeNext = (result[i] == '-');  // Capitalize next character after hyphen
+    }
+
+    return result;
 }
