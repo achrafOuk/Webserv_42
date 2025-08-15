@@ -14,6 +14,9 @@
 #define ERROR_500 "<!DOCTYPE html>\n<html>\n<head>\n<title>500 Internal Server Error</title>\n</head>\n<body>\n<center><h1>500 Internal Server Error</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_501 "<!DOCTYPE html>\n<html>\n<head>\n<title>501 Not Implemented</title>\n</head>\n<body>\n<center><h1>501 Not Implemented</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 
+#define ERROR_504 "<!DOCTYPE html>\n<html>\n<head>\n<title>504 Gateway timeout</title>\n</head>\n<body>\n<center><h1>504 Gateway timeout</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
+
+
 
 #define CREATED_201 \
 "<!DOCTYPE html>" \

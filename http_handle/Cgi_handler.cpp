@@ -125,40 +125,27 @@ char** Cgi_handler::get_cgi_headers()
 }
 
 
-
-bool Cgi_handler::run_http_request(Request &request) 
+void Cgi_handler::run_http_request(Request &request, Response &response) 
 {
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
 	{
-	    this->response = "HTTP/1.1 500 Internal Server Error\r\n"
-			     "Content-Type: text/plain\r\n"
-			     "Content-Length: 21\r\n"
-			     "Connection: close\r\n\r\n"
-			     "Internal Server Error";
-	    return true;
+	    this->response = response.error_page_generate(500);
+	    return ;
 	}
 	if (fcntl(out_pipes[0], F_SETFL, O_NONBLOCK) == -1) 
 	{
 	    close(out_pipes[0]); close(out_pipes[1]);
-	    this->response = "HTTP/1.1 500 Internal Server Error\r\n"
-			     "Content-Type: text/plain\r\n"
-			     "Content-Length: 21\r\n"
-			     "Connection: close\r\n\r\n"
-			     "Internal Server Error";
-	    return true;
+	    this->response = response.error_page_generate(500);
+	    return ;
 	}
 
 	pid_t pid = fork(); 
 	if (pid == -1) 
 	{
 	    close(out_pipes[0]); close(out_pipes[1]);
-	    this->response = "HTTP/1.1 500 Internal Server Error\r\n"
-			     "Content-Type: text/plain\r\n"
-			     "Content-Length: 21\r\n"
-			     "Connection: close\r\n\r\n"
-			     "Internal Server Error";
-	    return true;
+	    this->response = response.error_page_generate(500);
+	    return ;
 	}
 	else if (pid == 0) 
 	{
@@ -205,19 +192,11 @@ bool Cgi_handler::run_http_request(Request &request)
 	    if (result == -1)
 	    {
 		close(out_pipes[0]);
-		this->response = "HTTP/1.1 500 Internal Server Error\r\n"
-				 "Content-Type: text/plain\r\n"
-				 "Content-Length: 21\r\n"
-				 "Connection: close\r\n\r\n"
-				 "Internal Server Error";
-		return true;
+	        this->response = response.error_page_generate(500);
+		return ;
 	    }
 	    else if (result == pid)
-	    {
-		// Child finished
 		break;
-	    }
-
 	    double elapsed_time = difftime(time(NULL), start);
 	    if (elapsed_time >= timeout_time)
 	    {
@@ -241,27 +220,25 @@ bool Cgi_handler::run_http_request(Request &request)
 
 	if (timed_out)
 	{
-	    this->response = "HTTP/1.1 504 Gateway Timeout\r\n"
-			     "Content-Type: text/plain\r\n"
-			     "Content-Length: 15\r\n"
-			     "Connection: close\r\n\r\n"
-			     "Gateway Timeout";
-	    return true;
+	    this->response = response.error_page_generate(504);
+	    return ;
 	}
 	if (n == -1)
 	{
-	    this->response = "HTTP/1.1 500 Internal Server Error\r\n"
-			     "Content-Type: text/plain\r\n"
-			     "Content-Length: 21\r\n"
-			     "Connection: close\r\n\r\n"
-			     "Internal Server Error";
-	    return true;
+
+	    this->response = response.error_page_generate(500);
+	    return ;
 	}
 
 	// Process CGI response
 	std::ostringstream response_stream;
 	std::string cgi_response = oss.str();
 	int exit_code = WEXITSTATUS(status);
+	if (exit_code != 0)
+	{
+	    this->response = response.error_page_generate(500);
+	    return ;
+	}
 
 	// Parse Status header if present
 	size_t status_pos = cgi_response.find("Status:");
@@ -274,9 +251,7 @@ bool Cgi_handler::run_http_request(Request &request)
 	}
 	else
 	{
-	    response_stream << "HTTP/1.1 " 
-			    << (exit_code == 0 ? "200 OK" : "500 Internal Server Error") 
-			    << "\r\n";
+	    response_stream << "HTTP/1.1 200 OK\r\n";
 	}
 
 	// Extract headers
@@ -322,7 +297,7 @@ bool Cgi_handler::run_http_request(Request &request)
 	    response_stream << "Connection: close\r\n";
 	response_stream << "\r\n" << body;
 	this->response = response_stream.str();
-	return true;
+	return ;
 }
 
 

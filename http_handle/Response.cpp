@@ -149,13 +149,28 @@ void Response::get_error_page(int error_code, std::string& body)
         case 500:
             body = ERROR_500;
             return;
+	case 504:
+            body = ERROR_504;
+            return;
 
         case 501:
             body = ERROR_501;
             return;
-
     }
 }
+
+std::string Response::error_page_generate(int http_status_code)
+{
+    std::string body;
+    get_error_page(http_status_code, body);
+    this->response = "HTTP/1.1 " + int_to_string(http_status_code) + " "+ request.get_response_msg() + "\r\n";
+    response += "Content-Length:" +  int_to_string(body.length()) + "\r\n";
+    response += "Connection: close\r\n";
+    response += "\r\n";
+    response += body;
+    return response;
+}
+
 
 void Response::response_generate(void)
 {
@@ -169,30 +184,24 @@ void Response::response_generate(void)
    }
     std::string file_path =  request.get_requested_path();
     std::string file_extention = file_path.substr(file_path.rfind("."));
-    std::cout << "file path:"<<file_path << "\n";
     if (file_extention == ".php")
     {
-        // to remove after
         if (access(file_path.c_str(), F_OK) == -1)
         {
-            request.set_response_code(404);
-	    this->response = "HTTP/1.1 404 Not Found\r\nContent-Type: text/plain\r\nContent-Length: 13\r\n\r\n404 Not Found";
+	    error_page_generate(404);
 	    return ;
         }
         else if (access(file_path.c_str(), R_OK) == -1)
         {
-            request.set_response_code(403);
-	    this->response  = "HTTP/1.1 403 Forbidden\r\nContent-Length: 13\r\n\r\n403 Forbidden";;
+	    error_page_generate(403);
 	    return ;
         }
         else
         {
             Cgi_handler cgi;
             cgi.set_cgi_headers(request, file_path);
-            cgi.run_http_request(request);
-            this->response =  cgi.get_cgi_response() ;
-	    std::cout << "cgi response:\n" << response << "\n";
-            /* is_cgi_file  = true; */
+            cgi.run_http_request(request, *this);
+            this->response =  cgi.get_cgi_response();
             return ;
         }
     }
@@ -210,8 +219,6 @@ void Response::response_generate(void)
     response += "Connection: keep-alive\r\n";
     response += "\r\n";
     response += file_data + "\r\n";
-
-    // std::cout << "response: \n" << response;
 }
 
 std::string Response::get_response(void)

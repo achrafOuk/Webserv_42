@@ -19,7 +19,7 @@ class Response
         std::string get_response();
         void read_and_fill(int fd, std::string& file_data);
         void get_error_page(int, std::string&);
-
+	std::string error_page_generate(int http_status_code);
 
 };
 
