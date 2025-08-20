@@ -11,15 +11,13 @@ int main(int argc, char **argv)
    (void)argc;
    (void)argv;
 
-    // signal(SIGPIPE, SIG_IGN);
+    signal(SIGPIPE, SIG_IGN);
     // load config file and parse it
     Parsing parse;
 	// "../Webserv_42/config/default.config"
     bool has_error = parse.parse_config_file("./config/default.config");
     if (has_error)
-    {
 	    return 1;
-    }
     ServerHostFactory servers_hosts;
     std::vector<ServerHost> servershosts =  servers_hosts.servers_hosts(parse.get_tokens());
     if (servershosts.empty())

@@ -19,6 +19,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <cstdlib> // for strtol
 
 SyntaxError::SyntaxError()
 {
@@ -69,8 +70,8 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
- static const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias", "error_page"};
-    static const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
+    const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias", "error_page"};
+    const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
@@ -123,7 +124,6 @@ bool SyntaxError::validateLevelZeroDirective(const Token& token)
 		std::cerr << "[Error] directive server does not accept parameters\n";
 		return true;
 	}
-	// return (token.get_directive() != "server" || token.get_params_length() );
 	return false;
 }
 
@@ -253,7 +253,6 @@ bool SyntaxError::validateLevelOneDirective(const Token& token)
 	return false;
 }
 
-
 bool SyntaxError::is_valid_directory_path(const std::string &path)
 {
 	if (path.empty() || path[0] != '/')
@@ -295,7 +294,6 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
         methods.insert("POST"); 
 	    methods.insert("GET");
 	    methods.insert("DELETE");
-	    methods.insert("HEAD");
 	    methods.insert("PUT");
 	    methods.insert("OPTIONS");
         std::set<std::string> found_methods;
@@ -325,9 +323,9 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
         std::stringstream ss(params[0]);
         int httpstatus;
         ss >> httpstatus;
-        if (ss.fail() || (httpstatus < 100 || httpstatus > 599))
+        if (ss.fail() || !is_valid_http_status(httpstatus))
         {
-            std::cerr << "[Error] HTTP status code in 'return' must be between 100 and 599. Got: " << params[0] << "\n";
+            std::cerr << "[Error] HTTP status code in 'return' must be a valid http status code. Got: " << params[0] << "\n";
             return true;
         }
 
@@ -356,7 +354,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token& token)
 			int page;
 			std::stringstream ss(params[i]);
 			ss >> page;
-			if (ss.fail() || page < 400 || page > 599)
+			if (ss.fail() || !is_valid_http_error_status(page))
 			{
 				std::cerr << "[Error] Invalid HTTP error code in 'error_page': " << params[i] << "\n";
 				return true;
@@ -409,22 +407,22 @@ bool SyntaxError::is_valid_ip(const std::string &ip)
 {
 	if (ip.empty())
 		return false;
-	std::vector<std::string>expressions;
 	std::string expression;
 	std::stringstream ss(ip);
+    int expresion_size = 0;
+    char *endptr;
 	while (std::getline(ss, expression, '.'))
 	{
-		std::stringstream conv(expression);
 		if (expression.empty())
 			return false;
-		int result; conv >> result ;
-		if (ss.fail() || result < 0 || 255 < result || expressions.size() > 4)
+        const char *cstr = expression.c_str();
+        long val = strtol(cstr,&endptr, 10);
+        if (endptr == cstr || *endptr != '\0' || val > INT_MAX || val < INT_MIN || errno == ERANGE)
 			return false;
-		expressions.push_back(expression);
+        expresion_size++;
 	}
-	return expressions.size() == 4;
+	return expresion_size == 4;
 }
-
 
 bool SyntaxError::is_duplicate(const std::vector<Token>& token)
 {
@@ -438,7 +436,7 @@ bool SyntaxError::is_duplicate(const std::vector<Token>& token)
 			continue;
 		for (size_t j = 0; j < token.size();++j)
 		{
-			if (i != j && directive == token[j].get_directive() && token[j].get_level() == token[i].get_level())
+			if (i != j && directive == token[j].get_directive() && token[j].get_level() == token[i].get_level() && token[j].get_location_counter() == token[i].get_location_counter())
 			{
 				std::cerr << "duplicate directive " << directive << "\n";
 				return true;
@@ -538,6 +536,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
     }
 
     std::vector<std::pair<std::string, int> > mandatory_directives;
+	size_t locations_counter = 0;
 
     while (i < tokens_size)
     {
@@ -545,16 +544,15 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
 
         // update the level of each token
         if (is_stop_word(directive)) 
-        {
-            if (directive == "{")
-                level++;
-            else if (directive == "}")
-                level--;
-            i++;
-            continue;
-        }
-
-        tokens[i].set_level(level);
+		{
+			level += (directive == "{") + (-1 * (directive == "}"));
+			i++;
+			continue;
+	 	}
+		if (directive == "location" && tokens[i].get_params()[0] != "cgi-bin")
+			++locations_counter;
+		// 	tokens[i].set_location_counter(++locations_counter);
+		tokens[i].set_level(level);
         directive = tokens[i].get_directive();
 
         if (directive == "location")
@@ -654,6 +652,8 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                         }
                     }
                 }
+				else
+					tokens[i].set_location_counter(++locations_counter);
                 break;
 
             default:

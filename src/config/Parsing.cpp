@@ -18,7 +18,7 @@ bool Parsing::parse_config_file(std::string const &file_path)
     if (!config_file)
     {
         std::cerr <<"[ERROR] cannot open file " << file_path << "\n";
-        exit(1);
+        return true;
     }
     Tokenizer tokenizer;
     SyntaxError syntaxerror;
@@ -26,7 +26,7 @@ bool Parsing::parse_config_file(std::string const &file_path)
     while (std::getline(config_file, line))
     {
         CommentRemover::remove_comment(line);
-	tokenizer.extract_tokens(line, line_count++);
+	    tokenizer.extract_tokens(line, line_count++);
     }
     this->tokens = tokenizer.join_tokens();
     if (this->tokens.empty())

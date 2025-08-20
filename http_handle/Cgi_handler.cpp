@@ -16,8 +16,8 @@
 #include <cstdlib>     // for realpath, free
 #include <cstring>     // for strerror
 #include "Errors_code.hpp"
-
 #include <unistd.h>
+#include <signal.h>
 
 void Cgi_handler::set_cgi_path(std::string& cgi_path) 
 {

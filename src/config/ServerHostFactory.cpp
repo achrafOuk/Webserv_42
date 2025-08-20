@@ -8,12 +8,9 @@ std::vector<ServerHost> filter_duplicate_servers(std::vector<ServerHost>servers)
 	std::set<ServerHost> filtered_servers;
 	for (size_t i = servers_size ; i != 0;--i)
 	{
-		// std::cout << "index:" << i << "\n";
 		filtered_servers.insert(servers[i]);
 	}
-	// std::cout << servers[0].get_hostname() << ":" << servers[0].get_port() << "\n";
 	filtered_servers.insert(servers[0]);
-	// std::cout << servers_size << ":size:" << filtered_servers.size() << "\n";
 	return std::vector<ServerHost>(filtered_servers.begin(),filtered_servers.end());
 }
 
@@ -34,6 +31,8 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 	size_t cgi_paths = 0; 
 	size_t cgi_extentions = 0;
 	size_t tokens_size = tokens.size();
+	size_t locations_counter = 0;
+	std::cout << "set levels\n";
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
@@ -43,7 +42,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 			i++;
 			continue;
 	 	}
-		tokens[i].set_level(level);
 		directive = tokens[i].get_directive(); 
 		if (directive == "location")
 		{

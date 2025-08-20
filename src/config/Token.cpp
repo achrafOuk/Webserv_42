@@ -1,7 +1,7 @@
 #include "Token.hpp"
 
 // Default constructor
-Token::Token():level(0) {}
+Token::Token():level(0), locations_counter(0) {}
 
 // Constructor with directive
 Token::Token(const std::string &directive) : directive(directive), level(0) {}
@@ -68,3 +68,12 @@ void Token::clear_params()
 }
 
 
+void Token::set_location_counter(int counter)
+{
+	this->locations_counter = counter;
+}
+
+int Token::get_location_counter() const
+{
+	return this->locations_counter;
+}

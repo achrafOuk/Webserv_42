@@ -11,11 +11,9 @@ void Tokenizer::extract_tokens(std::string& line, size_t line_count)
     (void)line_count;
     size_t start = 0;
     size_t end = 0;
-    // remove comments before retriving the tokens
     std::string token;
     while (start < line.size())
     {
-        // extract tokens
         while (start < line.size() && std::isspace(line[start]))
             start++;
         end = start + 1;

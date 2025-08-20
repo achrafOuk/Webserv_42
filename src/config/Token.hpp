@@ -9,6 +9,7 @@ class Token
 		std::string directive;
 		std::vector<std::string> params;
 		int level;
+		int locations_counter;
 	public:
 		Token();
 		Token(std::string const &directive);
@@ -20,6 +21,8 @@ class Token
 		const std::string& get_directive() const;
 		const std::vector<std::string>& get_params() const;
 		void set_level(int level);
+		void set_location_counter(int counter);
+		int get_location_counter() const;
 
 		// Setters
 		void set_directive(const std::string& dir);
