@@ -32,7 +32,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 	size_t cgi_extentions = 0;
 	size_t tokens_size = tokens.size();
 	size_t locations_counter = 0;
-	std::cout << "set levels\n";
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
@@ -58,7 +57,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				cgi_paths = 0; 
 				cgi_extentions = 0;
 				servers.push_back(ServerHost());
-				// std::cout << "create new server host:"<< servers.size() <<"\n";
+				// std::cerr << "create new server host:"<< servers.size() <<"\n";
 				serverhost = &servers.back();
 				break;
 			case 1:

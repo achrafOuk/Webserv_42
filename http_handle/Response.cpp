@@ -183,6 +183,7 @@ void Response::response_generate(void)
 	    return ;
    }
     std::string file_path =  request.get_requested_path();
+    std::cerr << "file:"<< file_path << "\n";
     std::string file_extention = file_path.substr(file_path.rfind("."));
     if (file_extention == ".php")
     {

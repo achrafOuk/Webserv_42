@@ -3,6 +3,7 @@
 #include <iostream>
 #include "../http_handle/Request.hpp"
 #include "../http_handle/Response.hpp"
+#include <cstdio> // Required for remove()
 
 Server::Server()
 {
@@ -47,7 +48,7 @@ void Server::run_server()
 	{
 		this->hosts[i].setup_listner_socket();
 		int socket_fd = this->hosts[i].get_socket_fd();
-		std::cout << "socket_fd:" << socket_fd << "\n";
+		std::cerr << "socket_fd:" << socket_fd << "\n";
 		if (socket_fd != -1)
 		{
 			// set socket non blocking
@@ -65,19 +66,16 @@ void Server::run_server()
 		std::cerr << "cannot listen to any host\n";
 		return ;
 	}
-	// std::vector<struct pollfd> polls_fd = this->polls_fd;
 	struct sockaddr_storage remoteaddr; // Client address
-	char buff[4092];
+	char buff[50000];
 	std::map<int, Request*> client;
 	ssize_t bytes;
 	std::vector<char> req;
-
 	for(;;)
 	{
-		int status = poll(&this->polls_fd[0], polls_fd.size(), -1);
+		int status = poll(&this->polls_fd[0], polls_fd.size(), 5);
 		if (status < 0)
 		{
-			std::cerr << "error";
 			continue;
 		}
 		for(int i = 0; i < this->polls_fd.size(); ++i)
@@ -91,7 +89,7 @@ void Server::run_server()
 					// accept new connection from a client
 					socklen_t addrlen = sizeof remoteaddr;
 					client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
-					std::cout << "accept" << client_fd << "\n";
+					std::cerr << "accept" << client_fd << "\n";
 					Request *my_request = new Request(hosts);
 					client[client_fd] = my_request;
 					fcntl(client_fd, F_SETFL,  O_NONBLOCK);
@@ -102,7 +100,7 @@ void Server::run_server()
 						perror("perror:");
 						continue;
 					}
-					std::cout << "clien_fd" << client_fd << "\n";
+					std::cerr << "clien_fd" << client_fd << "\n";
 				}
 				else
 				{
@@ -118,38 +116,39 @@ void Server::run_server()
 						}
 						int finished = 0;
 						finished = client[sender_fd]->request_handle(req);
-						if(finished){
-							std::cout << "request finish\n";
+						if(finished)
+						{
+							std::cerr << "request finish\n";
 							Response my_response(*client[sender_fd]);
 							std::string response = my_response.get_response();
 							if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
 								std::cerr << "send error\n";
 							close(sender_fd);
-							// unlink(client[sender_fd]->get_filename().c_str());
 							close(client[sender_fd]->get_body_fd());
+							// remove(client[sender_fd]->get_filename().c_str());
 							delete client[sender_fd];
+							std::cout << "close\n";
 							this->polls_fd.erase(this->polls_fd.begin() + i);
 							i--;
 							continue;
 						}
 					}
-					else 
-					{
-						std::cout << "close connection witht the client:" << sender_fd << "\n";
-						delete client[sender_fd];
-						close(sender_fd);
-						this->polls_fd.erase(this->polls_fd.begin() + i);
-						i--;
-						continue;
-
-					}
+					// else 
+					// {
+					// 	std::cerr << "close connection witht the client:" << sender_fd << "\n";
+					// 	delete client[sender_fd];
+					// 	close(sender_fd);
+					// 	this->polls_fd.erase(this->polls_fd.begin() + i);
+					// 	i--;
+					// 	continue;
+					// }
 				}
 		}
 		else if (polls_fd[i].revents & (POLLERR | POLLHUP | POLLNVAL)) 
 		{
 				int fd = polls_fd[i].fd;
 				close(fd);
-				std::cout << "Closing fd due to error/hup: " << fd << std::endl;
+				std::cerr << "Closing fd due to error/hup: " << fd << std::endl;
 				polls_fd.erase(polls_fd.begin() + i);
 				--i;
 			}
@@ -174,3 +173,7 @@ void Server::set_servers_hosts(std::vector<ServerHost> &hosts)
 {
 	this->hosts = hosts;
 }
+
+// GET / HTTP/1.1
+
+// GET / HTTP/1.1

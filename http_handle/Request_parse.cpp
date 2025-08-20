@@ -127,7 +127,7 @@ bool Request_parse::check_headers(std::string header)
     }
 
     // for(m_it it = headers.begin(); it != headers.end(); it++){
-    //     std::cout << "|" << (*it).first << "|   :   |" << (*it).second << "|\n";
+    //     std::cerr << "|" << (*it).first << "|   :   |" << (*it).second << "|\n";
     // }
     
     return true;
@@ -155,7 +155,7 @@ bool Request_parse::check_method(const std::string& meth)
         fill_err_request(501, "Not Implemented");
         return false;
     }
-    // std::cout << "||||||||||||||||||" << config.get_client_max_body_size() << "|||||||||||||||||||\n";
+    // std::cerr << "||||||||||||||||||" << config.get_client_max_body_size() << "|||||||||||||||||||\n";
     if(meth == "POST" && config.get_client_max_body_size() >= 0 && std::atoi(headers["Content-Length"].c_str()) > config.get_client_max_body_size()){
         fill_err_request(413, "Content Too Large");
         return false;
@@ -209,13 +209,13 @@ bool Request_parse::check_path(std::string& full_path)
         full_path[pos] = c;
     }
 
-    // std::cout << "new path:\n" << full_path << '\n';
+    // std::cerr << "new path:\n" << full_path << '\n';
     return true;
 }
 
 bool Request_parse::check_path_query(std::string full_path)
 {
-    // std::cout << "first line : " << full_path << '\n';
+    // std::cerr << "first line : " << full_path << '\n';
     size_t pos = full_path.find_first_of(' ');
     int n = full_path.find_last_of(' ') - full_path.find_first_of(' ') - 1;
     if(pos == std::string::npos || n < 0)
@@ -251,10 +251,10 @@ bool Request_parse::check_path_query(std::string full_path)
 
     // show the queries seted
 
-    // std::cout << "queries\n";
+    // std::cerr << "queries\n";
     // m_it it = query.begin();
     // for(;it != query.end(); it++){
-    //     std::cout << '|' << (*it).first << "|  :  |" << (*it).second << "|\n";
+    //     std::cerr << '|' << (*it).first << "|  :  |" << (*it).second << "|\n";
     // }
 
     return true;
@@ -283,7 +283,7 @@ bool Request_parse::check_http_v(std::string first_line)
 
 bool Request_parse::check_is_location(void)
 {
-    typename std::vector<LocationConfig>::iterator v_it;
+    std::vector<LocationConfig>::iterator v_it;
     std::string url;
     std::vector<LocationConfig> locations = config.get_locations_config();
     std::string req_path_portion;
@@ -292,8 +292,8 @@ bool Request_parse::check_is_location(void)
     for(v_it = locations.begin(); v_it != locations.end(); v_it++){
         count_portions = count_path_portions((*v_it).getUrl());
         req_path_portion = path_portion(path, count_portions);
-        // std::cout << "count = " << count_path_portions << '\n';
-        // std::cout << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
+        // std::cerr << "count = " << count_path_portions << '\n';
+        // std::cerr << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
         if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
             location = *v_it;
             full_path = sub_path(path, location.getUrl());
@@ -332,7 +332,7 @@ bool Request_parse::find_boundary(void)
 
 bool Request_parse::set_data(const std::string& req)
 {
-    // std::cout << "--->\n" << req << '\n';
+    // std::cerr << "--->\n" << req << '\n';
     if(req.empty())
         return false;
 

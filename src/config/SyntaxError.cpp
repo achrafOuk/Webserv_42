@@ -653,7 +653,9 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                     }
                 }
 				else
+				{
 					tokens[i].set_location_counter(++locations_counter);
+				}
                 break;
 
             default:

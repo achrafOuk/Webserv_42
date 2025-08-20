@@ -18,6 +18,7 @@
 #include "Errors_code.hpp"
 #include <unistd.h>
 #include <signal.h>
+#include <netdb.h>
 
 void Cgi_handler::set_cgi_path(std::string& cgi_path) 
 {
@@ -75,12 +76,14 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     }
     try
     {
-	    cgi_env["CONTENT_TYPE"]     = request.get_header("Content-Type");
+	    // cgi_env["CONTENT_TYPE"]     = request.get_header("Content-Type");
     }
     catch(...)
     {
 	    cgi_env["CONTENT_TYPE"]     = "";
     }
+
+	std::cerr << cgi_env["CONTENT_TYPE"] << "\n";
     try
     {
         cgi_env["HTTP_COOKIE"]  = request.get_header("Cookie"); 
@@ -156,21 +159,19 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 	    int post_body_fd = -1; 
 	    if (request.get_method() == "POST")
 	    {
-		post_body_fd = request.get_body_fd(); 
-		lseek(post_body_fd, 0, SEEK_SET); // to remove
-		if (post_body_fd == -1)
-			exit(255);
-		dup2(post_body_fd, 0);
-		ssize_t n; char buff[300];
-	        // close(post_body_fd);
+			std::cerr << "post body\n";
+			post_body_fd = open(request.get_filename().c_str(), O_RDONLY);
+			std::cerr << post_body_fd << "\n";
+			if (post_body_fd == -1)
+				exit(255);
+			dup2(post_body_fd, 0);
 	    }
-	    char cgi[] = "/usr/bin/php-cgi";
+	    char cgi[] = "/Users/aoukouho/Desktop/Webserv_42/cgi_macos/php-cgi";
 	    std::string file_path = request.get_requested_path();
-	    std::cerr << file_path << "\n";
 	    char *path = get_absolute_path(file_path.c_str());
-	    // std::cerr << "path:" << path << "\n";
 	    if (path == NULL)
-		exit(255);
+			exit(255);
+	    std::cerr << path << "\n";
 	    char *str[] = {cgi, path, NULL};
 	    execve(cgi, str, this->cgi_headers_char);
 	    perror("error");
@@ -191,9 +192,9 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 
 	    if (result == -1)
 	    {
-		close(out_pipes[0]);
+			close(out_pipes[0]);
 	        this->response = response.error_page_generate(500);
-		return ;
+			return ;
 	    }
 	    else if (result == pid)
 		break;
@@ -225,7 +226,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 	}
 	if (n == -1)
 	{
-
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
@@ -236,8 +236,8 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 	int exit_code = WEXITSTATUS(status);
 	if (exit_code != 0)
 	{
-	    this->response = response.error_page_generate(500);
-	    return ;
+	    // this->response = response.error_page_generate(500);
+	    // return ;
 	}
 
 	// Parse Status header if present
@@ -308,12 +308,12 @@ std::string& Cgi_handler::get_cgi_response()
 
 Cgi_handler::~Cgi_handler() 
 {
-   // size_t i = 0;
-   // while (cgi_headers_char[i] != NULL)
-   // {
-	   // delete (cgi_headers_char[i]);
-	   // cgi_headers_char[i] = NULL;
-	   // i++;
-   // }
-   // delete cgi_headers_char;
+   size_t i = 0;
+   while (cgi_headers_char[i] != NULL)
+   {
+	   delete [] (cgi_headers_char[i]);
+	   cgi_headers_char[i] = NULL;
+	   i++;
+   }
+   delete[] cgi_headers_char;
 }

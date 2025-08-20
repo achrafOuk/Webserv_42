@@ -103,77 +103,16 @@ void ServerHost::setup_listner_socket()
 	this->listener_socket = sockfd;
 }
 
-// void ServerHost::setup_listner_socket() 
-// {
-// 	// Get listener socket
-	
-// 	struct addrinfo conn_info, *res, *p;
-// 	int listner_socket, status;
-// 	// to remove
-// 	this->listener_socket = -1;
-// 	/* bzero(&conn_info, sizeof(conn_info)); */
-// 	std::memset(&conn_info, 0,sizeof(conn_info));
-// 	// setup socket connection info
-// 	conn_info.ai_family = AF_UNSPEC;
-// 	conn_info.ai_socktype = SOCK_STREAM;// TCP stream sockets 
-// 	conn_info.ai_flags = AI_PASSIVE; 
-// 	conn_info.ai_protocol = IPPROTO_TCP; //tcp
-// 	status = getaddrinfo(this->host.c_str(), this->port.c_str(), &conn_info, &res);
-// 	if (status != 0)
-// 	{
-// 		std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
-// 		return ;
-// 	}
-// 	// create the socket
-// 	for(p = res; p != NULL; p = p->ai_next)
-// 	{
-// 		listner_socket = socket(p->ai_family, p->ai_socktype, p->ai_protocol);
-// 		if (listner_socket < 0)
-// 			continue;
-// 		// Lose the pesky "address already in use" error message
-// 		int yes = 1;
-// 		setsockopt(listner_socket,SOL_SOCKET , SO_REUSEADDR, &yes, sizeof(int));
-// 		// bind the socket to the connection
-// 		if (bind(listner_socket, p->ai_addr, p->ai_addrlen) < 0)
-// 		{
-// 			std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
-// 			close(listner_socket);
-// 			this->listener_socket = -1;
-// 			continue;
-// 		}
-// 		if (listen(listner_socket, 10) == -1)
-// 		{
-// 			std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
-// 			close(listner_socket);
-// 			this->listener_socket = -1;
-// 			continue;
-// 		}
-// 		if (fcntl(listner_socket, F_SETFL, O_NONBLOCK) < 0)
-// 		{
-// 				std::cerr << "error connecting into " << this->host.c_str() << ",reason : "<< gai_strerror(status) << " \n";
-// 				close(listner_socket);
-// 				this->listener_socket = -1;
-// 		    continue;
-// 		}
-// 		this->listener_socket = listner_socket;	
-// 		break;
-// 	}
-// 	freeaddrinfo(res); // All done with this
-// }
-
 int ServerHost::get_socket_fd() 
 {
     // Return socket fd
     return this->listener_socket;
 }
 
-
 std::string& ServerHost::get_server_name() {
 	return server_name;
 }
 
-
-// std::vector&<std::string> get_indexes_files();
 std::vector<std::string>& ServerHost::get_indexes_files() {
 	return indexes_files;
 }
@@ -198,7 +137,6 @@ void ServerHost::set_hostname(const std::string& hostname) {
 void ServerHost::set_port(const std::string& p) 
 {
 	this->port = p;
-	// std::cout << this->port << "\n";
 }
 
 void ServerHost::set_server_name(const std::string& name) {
@@ -251,13 +189,10 @@ std::vector<LocationConfig> ServerHost::get_locations_config()
 	return location_config;
 }
 
-
 CgiConfig& ServerHost::get_cgi_config()
 {
 	return this->cgi_config;
 }
-
-
 
 const std::vector<std::string>& ServerHost::getAllowedMethods() const 
 {

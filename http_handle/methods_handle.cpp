@@ -3,7 +3,7 @@
 
 bool Request::try_open(std::string path, int& fd)
 {
-    //std::cout << "try open:" << path << "\n";
+    //std::cerr << "try open:" << path << "\n";
     if(get_response_code() != 200)  // just in case of index not found and still path as directory
         return false;
 
@@ -119,7 +119,7 @@ bool Request::join_to_index(void)
 bool Request::get_request(void)
 {
     requested_path = "." + requested_path;
-    // std::cout << requested_path << "\n";
+    // std::cerr << requested_path << "\n";
 
     if(check_path_type(requested_path.c_str()) == 1){
         if(try_open(requested_path, path_fd))
@@ -130,7 +130,7 @@ bool Request::get_request(void)
             return true;
     }
     else{
-        // std::cout << "other type path\n";  // in case stat doesn't find the path
+        // std::cerr << "other type path\n";  // in case stat doesn't find the path
         fill_err_request(404, "Not Found");
         return false;
     }    
@@ -176,13 +176,13 @@ void Request::open_temp_file(void)
 
 void write_chars(std::string name, std::string s)
 {
-    std::cout << "\n---------------------------- " << name << " ----------------------------\n";
+    std::cerr << "\n---------------------------- " << name << " ----------------------------\n";
     for(int i = 0; i < s.length(); i++){
-        if (s[i] == '\r') std::cout << "/r";
-        else if (s[i] == '\n') std::cout << "/n\n";
-        else std::cout << s[i];
+        if (s[i] == '\r') std::cerr << "/r";
+        else if (s[i] == '\n') std::cerr << "/n\n";
+        else std::cerr << s[i];
     }
-    std::cout << "\n--------------------------------------------------------------------------------------------------------------------------------------------\n";
+    std::cerr << "\n--------------------------------------------------------------------------------------------------------------------------------------------\n";
 }
 
 int Request::get_chunk_lenght(void)
@@ -193,7 +193,7 @@ int Request::get_chunk_lenght(void)
 
 
 
-    // std::cout << "\nfind in pos = " << chunked_body.find("\r\n") << '\n';
+    // std::cerr << "\nfind in pos = " << chunked_body.find("\r\n") << '\n';
     // write_chars("chunked body", chunked_body);
 
     pos = chunked_body.find("\r\n");
@@ -215,7 +215,7 @@ bool Request::chunked_handle(void)
     if(chunk_wait == false){
         chunk_lenght = get_chunk_lenght();
         if(chunk_lenght == -1){
-            std::cout << "\n||/r/n not found||\n";   
+            std::cerr << "\n||/r/n not found||\n";   
             return false;
         }
         chunk_wait = true;

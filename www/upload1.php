@@ -1,5 +1,7 @@
 <?php
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    var_dump($_POST);
+    die(0);
     // Check if the file was uploaded without errors
     if (isset($_FILES['file']) && $_FILES['file']['error'] === UPLOAD_ERR_OK) {
         $username = htmlspecialchars($_POST['username']);

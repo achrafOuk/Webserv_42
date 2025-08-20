@@ -25,7 +25,6 @@ class Server
 		void add_poll_data(int socket_fd, int event);
 		~Server();
 	private:
-		char buff[1024];
 		std::vector<struct pollfd> polls_fd;
 		std::vector<int> sockets;
 		std::vector<ServerHost>hosts;

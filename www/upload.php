@@ -7,6 +7,7 @@ if (!is_dir($upload_dir)) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    var_dump($_FILES);
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
         $file_tmp = $_FILES['image']['tmp_name'];
         $file_name = basename($_FILES['image']['name']);

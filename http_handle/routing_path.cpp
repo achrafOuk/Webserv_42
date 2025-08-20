@@ -17,7 +17,7 @@ void Request::routing_path(void)
     // before any try with location, check if the server redirect or not
     // the server now deny any return in server scoop
 
-    typename std::map<int, std::string>::iterator m_it;
+    std::map<int, std::string>::iterator m_it;
     location = get_location();
     isLocation = get_isLocation();
     requested_path = get_full_path();
@@ -33,18 +33,18 @@ void Request::routing_path(void)
         else if(!location.getAlias().empty()){
             std::string alias_dir = (location.getAlias()[0] != '/' ? "/" + location.getAlias() : location.getAlias());
             requested_path = (alias_dir[alias_dir.length() - 1] == '/' ? alias_dir : alias_dir + "/") + (requested_path[0] == '/' ? requested_path.substr(1) : requested_path);
-            // std::cout << "(alias) full path = " << requested_path << '\n';
+            // std::cerr << "(alias) full path = " << requested_path << '\n';
         }
         
         else{
             requested_path = (location.get_location_root()[location.get_location_root().length() - 1] == '/' ? location.get_location_root() : location.get_location_root() + "/") + (get_path()[0] == '/' ? get_path().substr(1) : get_path());
-            // std::cout << "(root) full path = " << requested_path << '\n';
+            // std::cerr << "(root) full path = " << requested_path << '\n';
         }
     }
     else{
         requested_path = (config.get_root_folder()[config.get_root_folder().length() - 1] == '/' ? config.get_root_folder() : config.get_root_folder() + "/") + (get_path()[0] == '/' ? get_path().substr(1) : get_path());
-        // std::cout << "not location\n";
-        // std::cout << "(server root) full path = " << requested_path << '\n';
+        // std::cerr << "not location\n";
+        // std::cerr << "(server root) full path = " << requested_path << '\n';
     }
 
 

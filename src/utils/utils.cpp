@@ -315,7 +315,7 @@ char *convert_string_to_char(const std::string &str)
 {
 	char *result =  new char[str.length() + 1];
 	// Copy contents
-        std::strcpy(result, str.c_str());
+	std::strcpy(result, str.c_str());
 	return result;
 }
 

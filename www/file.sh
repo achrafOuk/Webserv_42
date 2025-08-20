@@ -1,12 +1,12 @@
 #!/bin/bash
-set -e
 
 
 ec "<html>"
 
-echo "<head></head>"
+echo "<head>hello world</head>"
 
 echo "<body>"
+echo "hello world from cgi"
 echo "</body>"
 
 echo "</html>"
