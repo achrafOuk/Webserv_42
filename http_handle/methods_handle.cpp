@@ -256,6 +256,8 @@ bool Request::appendBodyToFile(const std::string& body_part)
     }
     // else body += body_part;
 
+    // TODO: CHECK IF THE DATA READED IS ABOVE THE MAX BODY SIZE
+
     write(temp_fd, body_part.c_str(), body_part.length());
     file_counter += body_part.length();
 
@@ -272,7 +274,9 @@ bool Request::post_request(std::string &req)
     if(!appendBodyToFile(req))
         return false;
 
-    if(file_counter == string_to_int(get_header("Content-Length")) || get_header("Transfer-Encoding") == "chunked")
+        std::cout << "counter = " << file_counter << '\n';
+
+    if(file_counter == string_to_int(get_header("Content-Length"))  || file_counter == 0 || get_header("Transfer-Encoding") == "chunked" || file_counter == 0)
     {
         // partion_step = BODY_PARSE;
         return true;

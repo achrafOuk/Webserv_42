@@ -76,14 +76,13 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     }
     try
     {
-	    // cgi_env["CONTENT_TYPE"]     = request.get_header("Content-Type");
+	    cgi_env["CONTENT_TYPE"]     = request.get_header("Content-Type");
     }
     catch(...)
     {
 	    cgi_env["CONTENT_TYPE"]     = "";
     }
-
-	std::cerr << cgi_env["CONTENT_TYPE"] << "\n";
+	std::cerr << "content :"<< cgi_env["CONTENT_TYPE"] << "\n";
     try
     {
         cgi_env["HTTP_COOKIE"]  = request.get_header("Cookie"); 
@@ -317,3 +316,5 @@ Cgi_handler::~Cgi_handler()
    }
    delete[] cgi_headers_char;
 }
+
+

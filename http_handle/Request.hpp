@@ -43,6 +43,8 @@ class Request : public Request_parse
 
 
     public:
+        ServerHost& get_config(void);
+
         Request(std::vector<ServerHost>&);
         // void parse(void);
         int request_handle(std::vector<char>);

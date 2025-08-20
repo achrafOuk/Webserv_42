@@ -14,6 +14,11 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     partion_step = 0;
 }
 
+ServerHost& Request::get_config(void)
+{
+    return config;
+}
+
 std::string Request::get_requested_path(void)
 {
     return requested_path;
@@ -68,11 +73,16 @@ int Request::get_full_request(std::string& partial_req)
 int Request::request_handle(std::vector<char> _req)
 {
     std::string req;
+    if((partion_step == START && _req.size() == 0) ){
+        fill_err_request(400, "Bad Request");
+        return 1;
+    }
+
     for(int i = 0; i < _req.size(); i++){
         req += _req[i];
     }
 
-    // std::cerr << "+++++++++++++++++++++\n" << req << "\n++++++++++++++++++++\n";
+    std::cerr << "+++++++++++++++++++++\n" << req << "\n++++++++++++++++++++\n";
 
     if (partion_step == START && !get_full_request(req)){
         return 0; // not finished

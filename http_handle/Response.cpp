@@ -183,27 +183,33 @@ void Response::response_generate(void)
 	    return ;
    }
     std::string file_path =  request.get_requested_path();
-    std::cerr << "file:"<< file_path << "\n";
-    std::string file_extention = file_path.substr(file_path.rfind("."));
-    if (file_extention == ".php")
-    {
-        if (access(file_path.c_str(), F_OK) == -1)
+    if((request.get_response_code() == 200 || request.get_response_code() == 201)&& file_path.empty()){
+       error_page_generate(400);
+        return ;
+    }
+    else if (request.get_response_code() == 200 || request.get_response_code() == 201){
+        std::cerr << "file:"<< file_path << "\n";
+        std::string file_extention = file_path.substr(file_path.rfind("."));
+        if (file_extention == ".php")
         {
-	    error_page_generate(404);
-	    return ;
-        }
-        else if (access(file_path.c_str(), R_OK) == -1)
-        {
-	    error_page_generate(403);
-	    return ;
-        }
-        else
-        {
-            Cgi_handler cgi;
-            cgi.set_cgi_headers(request, file_path);
-            cgi.run_http_request(request, *this);
-            this->response =  cgi.get_cgi_response();
+            if (access(file_path.c_str(), F_OK) == -1)
+            {
+            error_page_generate(404);
             return ;
+            }
+            else if (access(file_path.c_str(), R_OK) == -1)
+            {
+            error_page_generate(403);
+            return ;
+            }
+            else
+            {
+                Cgi_handler cgi;
+                cgi.set_cgi_headers(request, file_path);
+                cgi.run_http_request(request, *this);
+                this->response =  cgi.get_cgi_response();
+                return ;
+            }
         }
     }
     if(request.get_response_code() == 200)

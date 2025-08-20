@@ -107,7 +107,8 @@ void Server::run_server()
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
 					int bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
-					if(bytes > 0)
+					std::cout << "bytes:"<<bytes << "\n";
+					if(bytes >= 0)
 					{
 						buff[bytes] = 0;
 						req.clear();
@@ -125,7 +126,7 @@ void Server::run_server()
 								std::cerr << "send error\n";
 							close(sender_fd);
 							close(client[sender_fd]->get_body_fd());
-							// remove(client[sender_fd]->get_filename().c_str());
+							remove(client[sender_fd]->get_filename().c_str());
 							delete client[sender_fd];
 							std::cout << "close\n";
 							this->polls_fd.erase(this->polls_fd.begin() + i);
@@ -133,15 +134,15 @@ void Server::run_server()
 							continue;
 						}
 					}
-					// else 
-					// {
-					// 	std::cerr << "close connection witht the client:" << sender_fd << "\n";
-					// 	delete client[sender_fd];
-					// 	close(sender_fd);
-					// 	this->polls_fd.erase(this->polls_fd.begin() + i);
-					// 	i--;
-					// 	continue;
-					// }
+					else 
+					{
+						std::cerr << "close connection witht the client:" << sender_fd << "\n";
+						delete client[sender_fd];
+						close(sender_fd);
+						this->polls_fd.erase(this->polls_fd.begin() + i);
+						i--;
+						continue;
+					}
 				}
 		}
 		else if (polls_fd[i].revents & (POLLERR | POLLHUP | POLLNVAL)) 
@@ -173,7 +174,3 @@ void Server::set_servers_hosts(std::vector<ServerHost> &hosts)
 {
 	this->hosts = hosts;
 }
-
-// GET / HTTP/1.1
-
-// GET / HTTP/1.1

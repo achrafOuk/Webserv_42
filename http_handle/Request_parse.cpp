@@ -143,6 +143,10 @@ bool Request_parse::check_method(const std::string& meth)
         fill_err_request(405, "Method Not Allowed");
         return false;
     }
+    if((meth != "GET" && meth != "DELETE" && meth != "POST")){
+        fill_err_request(405, "Method Not Allowed");
+        return false;
+    }   
     if(meth == "POST" && headers["Transfer-Encoding"].empty() && headers["Content-Length"].empty()){
         fill_err_request(400, "Bad Request");
         return false;
@@ -306,29 +310,29 @@ bool Request_parse::check_is_location(void)
     return false;
 }
 
-bool Request_parse::find_boundary(void)
-{
-    size_t pos;
-    std::string content_type = headers["Content-Type"];
+// bool Request_parse::find_boundary(void)
+// {
+//     size_t pos;
+//     std::string content_type = headers["Content-Type"];
 
-    if(!content_type.empty() && content_type.substr(0, sizeof("multipart/form-data") - 1) == "multipart/form-data"){
-        pos = content_type.find("; ");
-        if(pos == std::string::npos){
-            fill_err_request(400, "Bad Request");
-            return false;
-        }
-        headers["Content-Type"] = content_type.substr(0, pos - 1);
-        boundary = content_type.substr(pos + sizeof("; "));
-        if(pos + sizeof("; boundary=") >= content_type.length()){
-            fill_err_request(400, "Bad Request");
-            return false;
-        }
-        boundary = content_type.substr(pos + sizeof("boundary=") + 1);
-        return true;
-    }
-    return true;
+//     if(!content_type.empty() && content_type.substr(0, sizeof("multipart/form-data") - 1) == "multipart/form-data"){
+//         pos = content_type.find("; ");
+//         if(pos == std::string::npos){
+//             fill_err_request(400, "Bad Request");
+//             return false;
+//         }
+//         headers["Content-Type"] = content_type.substr(0, pos - 1);
+//         boundary = content_type.substr(pos + sizeof("; "));
+//         if(pos + sizeof("; boundary=") >= content_type.length()){
+//             fill_err_request(400, "Bad Request");
+//             return false;
+//         }
+//         boundary = content_type.substr(pos + sizeof("boundary=") + 1);
+//         return true;
+//     }
+//     return true;
     
-}
+// }
 
 bool Request_parse::set_data(const std::string& req)
 {
@@ -374,8 +378,8 @@ bool Request_parse::set_data(const std::string& req)
     if(!check_http_v(req.substr(0, pos)))
         return false;
 
-    if(method == "POST" && !find_boundary())
-        return false;
+    // if(method == "POST" && !find_boundary())
+    //     return false;
 
     is_chunked = (headers["Transfer-Encoding"] == "chunked");
 
