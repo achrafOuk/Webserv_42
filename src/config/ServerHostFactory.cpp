@@ -118,12 +118,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				}
 				if (is_cgi_location)
 				{
-					if (directive == "cgi_allow_methods")
-					{
-						for (size_t j =0; j < params.size();j++)
-							serverhost->get_cgi_config().addAllowedMethod(params[j]);
-					}
-					else if (directive == "cgi_ext")
+					if (directive == "cgi_ext")
 					{
 						cgi_extentions = i;
 					}

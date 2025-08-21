@@ -70,8 +70,9 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
+	// , "cgi_allow_methods"
     const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias", "error_page"};
-    const std::string cgi_tokens[] = {"cgi_path", "cgi_ext", "cgi_allow_methods"};
+    const std::string cgi_tokens[] = {"cgi_path", "cgi_ext"};
 
     const std::string* tokens = NULL;
     size_t token_count = 0;
