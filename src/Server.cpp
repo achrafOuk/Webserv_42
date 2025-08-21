@@ -97,7 +97,7 @@ void Server::run_server()
 						this->add_poll_data(client_fd, POLLIN);
 					else
 					{
-						perror("perror:");
+						std::perror("perror:");
 						continue;
 					}
 					std::cerr << "clien_fd" << client_fd << "\n";
@@ -128,7 +128,6 @@ void Server::run_server()
 							close(client[sender_fd]->get_body_fd());
 							remove(client[sender_fd]->get_filename().c_str());
 							delete client[sender_fd];
-							// std::cout << "close\n";
 							this->polls_fd.erase(this->polls_fd.begin() + i);
 							i--;
 							continue;

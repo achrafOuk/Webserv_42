@@ -62,3 +62,9 @@ clean:
 fclean: clean
 	@rm -rf $(NAME)
 	@echo "Cleaned the executable file."
+
+docker:
+	docker-compose -f siege/docker-compose.yml -d
+
+docker-enter-container:
+	docker exec -it webserv bash

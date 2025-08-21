@@ -20,6 +20,8 @@
 #include <string>
 #include <vector>
 #include <cstdlib> // for strtol
+#include <limits.h>
+#include <errno.h>
 
 SyntaxError::SyntaxError()
 {
