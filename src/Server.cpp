@@ -107,7 +107,7 @@ void Server::run_server()
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
 					int bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
-					std::cout << "bytes:"<<bytes << "\n";
+					// std::cout << "bytes:"<<bytes << "\n";
 					if(bytes >= 0)
 					{
 						buff[bytes] = 0;
@@ -128,7 +128,7 @@ void Server::run_server()
 							close(client[sender_fd]->get_body_fd());
 							remove(client[sender_fd]->get_filename().c_str());
 							delete client[sender_fd];
-							std::cout << "close\n";
+							// std::cout << "close\n";
 							this->polls_fd.erase(this->polls_fd.begin() + i);
 							i--;
 							continue;

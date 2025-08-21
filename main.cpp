@@ -5,7 +5,6 @@
 #include "src/utils/utils.hpp"
 #include <signal.h>
 
-
 int main(int argc, char **argv)
 {
    (void)argc;
@@ -16,7 +15,6 @@ int main(int argc, char **argv)
         signal(SIGPIPE, SIG_IGN);
         // load config file and parse it
         Parsing parse;
-        // "../Webserv_42/config/default.config"
         bool has_error = parse.parse_config_file("./config/default.config");
         if (has_error)
             return 1;

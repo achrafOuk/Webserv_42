@@ -127,7 +127,7 @@ char** Cgi_handler::get_cgi_headers()
 }
 
 
-void Cgi_handler::run_http_request(Request &request, Response &response) 
+void Cgi_handler::run_http_request(Request &request, Response &response, std::string &cgi_path) 
 {
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
@@ -165,16 +165,19 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 				exit(255);
 			dup2(post_body_fd, 0);
 	    }
-	    char cgi[] = "/Users/aoukouho/Desktop/Webserv_42/cgi_macos/php-cgi";
+	    char *cgi =  strdup(cgi_path.c_str());
+		if (cgi == NULL)
+			exit (255);
 	    std::string file_path = request.get_requested_path();
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
 			exit(255);
 	    std::cerr << path << "\n";
 	    char *str[] = {cgi, path, NULL};
-	    execve(cgi, str, this->cgi_headers_char);
+	    execve(str[0], str, this->cgi_headers_char);
 	    perror("error");
 	    free(path);
+	    free(cgi);
 	    exit(255);
 	}
 
@@ -200,11 +203,11 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 	    double elapsed_time = difftime(time(NULL), start);
 	    if (elapsed_time >= timeout_time)
 	    {
-		// Timeout — kill CGI process
-		kill(pid, SIGKILL);
-		waitpid(pid, &status, 0);
-		timed_out = true;
-		break;
+			// Timeout — kill CGI process
+			kill(pid, SIGKILL);
+			waitpid(pid, &status, 0);
+			timed_out = true;
+			break;
 	    }
 
 	    usleep(10000); // avoid busy loop
@@ -233,11 +236,11 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 	std::ostringstream response_stream;
 	std::string cgi_response = oss.str();
 	int exit_code = WEXITSTATUS(status);
-	if (exit_code != 0)
-	{
-	    // this->response = response.error_page_generate(500);
-	    // return ;
-	}
+	// if (exit_code != 0)
+	// {
+	//     // this->response = response.error_page_generate(500);
+	//     // return ;
+	// }
 
 	// Parse Status header if present
 	size_t status_pos = cgi_response.find("Status:");
@@ -250,7 +253,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response)
 	}
 	else
 	{
-	    response_stream << "HTTP/1.1 200 OK\r\n";
+	    response_stream <<  (exit_code == 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 500 Internal Server Error\r\n")   ;
 	}
 
 	// Extract headers

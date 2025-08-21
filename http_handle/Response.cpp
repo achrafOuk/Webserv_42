@@ -1,5 +1,6 @@
 #include "Response.hpp"
 #include "Cgi_handler.hpp"
+#include "../src/HttpStatusEnum.hpp"
 
 Response::Response(Request& req)
     : request(req)
@@ -127,8 +128,8 @@ void Response::get_error_page(int error_code, std::string& body)
             return;
 
         case 403:
-                body = ERROR_403;
-                return;
+            body = ERROR_403;
+            return;
         
         case 404:
             body = ERROR_404;
@@ -146,16 +147,20 @@ void Response::get_error_page(int error_code, std::string& body)
             body = ERROR_413;
             return;
 
+        case HTTP_UNSUPPORTED_MEDIA_TYPE:
+            body = ERROR_415;
+            return;
+
         case 500:
             body = ERROR_500;
             return;
-	case 504:
+        case 504:
             body = ERROR_504;
             return;
-
         case 501:
             body = ERROR_501;
             return;
+
     }
 }
 
@@ -171,6 +176,20 @@ std::string Response::error_page_generate(int http_status_code)
     return response;
 }
 
+bool Response::is_standared_file(const std::string &extention)
+{
+    std::vector<std::string> extensions;   
+
+    extensions.push_back(".html");
+    extensions.push_back(".css");
+    extensions.push_back(".js");
+    extensions.push_back(".json");
+    extensions.push_back(".png");
+    extensions.push_back(".jpg");
+    extensions.push_back(".txt");
+
+    return std::find(extensions.begin(), extensions.end(),extention) != extensions.end();
+}
 
 void Response::response_generate(void)
 {
@@ -185,30 +204,40 @@ void Response::response_generate(void)
     std::string file_path =  request.get_requested_path();
     if((request.get_response_code() == 200 || request.get_response_code() == 201)&& file_path.empty()){
        error_page_generate(400);
-        return ;
+       return ;
     }
-    else if (request.get_response_code() == 200 || request.get_response_code() == 201){
-        std::cerr << "file:"<< file_path << "\n";
+    else if (request.get_response_code() == 200 || request.get_response_code() == 201)
+    {
         std::string file_extention = file_path.substr(file_path.rfind("."));
-        if (file_extention == ".php")
+        if (!this->is_standared_file(file_extention))
         {
-            if (access(file_path.c_str(), F_OK) == -1)
+            std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi();
+            std::map<std::string, std::string>::iterator it = cgi_config.begin();
+            if (cgi_config[file_extention] == "")
             {
-            error_page_generate(404);
-            return ;
-            }
-            else if (access(file_path.c_str(), R_OK) == -1)
-            {
-            error_page_generate(403);
-            return ;
+                error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
+                return ;
             }
             else
             {
-                Cgi_handler cgi;
-                cgi.set_cgi_headers(request, file_path);
-                cgi.run_http_request(request, *this);
-                this->response =  cgi.get_cgi_response();
-                return ;
+                if (access(file_path.c_str(), F_OK) == -1)
+                {
+                    error_page_generate(HTTP_NOT_FOUND);
+                    return ;
+                }
+                else if (access(file_path.c_str(), R_OK) == -1)
+                {
+                    error_page_generate(HTTP_FORBIDDEN);
+                    return ;
+                }
+                else
+                {
+                    Cgi_handler cgi;
+                    cgi.set_cgi_headers(request, file_path);
+                    cgi.run_http_request(request, *this, cgi_config[file_extention]);
+                    this->response =  cgi.get_cgi_response();
+                    return ;
+                }
             }
         }
     }

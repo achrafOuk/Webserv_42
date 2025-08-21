@@ -141,7 +141,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						for (size_t i = 0; i <tokens[cgi_paths].get_params().size(); ++i)
 						{
 							std::string path = tokens[cgi_paths].get_params()[i];
-							std::string extention = tokens[cgi_paths].get_params()[i];
+							std::string extention = tokens[cgi_extentions].get_params()[i];
 							serverhost->get_cgi_config().addCgiInterpreter(extention, path);
 						}
 					}

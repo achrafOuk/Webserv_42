@@ -11,6 +11,7 @@
 #define ERROR_405 "<!DOCTYPE html>\n<html>\n<head>\n<title>405 Method Not Allowed</title>\n</head>\n<body>\n<center><h1>405 Method Not Allowed</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_411 "<!DOCTYPE html>\n<html>\n<head>\n<title>411 Length Required</title>\n</head>\n<body>\n<center><h1>411 Length Required</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_413 "<!DOCTYPE html>\n<html>\n<head>\n<title>413 Payload Too Large</title>\n</head>\n<body>\n<center><h1>413 Payload Too Large</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
+#define ERROR_415 "<!DOCTYPE html>\n<html>\n<head>\n<title>415 Unsupported Media Type</title>\n</head>\n<body>\n<center><h1>415 Unsupported Media Type</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_500 "<!DOCTYPE html>\n<html>\n<head>\n<title>500 Internal Server Error</title>\n</head>\n<body>\n<center><h1>500 Internal Server Error</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_501 "<!DOCTYPE html>\n<html>\n<head>\n<title>501 Not Implemented</title>\n</head>\n<body>\n<center><h1>501 Not Implemented</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 
