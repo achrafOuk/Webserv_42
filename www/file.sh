@@ -1,9 +1,11 @@
 #!/bin/bash
 
 
-ec "<html>"
+echo "<html>"
 
-echo "<head>hello world</head>"
+echo "<head>"
+echo "<title>hello world</title>"
+echo "</head>"
 
 echo "<body>"
 echo "hello world from cgi"

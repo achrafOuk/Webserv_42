@@ -37,7 +37,7 @@ bool Request::try_open(std::string path, int& fd)
 
 std::string Request::find_directory_index(std::string path)
 {
-    const char* indexs[3] = {"index.html", "index.htm", "index.php"};
+    const char* indexs[2] = {"index.html", "index.htm"};
 
     DIR* dir = opendir(path.c_str());
     if(!dir){

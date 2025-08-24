@@ -2,7 +2,7 @@
 *.d
 
 .vscode
-cgi-bin
+cgi_macos
 
 # Compiled Object files
 *.slo

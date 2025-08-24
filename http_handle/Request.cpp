@@ -82,7 +82,7 @@ int Request::request_handle(std::vector<char> _req)
         req += _req[i];
     }
 
-    std::cerr << "+++++++++++++++++++++\n" << req << "\n++++++++++++++++++++\n";
+    // std::cerr << "+++++++++++++++++++++\n" << req << "\n++++++++++++++++++++\n";
 
     if (partion_step == START && !get_full_request(req)){
         return 0; // not finished

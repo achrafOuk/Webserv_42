@@ -1,4 +1,3 @@
-
 #include "Cgi_handler.hpp"
 #include <cstring>
 #include <cstdlib>
@@ -82,7 +81,6 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     {
 	    cgi_env["CONTENT_TYPE"]     = "";
     }
-	std::cerr << "content :"<< cgi_env["CONTENT_TYPE"] << "\n";
     try
     {
         cgi_env["HTTP_COOKIE"]  = request.get_header("Cookie"); 
@@ -158,9 +156,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    int post_body_fd = -1; 
 	    if (request.get_method() == "POST")
 	    {
-			std::cerr << "post body\n";
 			post_body_fd = open(request.get_filename().c_str(), O_RDONLY);
-			std::cerr << post_body_fd << "\n";
 			if (post_body_fd == -1)
 				exit(255);
 			dup2(post_body_fd, 0);
@@ -172,7 +168,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
 			exit(255);
-	    std::cerr << path << "\n";
 	    char *str[] = {cgi, path, NULL};
 	    execve(str[0], str, this->cgi_headers_char);
 	    perror("error");
@@ -185,13 +180,12 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 
 	int status = 0;
 	time_t start = time(NULL);
-	double timeout_time = 5.0; // seconds
+	double timeout_time = 8.0; // seconds
 	bool timed_out = false;
 
 	while (true)
 	{
 	    pid_t result = waitpid(pid, &status, WNOHANG);
-
 	    if (result == -1)
 	    {
 			close(out_pipes[0]);
@@ -209,7 +203,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			timed_out = true;
 			break;
 	    }
-
 	    usleep(10000); // avoid busy loop
 	}
 
@@ -226,22 +219,14 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    this->response = response.error_page_generate(504);
 	    return ;
 	}
-	if (n == -1)
+	else if (n == -1)
 	{
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
-
 	// Process CGI response
 	std::ostringstream response_stream;
 	std::string cgi_response = oss.str();
-	int exit_code = WEXITSTATUS(status);
-	// if (exit_code != 0)
-	// {
-	//     // this->response = response.error_page_generate(500);
-	//     // return ;
-	// }
-
 	// Parse Status header if present
 	size_t status_pos = cgi_response.find("Status:");
 	size_t start_pos = 0;
@@ -253,7 +238,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else
 	{
-	    response_stream <<  (exit_code == 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 500 Internal Server Error\r\n")   ;
+	    response_stream <<  ( WEXITSTATUS(status) == 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 500 Internal Server Error\r\n")   ;
 	}
 
 	// Extract headers

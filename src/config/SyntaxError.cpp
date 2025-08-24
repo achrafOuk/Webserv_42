@@ -72,7 +72,6 @@ bool SyntaxError::is_valid_level_one_directive(const Token &token)
 
 bool SyntaxError::is_valid_level_two_directive(const Token &token, bool is_cgi_location)
 {
-	// , "cgi_allow_methods"
     const std::string file_location_tokens[] = {"root", "autoindex", "allow_methods", "index", "return", "alias", "error_page"};
     const std::string cgi_tokens[] = {"cgi_path", "cgi_ext"};
 
@@ -477,49 +476,124 @@ bool SyntaxError::find_duplicate_directives(const std::vector<Token>& token)
 	return end == token.size() && is_duplicate(token);
 }
 
-bool find_missing_directives(const std::vector<std::pair<std::string,int > >& token)
+bool is_missing(const std::vector<Token>& tokens)
 {
-	if (token.empty())
-		return false;
-	// std::string directives[] = {"listen", "host","root"};
-	std::vector <std::pair<std::string,int > >directives;
-        directives.push_back(std::make_pair(std::string("listen"), 1));	
-        directives.push_back(std::make_pair(std::string("host"), 1));	
-        directives.push_back(std::make_pair(std::string("root"), 1));	
-        directives.push_back(std::make_pair(std::string("root"), 2));	
-        for (size_t i=0; i < 4;++i)
-	{
-		size_t j=0;
-		for (; j < token.size();++j)
-		{
-			if (directives[i].first == token[j].first && directives[i].second == token[j].second)
-				break;
-		}
-		if (j == token.size())
-		{
-			std::cerr << "missing direcitve:" << directives[i].first << "\n";
-			return true;
-		}
-	}
-	size_t cgi_counter = 0;
-	size_t j=0;
-	bool is_cgi_path_found = true;
-	for (; j < token.size();++j)
-	{
-		if (token[j].first == "cgi-bin")
-			cgi_counter=1;
-		else if (token[j].first == "cgi_ext")
-			cgi_counter+=2;
-		else if (token[j].first == "cgi_path")
-			cgi_counter+=4;
-	}
-	if (cgi_counter == 0 || cgi_counter == 7)
-		return false;
-	if (cgi_counter == 1)
-		std::cerr << "[ERROR] Missing cgi_ext and cgi_path directives inside the cgi-bin location\n";
+    size_t i = 0;
+    size_t level = 0;
+    std::string directive;
+    std::vector<std::pair<std::string, int > > found_tokens;
 
-	std::cerr << "[ERROR] Missing " << (cgi_counter == 5 ? "cgi_ext" : "cgi_path") << " directive inside the cgi-bin location\n";
-	return true;
+    // Collect top-level directives
+    while (i < tokens.size())
+    {
+        directive = tokens[i].get_directive();
+        if (is_stop_word(directive))
+            level += (directive == "{") + (-1 * (directive == "}"));
+        found_tokens.push_back(std::make_pair(directive, level));
+        i++;
+    }
+
+    // Mandatory server-level directives
+    std::vector<std::pair<std::string,int> > directives;
+    directives.push_back(std::make_pair(std::string("listen"), 1));
+    directives.push_back(std::make_pair(std::string("host"), 1));
+    directives.push_back(std::make_pair(std::string("root"), 1));
+
+    for (size_t j = 0; j < directives.size(); j++)
+    {
+        if (std::find(found_tokens.begin(), found_tokens.end(), directives[j]) == found_tokens.end())
+        {
+            std::cerr << "[ERROR] missing directive in the config file: "
+                      << directives[j].first << "\n";
+            return true;
+        }
+    }
+
+    // Reset for per-location checks
+    found_tokens.clear();
+    i = 0;
+
+    while (i < tokens.size())
+    {
+        directive = tokens[i].get_directive();
+        if (directive == "location")
+        {
+            bool is_cgi_config = tokens[i].get_params()[0] == "cgi-bin";
+            bool hasRoot = false;
+            bool hasAlias = false;
+            bool hasReturn = false;
+            bool hasCgiPath = false;
+            bool hasCgiExt = false;
+
+            i++;
+            while (i < tokens.size() && tokens[i].get_directive() != "}")
+            {
+                directive = tokens[i].get_directive();
+
+                if (!is_cgi_config) {
+                    if (directive == "root")   hasRoot = true;
+                    if (directive == "alias")  hasAlias = true;
+                    if (directive == "return") hasReturn = true;
+                }
+                else {
+                    if (directive == "cgi_path") hasCgiPath = true;
+                    if (directive == "cgi_ext")  hasCgiExt = true;
+                }
+                i++;
+            }
+
+            // Checks for normal location (must have at least one of root, alias, return)
+            if (!is_cgi_config) 
+	    {
+                if (!(hasRoot || hasAlias || hasReturn)) {
+                    std::cerr << "[ERROR] missing directive: need at least one of {root, alias, return} inside location\n";
+                    return true;
+                }
+            }
+
+            // Checks for cgi-bin location
+            if (is_cgi_config) {
+                if (!hasCgiPath) {
+                    std::cerr << "[ERROR] missing directive cgi_path inside cgi-bin\n";
+                    return true;
+                }
+                if (!hasCgiExt) {
+                    std::cerr << "[ERROR] missing directive cgi_ext inside cgi-bin\n";
+                    return true;
+                }
+            }
+        }
+        i++;
+    }
+
+    return false; // everything OK
+}
+
+bool find_missing_directives(const std::vector<Token>& tokens)
+{
+	// return true;
+	if (tokens.empty())
+		return true;
+	size_t pos = 0;
+	size_t end = tokens.size();
+	std::vector<Token>directives;
+	size_t i=0;
+	for (i=0;i< tokens.size();++i)
+	{
+		size_t j= i + 1;
+		for (;j<tokens.size();++j)
+		{
+			if (tokens[j].get_directive() == "server")
+			{
+				std::vector<Token> config_tokens(tokens.begin() + i, tokens.begin() + j - 1);
+				if (is_missing(tokens))
+					return true;
+				i = j;
+				end = j -1;
+			}
+		}
+	}
+	return end == tokens.size() && is_missing(tokens);
 }
 
 bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level) 
@@ -539,32 +613,31 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
     }
 
     std::vector<std::pair<std::string, int> > mandatory_directives;
-	size_t locations_counter = 0;
+    size_t locations_counter = 0;
 
     while (i < tokens_size)
     {
         directive = tokens[i].get_directive();
-
         // update the level of each token
         if (is_stop_word(directive)) 
-		{
-			level += (directive == "{") + (-1 * (directive == "}"));
-			i++;
-			continue;
-	 	}
-		if (directive == "location" && tokens[i].get_params()[0] != "cgi-bin")
-			++locations_counter;
-		// 	tokens[i].set_location_counter(++locations_counter);
-		tokens[i].set_level(level);
+	{
+		level += (directive == "{") + (-1 * (directive == "}"));
+		locations_counter = (level == 0) ? locations_counter : 0;
+		i++;
+		continue;
+	}
+	if (directive == "location" && tokens[i].get_params()[0] != "cgi-bin")
+		++locations_counter;
+	tokens[i].set_level(level);
         directive = tokens[i].get_directive();
 
         if (directive == "location")
         {
-			if (tokens[i].get_params().size() != 1)
-			{
-				std::cerr << "[ERROR] Invalid number of paramters in location directive\n";
-				return true;
-			}
+	    if (tokens[i].get_params().size() != 1)
+	    {
+			std::cerr << "[ERROR] Invalid number of paramters in location directive\n";
+			return true;
+	    }
             if (!tokens[i].get_params().empty() && tokens[i].get_params()[0] == "cgi-bin")
             {
                 std::pair<std::string, int> p(tokens[i].get_params()[0], level);
@@ -580,11 +653,11 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
         switch (level)
         {
             case 0:
-                if (find_missing_directives(mandatory_directives))
-                {
-                    std::cerr << "[ERROR] Missing mandatory directives at level 0\n";
-                    return true;
-                }
+                // if (find_missing_directives(mandatory_directives))
+                // {
+                //     std::cerr << "[ERROR] Missing mandatory directives at level 0\n";
+                //     return true;
+                // }
                 mandatory_directives.clear();
                 cgi_paths = 0;
                 cgi_extentions = 0;
@@ -655,10 +728,10 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
                         }
                     }
                 }
-				else
-				{
-					tokens[i].set_location_counter(++locations_counter);
-				}
+		else
+		{
+			tokens[i].set_location_counter(++locations_counter);
+		}
                 break;
 
             default:
@@ -673,9 +746,10 @@ bool SyntaxError::checkSimenticError(std::vector<Token>& tokens, int& level)
         return true;
     }
 
-    if (find_missing_directives(mandatory_directives))
+    std::cout << "file:"<< find_missing_directives(tokens) << "\n";
+    if (find_missing_directives(tokens))
     {
-        std::cerr << "[ERROR] Missing mandatory directives after parsing\n";
+        // std::cerr << "[ERROR] Missing mandatory directives after parsing\n";
         return true;
     }
     return false;
