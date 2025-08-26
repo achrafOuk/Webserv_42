@@ -2,7 +2,6 @@
 #include "src/ServerHost.hpp"
 #include "src/config/Parsing.hpp"
 #include "src/config/ServerHostFactory.hpp"
-#include "src/utils/utils.hpp"
 #include <signal.h>
 
 int main(int argc, char **argv) {
@@ -11,7 +10,6 @@ int main(int argc, char **argv) {
 
   try {
     signal(SIGPIPE, SIG_IGN);
-    // load config file and parse it
     Parsing parse;
     bool has_error = parse.parse_config_file("./config/default.config");
     if (has_error)

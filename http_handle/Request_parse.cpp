@@ -136,10 +136,10 @@ bool Request_parse::check_headers(std::string header)
 bool Request_parse::check_method(const std::string& meth)
 {
     std::vector<std::string> alowed_meth;
-    if(!isLocation) alowed_meth = config.get_last_location_config()->getAllowedMethods();
+    if(!isLocation && config.get_last_location_config()) alowed_meth = config.get_last_location_config()->getAllowedMethods();
     else alowed_meth = location.getAllowedMethods();
     std::vector<std::string>::iterator pos = std::find(alowed_meth.begin(), alowed_meth.end(), meth);
-    if((meth == "GET" || meth == "DELETE" || meth == "POST") && (pos == alowed_meth.end())){
+    if((meth == "GET" || meth == "DELETE" || meth == "POST") && (pos == alowed_meth.end()) && alowed_meth.size()){
         fill_err_request(405, "Method Not Allowed");
         return false;
     }

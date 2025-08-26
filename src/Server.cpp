@@ -89,7 +89,7 @@ void Server::run_server()
 					// accept new connection from a client
 					socklen_t addrlen = sizeof remoteaddr;
 					client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
-					std::cerr << "accept" << client_fd << "\n";
+				 	// std::cerr << "accept" << client_fd << "\n";
 					Request *my_request = new Request(hosts);
 					client[client_fd] = my_request;
 					fcntl(client_fd, F_SETFL,  O_NONBLOCK);

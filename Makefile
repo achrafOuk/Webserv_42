@@ -1,5 +1,5 @@
 COMPILER = c++
-FLAGS = -std=c++98  -g -fsanitize=address
+FLAGS =  -g -fsanitize=address #-std=c++98 
 
 NAME = webserv
 
@@ -64,7 +64,7 @@ fclean: clean
 	@echo "Cleaned the executable file."
 
 docker:
-	docker-compose -f siege/docker-compose.yml -d
+	docker-compose -f siege/docker-compose.yml up -d
 
 docker-enter-container:
 	docker exec -it webserv bash

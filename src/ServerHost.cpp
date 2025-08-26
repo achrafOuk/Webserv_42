@@ -114,6 +114,11 @@ std::string& ServerHost::get_server_name() {
 }
 
 std::vector<std::string>& ServerHost::get_indexes_files() {
+	std::cout << "get indexes:\n";
+	for (size_t i=0; i < indexes_files.size();i++)
+	{
+		std::cout << "index:" << indexes_files[0] << "\n";
+	}
 	return indexes_files;
 }
 
@@ -181,6 +186,7 @@ void ServerHost::add_new_location_config()
 
 LocationConfig* ServerHost::get_last_location_config()
 {
+	if (this->location_config.size() == 0) return NULL;
 	return &this->location_config.back();
 }
 

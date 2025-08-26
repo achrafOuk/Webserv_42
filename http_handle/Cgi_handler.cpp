@@ -193,7 +193,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			return ;
 	    }
 	    else if (result == pid)
-		break;
+			break;
 	    double elapsed_time = difftime(time(NULL), start);
 	    if (elapsed_time >= timeout_time)
 	    {
@@ -228,7 +228,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	std::ostringstream response_stream;
 	std::string cgi_response = oss.str();
 	// Parse Status header if present
-	size_t status_pos = cgi_response.find("Status:");
+	size_t status_pos = cgi_response.find("Status:"); 
 	size_t start_pos = 0;
 	if (status_pos != std::string::npos)
 	{

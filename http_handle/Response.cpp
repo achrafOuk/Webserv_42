@@ -118,6 +118,7 @@ void Response::get_error_page(int error_code, std::string& body)
     std::string path_err = config_error_page[error_code];
     int err_fd = -1;
     path_err = "." + path_err;
+    // check if the file is executable via the cgi
     if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
         read_and_fill(err_fd, body);
         return;
@@ -211,12 +212,13 @@ void Response::response_generate(void)
     }
     else if (request.get_response_code() == 200 || request.get_response_code() == 201)
     {
+        // make this inside a 
         std::string file_extention = file_path.substr(file_path.rfind("."));
         std::cout << file_extention << "\n";
         if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
         {
-            std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi();
-            std::map<std::string, std::string>::iterator it = cgi_config.begin();
+            std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php
+            //std::map<std::string, std::string>::iterator it = cgi_config.begin();
             if (cgi_config[file_extention] == "")
             {
                 error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);

@@ -251,7 +251,8 @@ bool is_valid_http_error_status(int status)
 	return false;
 }
 
-int check_path(const char* path) {
+int check_path(const char* path) 
+{
 	struct stat path_stat;
 	if (stat(path, &path_stat) != 0)
 		return -1;
