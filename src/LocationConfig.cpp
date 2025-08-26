@@ -17,8 +17,6 @@ bool LocationConfig::getAutoIndex() const {
 
 std::vector<std::string>& LocationConfig::getIndexes() 
 {
-	// TODO: set the indexes inside the location
-	// indexes.push_back("index.php");
 	return indexes;
 }
 
