@@ -2,6 +2,7 @@
 #include "Cgi_handler.hpp"
 #include "../src/HttpStatusEnum.hpp"
 #include <string>
+#include <unistd.h>
 // #include "../src/utils/utils.cpp"
 
 Response::Response(Request& req)
@@ -107,6 +108,49 @@ void Response::read_and_fill(int fd, std::string& file_data)
     return ;
 }
 
+
+
+std::string  Response::generate_cgi_output(std::string &file_path)
+{
+	/* std::cout << file_path << "\n"; */
+        // make this inside a 
+	std::string file_extention = file_path.substr(file_path.rfind("."));
+        std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php
+        if (cgi_config[file_extention] == "")
+        {
+                   error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
+                    return this->response;
+        }
+        else
+        {
+		if (access(file_path.c_str(), F_OK) == -1)
+		{
+			error_page_generate(HTTP_NOT_FOUND);
+			return this->response;
+		}
+		else if (access(file_path.c_str(), R_OK) == -1)
+		{
+			error_page_generate(HTTP_FORBIDDEN);
+			return this->response;
+		}
+		else
+		{
+			Cgi_handler cgi;
+			std::cout << "file_path:" <<file_path << "\n";
+			cgi.set_cgi_headers(request, file_path);
+			cgi.run_http_request(request, *this, cgi_config[file_extention], file_path);
+			this->response =  cgi.get_cgi_response();
+			return this->response;
+		}
+        }
+}
+
+char* local_get_absolute_path(const char* relative_path) 
+{
+    char *resolved_path;
+    return realpath(relative_path, NULL); 
+}
+
 void Response::get_error_page(int error_code, std::string& body)
 {
     std::map<int, std::string> config_error_page;
@@ -116,12 +160,32 @@ void Response::get_error_page(int error_code, std::string& body)
     config_error_page = request.get_config().get_error_pages(); // location error pages not exist yet
 
     std::string path_err = config_error_page[error_code];
-    int err_fd = -1;
-    path_err = "." + path_err;
-    // check if the file is executable via the cgi
-    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
-        read_and_fill(err_fd, body);
-        return;
+    size_t extention_pos = path_err.rfind(".");
+    if (path_err.size() && extention_pos)
+    {
+	    std::string extention = path_err.substr(extention_pos);
+	    /* std::cout << "extention_pos" << extention_pos << ":"<< path_err.size() << "\n"; */
+	    if (this->is_standared_file(path_err.substr(extention_pos)))
+	    {
+		    std::cout << "error page:" << path_err << "\n";
+		    int err_fd = -1;
+		    path_err = "." + path_err;
+		    // TODO: check if the file is executable via the cgi
+		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
+			read_and_fill(err_fd, body);
+			return;
+		    }
+	    }
+	    if (path_err[0] != '.')
+		    path_err = "." + path_err;
+	    std::cout << "path error:"<< path_err << "\n";
+	    std::cout << access(path_err.c_str(), R_OK) << ":"<<path_err <<"\n";
+	    if (access(path_err.c_str(), R_OK | F_OK) == 0)
+	    {
+		this->response = generate_cgi_output(path_err);
+		std::cout << response << "\n";
+		return;
+	    }
     }
 
     switch (error_code)
@@ -165,10 +229,13 @@ void Response::get_error_page(int error_code, std::string& body)
     }
 }
 
+
 std::string Response::error_page_generate(int http_status_code)
 {
     std::string body;
     get_error_page(http_status_code, body);
+    if (response != "")
+	    return response;
     this->response = "HTTP/1.1 " + int_to_string(http_status_code) + " "+ request.get_response_msg() + "\r\n";
     response += "Content-Length:" +  int_to_string(body.length()) + "\r\n";
     response += "Connection: close\r\n";
@@ -193,7 +260,6 @@ bool Response::is_standared_file(const std::string &extention)
     return std::find(extensions.begin(), extensions.end(),extention) != extensions.end();
 }
 
-
 void Response::response_generate(void)
 {
    if (request.get_method() == "DELETE")
@@ -206,7 +272,8 @@ void Response::response_generate(void)
    }
     std::string file_path =  request.get_requested_path();
     std::cout << "requested file:" << file_path << "\n";
-    if((request.get_response_code() == 200 || request.get_response_code() == 201)&& file_path.empty()){
+    if((request.get_response_code() == 200 || request.get_response_code() == 201) && file_path.empty())
+    {
        error_page_generate(400);
        return ;
     }
@@ -214,37 +281,38 @@ void Response::response_generate(void)
     {
         // make this inside a 
         std::string file_extention = file_path.substr(file_path.rfind("."));
-        std::cout << file_extention << "\n";
         if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
         {
-            std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php
-            //std::map<std::string, std::string>::iterator it = cgi_config.begin();
-            if (cgi_config[file_extention] == "")
-            {
-                error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
-                return ;
-            }
-            else
-            {
-                if (access(file_path.c_str(), F_OK) == -1)
-                {
-                    error_page_generate(HTTP_NOT_FOUND);
-                    return ;
-                }
-                else if (access(file_path.c_str(), R_OK) == -1)
-                {
-                    error_page_generate(HTTP_FORBIDDEN);
-                    return ;
-                }
-                else
-                {
-                    Cgi_handler cgi;
-                    cgi.set_cgi_headers(request, file_path);
-                    cgi.run_http_request(request, *this, cgi_config[file_extention]);
-                    this->response =  cgi.get_cgi_response();
-                    return ;
-                }
-            }
+	     this->generate_cgi_output(file_path);
+	     return ;
+            /* std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php */
+            /* //std::map<std::string, std::string>::iterator it = cgi_config.begin(); */
+            /* if (cgi_config[file_extention] == "") */
+            /* { */
+            /*     error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE); */
+            /*     return ; */
+            /* } */
+            /* else */
+            /* { */
+            /*     if (access(file_path.c_str(), F_OK) == -1) */
+            /*     { */
+            /*         error_page_generate(HTTP_NOT_FOUND); */
+            /*         return ; */
+            /*     } */
+            /*     else if (access(file_path.c_str(), R_OK) == -1) */
+            /*     { */
+            /*         error_page_generate(HTTP_FORBIDDEN); */
+            /*         return ; */
+            /*     } */
+            /*     else */
+            /*     { */
+            /*         Cgi_handler cgi; */
+            /*         cgi.set_cgi_headers(request, file_path); */
+            /*         cgi.run_http_request(request, *this, cgi_config[file_extention]); */
+            /*         this->response =  cgi.get_cgi_response(); */
+            /*         return ; */
+            /*     } */
+            /* } */
         }
     }
     if(request.get_response_code() == 200)

@@ -21,6 +21,7 @@ class Response
         void get_error_page(int, std::string&);
 	    std::string error_page_generate(int http_status_code);
         bool is_standared_file(const std::string &extention);
+	std::string  generate_cgi_output(std::string &file_path);
 
 };
 
