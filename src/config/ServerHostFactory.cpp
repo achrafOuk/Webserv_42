@@ -90,11 +90,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				{
 					for (size_t j=0; j< params.size();++j)
 						serverhost->addAllowedMethod(params[j]);
-
-					for (size_t j=0; j< serverhost->getAllowedMethods().size();++j)
-					{
-						std::cout << "allowed method in server:" << serverhost->getAllowedMethods()[j] << "\n";
-					}
 				}
 				else if (directive == "client_max_body_size")
 				{
@@ -176,6 +171,10 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 								serverhost->get_last_location_config()
 								->addRedirectionPage(string_to_int(params[j]), page);
 							}
+						}
+						else if (directive == "upload_path")
+						{
+							serverhost->get_last_location_config()->setUploadpath(params[0]);
 						}
 					}
 				break;

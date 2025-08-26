@@ -80,8 +80,12 @@ std::map<int, std::string>& LocationConfig::get_error_pages()
 	return error_pages;
 }
 
-void LocationConfig::set_error_page(int error, const std::string& page)
+std::string LocationConfig::get_upload_path(void)
 {
-	this->error_pages[error] = page;
+	return (this->upload_path);
 }
 
+void	LocationConfig::setUploadpath(const std::string& path)
+{
+	this->upload_path = path;
+}

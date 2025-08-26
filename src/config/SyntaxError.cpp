@@ -455,7 +455,7 @@ bool is_missing(const std::vector<Token> &tokens) {
   size_t i = 0;
   size_t level = 0;
   std::string directive;
-  std::vector<std::pair<std::string, int>> found_tokens;
+  std::vector<std::pair<std::string, int> > found_tokens;
 
   // Collect top-level directives
   while (i < tokens.size()) {
@@ -467,7 +467,7 @@ bool is_missing(const std::vector<Token> &tokens) {
   }
 
   // Mandatory server-level directives
-  std::vector<std::pair<std::string, int>> directives;
+  std::vector<std::pair<std::string, int> > directives;
   directives.push_back(std::make_pair(std::string("listen"), 1));
   directives.push_back(std::make_pair(std::string("host"), 1));
   directives.push_back(std::make_pair(std::string("root"), 1));
@@ -582,7 +582,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token> &tokens, int &level) {
     return true;
   }
 
-  std::vector<std::pair<std::string, int>> mandatory_directives;
+  std::vector<std::pair<std::string, int> > mandatory_directives;
   size_t locations_counter = 0;
 
   while (i < tokens_size) {
