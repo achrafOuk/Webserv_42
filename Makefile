@@ -1,5 +1,5 @@
 COMPILER = c++
-FLAGS =  -g -fsanitize=address #-std=c++98 
+FLAGS =  -g -fsanitize=address -std=c++98 
 
 NAME = webserv
 
@@ -47,7 +47,8 @@ OBJ = $(SRC:.cpp=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	@mkdir -p temp_file
+	
+	@mkdir  -p /tmp/webserv42
 	$(COMPILER) $(FLAGS) -o $(NAME) $(OBJ)
 
 %.o: %.cpp $(HEADERS)

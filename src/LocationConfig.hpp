@@ -32,6 +32,7 @@ class LocationConfig
 		void setUploadpath(const std::string& path);
 		void addAllowedMethod(const std::string& method);
 		void addRedirectionPage(int http_code, const std::string& page );
+		std::map<int, std::string> get_error_pages();
 	private:
 		std::string url;
 		bool autoindex;
@@ -43,6 +44,6 @@ class LocationConfig
 		std::vector<std::string>allowed_methods;
 		std::map<int, std::string>redirections_pages;
 		// void set_error_page(int error, const std::string& page);
-		std::map<int, std::string>& get_error_pages();
+		
 
 };

@@ -154,12 +154,13 @@ char* local_get_absolute_path(const char* relative_path)
 void Response::get_error_page(int error_code, std::string& body)
 {
     std::map<int, std::string> config_error_page;
-    // if(request.get_isLocation()) config_error_page = request.get_location().get_error_pages();
-    // else request.get_config().get_error_pages();
+    if(request.get_isLocation()) config_error_page = request.get_location().get_error_pages();
+    else config_error_page = request.get_config().get_error_pages();
 
-    config_error_page = request.get_config().get_error_pages(); // location error pages not exist yet
+    // config_error_page = request.get_config().get_error_pages(); // location error pages not exist yet
 
     std::string path_err = config_error_page[error_code];
+    // std::cout << "error path:" << path_err << "\n";
     size_t extention_pos = path_err.rfind(".");
     if (path_err.size() && extention_pos)
     {
@@ -167,24 +168,25 @@ void Response::get_error_page(int error_code, std::string& body)
 	    /* std::cout << "extention_pos" << extention_pos << ":"<< path_err.size() << "\n"; */
 	    if (this->is_standared_file(path_err.substr(extention_pos)))
 	    {
-		    std::cout << "error page:" << path_err << "\n";
+		    // std::cout << "~~> error page:" << path_err << "\n";
 		    int err_fd = -1;
-		    path_err = "." + path_err;
-		    // TODO: check if the file is executable via the cgi
+		    // path_err = "." + path_err;
 		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
-			read_and_fill(err_fd, body);
-			return;
+                read_and_fill(err_fd, body);
+                return;
 		    }
 	    }
+        // ./www/location/index.php
 	    if (path_err[0] != '.')
 		    path_err = "." + path_err;
-	    std::cout << "path error:"<< path_err << "\n";
-	    std::cout << access(path_err.c_str(), R_OK) << ":"<<path_err <<"\n";
+
+	    //std::cout << "path error:"<< path_err << "\n";
+	    //std::cout << access(path_err.c_str(), R_OK) << ":"<<path_err <<"\n";
 	    if (access(path_err.c_str(), R_OK | F_OK) == 0)
 	    {
-		this->response = generate_cgi_output(path_err);
-		std::cout << response << "\n";
-		return;
+            this->response = generate_cgi_output(path_err);
+            std::cout << response << "\n";
+            return;
 	    }
     }
 

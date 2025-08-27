@@ -73,8 +73,9 @@ void LocationConfig::addRedirectionPage(int http_code, const std::string& page )
 	this->redirections_pages[http_code] = page;
 }
 
-std::map<int, std::string>& LocationConfig::get_error_pages() 
+std::map<int, std::string> LocationConfig::get_error_pages() 
 {
+	error_pages[404] = "./www/index.html";
 	return error_pages;
 }
 

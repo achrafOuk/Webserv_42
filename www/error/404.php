@@ -1,3 +1,3 @@
 <?php
-echo "not found";
+echo " this is a test; 404 page";
 ?>
