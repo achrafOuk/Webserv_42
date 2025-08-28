@@ -100,38 +100,78 @@ bool Request_parse::find_host(void)
     return true;
 }
 
+// bool Request_parse::check_headers(std::string header)
+// {
+//     int pos_nl, pos_2p;
+
+//     std::string line;
+//     if(header.empty()){
+//         // bad request
+//         return false;
+//     }
+//     while(!header.empty())
+//     {
+//         pos_nl = header.find("\r\n");
+//         if(pos_nl == std::string::npos)
+//             break;
+//         line = header.substr(0, pos_nl);
+
+//         pos_2p = line.find(": ");
+//         if(line.empty())
+//             break;
+//         if(pos_2p != std::string::npos)
+//             headers[line.substr(0, pos_2p)] = line.substr(pos_2p + 2);
+//         else return false;
+
+//         header = header.substr(pos_nl + 2);
+//     }
+
+//     // for(m_it it = headers.begin(); it != headers.end(); it++){
+//     //     std::cerr << "|" << (*it).first << "|   :   |" << (*it).second << "|\n";
+//     // }
+    
+//     return true;
+// }
+//
+
 bool Request_parse::check_headers(std::string header)
 {
-    int pos_nl, pos_2p;
-
-    std::string line;
-    if(header.empty()){
-        // bad request
+    if (header.empty())
         return false;
-    }
-    while(!header.empty())
+
+    size_t start = 0;
+    while (start < header.size())
     {
-        pos_nl = header.find("\r\n");
-        if(pos_nl == std::string::npos)
+        // find end of line
+        size_t end = header.find("\r\n", start);
+        if (end == std::string::npos)
             break;
-        line = header.substr(0, pos_nl);
 
-        pos_2p = line.find(": ");
-        if(line.empty())
-            break;
-        if(pos_2p != std::string::npos)
-            headers[line.substr(0, pos_2p)] = line.substr(pos_2p + 2);
-        else return false;
+        std::string line = header.substr(start, end - start);
+        if (line.empty())
+            break; // reached blank line = end of headers
 
-        header = header.substr(pos_nl + 2);
+        // split into key/value
+        size_t sep = line.find(": ");
+        if (sep == std::string::npos)
+            return false; // malformed
+
+        std::string key = line.substr(0, sep);
+        std::string value = line.substr(sep + 2);
+
+        // validate key/value
+        if (key.empty() || value.empty() || !headers[key].empty())
+            return false;
+
+        headers[key] = value;
+
+        // move to next line
+        start = end + 2;
     }
-
-    // for(m_it it = headers.begin(); it != headers.end(); it++){
-    //     std::cerr << "|" << (*it).first << "|   :   |" << (*it).second << "|\n";
-    // }
-    
     return true;
 }
+
+
 
 bool Request_parse::check_method(const std::string& meth)
 {
