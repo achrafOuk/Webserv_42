@@ -27,11 +27,10 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 	SyntaxError checker;
 	int level = 0;
 
-	ServerHost serverhost;
 	size_t cgi_paths = 0; 
 	size_t cgi_extentions = 0;
 	size_t tokens_size = tokens.size();
-	size_t locations_counter = 0;
+	ServerHost *serverhost = NULL;
 	while (i < tokens_size)
 	{
 		directive = tokens[i].get_directive(); 
@@ -49,7 +48,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 			else
 				is_cgi_location = false;
 		}
-		ServerHost *serverhost;
 		params = tokens[i].get_params();
 		switch (level)
 		{
@@ -80,7 +78,7 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 				{
 					// collect error pages
 					std::string page = params[params.size() - 1];
-					for (int i =0; i < params.size() - 1;++i)
+					for (size_t i =0; i < params.size() - 1;++i)
 					{
 						int code = string_to_int(params[i]);
 						serverhost->set_error_page(code, page);

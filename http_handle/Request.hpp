@@ -34,7 +34,7 @@ class Request : public Request_parse
         int temp_fd;
         int file_counter;
         std::string chunked_body;
-        int chunk_lenght;
+        ssize_t chunk_lenght;
         bool chunk_wait;
         
         int partion_step;  // 0 first line + headders collection  1 fl and headers parse  2 body handle  3 finish request

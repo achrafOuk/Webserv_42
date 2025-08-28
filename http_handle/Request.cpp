@@ -4,10 +4,10 @@
 #include <cerrno>
 
 Request::Request(std::vector<ServerHost>& hosts_conf)
-    : hosts_conf(hosts_conf)
-    , Request_parse(hosts_conf, config)
+    : Request_parse(hosts_conf, config)
+    , hosts_conf(hosts_conf)
+    , partion_step(0)
     , path_fd(-1)
-	, partion_step(0)
 {
     // std::cerr << "request created\n";
     file_counter = 0;
@@ -52,7 +52,6 @@ bool Request::path_handle(void)
 int Request::get_full_request(std::string& partial_req)
 {
     size_t pos;
-    size_t _pos;
     std::string req;
 
     request += partial_req;
@@ -78,7 +77,7 @@ int Request::request_handle(std::vector<char> _req)
         return 1;
     }
 
-    for(int i = 0; i < _req.size(); i++){
+    for(size_t i = 0; i < _req.size(); i++){
         req += _req[i];
     }
 

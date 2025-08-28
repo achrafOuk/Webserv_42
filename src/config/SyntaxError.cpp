@@ -429,7 +429,6 @@ bool SyntaxError::is_duplicate(const std::vector<Token> &token) {
 }
 
 bool SyntaxError::find_duplicate_directives(const std::vector<Token> &token) {
-  size_t pos = 0;
   size_t end = token.size();
   std::vector<Token> directives;
   size_t i = 0;
@@ -548,7 +547,6 @@ bool find_missing_directives(const std::vector<Token> &tokens) {
   // return true;
   if (tokens.empty())
     return true;
-  size_t pos = 0;
   size_t end = tokens.size();
   std::vector<Token> directives;
   size_t i = 0;

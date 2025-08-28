@@ -27,7 +27,6 @@ void Cgi_handler::set_cgi_path(std::string& cgi_path)
 
 char* get_absolute_path(const char* relative_path) 
 {
-    char *resolved_path;
     return realpath(relative_path, NULL); 
 }
 

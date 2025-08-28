@@ -145,12 +145,6 @@ std::string  Response::generate_cgi_output(std::string &file_path)
         }
 }
 
-char* local_get_absolute_path(const char* relative_path) 
-{
-    char *resolved_path;
-    return realpath(relative_path, NULL); 
-}
-
 void Response::get_error_page(int error_code, std::string& body)
 {
     std::map<int, std::string> config_error_page;

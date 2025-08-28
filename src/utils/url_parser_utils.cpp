@@ -68,7 +68,7 @@ bool is_valid_host(const std::string &path)
 
 bool is_controll_characters(char c)
 {
-	return (0 <= c && c <= 31 || c == 127);
+	return ((0 <= c && c <= 31) || c == 127);
 }
 
 bool is_hex_digit(char c) 

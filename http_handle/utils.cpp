@@ -41,7 +41,7 @@ int count_path_portions(std::string source)
     size_t pos;
     int count = 0;
     // skip the root /
-    for(int i = 1; i < source.length(); i++){
+    for(size_t i = 1; i < source.length(); i++){
         pos = source.find_first_of('/', i);
 
         if(pos == source.length() - 1)

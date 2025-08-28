@@ -48,7 +48,7 @@ std::string Request::find_directory_index(std::string path)
     struct dirent* entry;
     while((entry = readdir(dir)))
     {
-        for(int i = 0; i < sizeof(indexs) / sizeof(indexs[0]); i++){
+        for(unsigned int i = 0; i < sizeof(indexs) / sizeof(indexs[0]); i++){
             if(!strcmp(entry->d_name, indexs[i])){
                 closedir(dir);
                 return indexs[i];
@@ -178,7 +178,7 @@ void Request::open_temp_file(void)
 void write_chars(std::string name, std::string s)
 {
     std::cerr << "\n---------------------------- " << name << " ----------------------------\n";
-    for(int i = 0; i < s.length(); i++){
+    for(size_t i = 0; i < s.length(); i++){
         if (s[i] == '\r') std::cerr << "/r";
         else if (s[i] == '\n') std::cerr << "/n\n";
         else std::cerr << s[i];
@@ -227,7 +227,7 @@ bool Request::chunked_handle(void)
             chunked_body.erase(0, 2);
         return true;
     }
-    if(chunked_body.length() < chunk_lenght + 2) return false;
+    if(chunked_body.length() < static_cast<size_t>(chunk_lenght + 2)) return false;
 
     body = chunked_body.substr(0, chunk_lenght);
     chunked_body.erase(0, chunk_lenght + 2); // there is "\r\n" at the end but not sure in case of chunk merged with other

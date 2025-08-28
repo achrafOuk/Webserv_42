@@ -2,8 +2,8 @@
 
 Request_parse::Request_parse(std::vector<ServerHost>& hosts_conf, ServerHost& config)
     : response_status(200, "OK")
-    , hosts_conf(hosts_conf)
     , config(config)
+    , hosts_conf(hosts_conf)
     , isLocation(0)
 {}
 
@@ -170,8 +170,6 @@ bool Request_parse::check_headers(std::string header)
     }
     return true;
 }
-
-
 
 bool Request_parse::check_method(const std::string& meth)
 {

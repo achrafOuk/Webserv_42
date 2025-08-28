@@ -4,6 +4,7 @@
 #include "../http_handle/Request.hpp"
 #include "../http_handle/Response.hpp"
 #include <cstdio> // Required for remove()
+#include <sys/_types/_ssize_t.h>
 
 Server::Server()
 {
@@ -11,7 +12,7 @@ Server::Server()
 
 int is_socket_ready(std::vector <int> &sockets, int polls_fd)
 {
-	for(int i = 0; i < sockets.size();i++)
+	for(unsigned long i = 0; i < sockets.size();i++)
 	{
 		if (polls_fd == sockets[i])
 			return (sockets[i]);
@@ -44,7 +45,7 @@ void Server::add_poll_data(int socket_fd, int event)
 void Server::run_server()
 {
 	// initial poll fd
-	for(int i = 0; i < this->hosts.size();i++)
+	for(size_t i = 0; i < this->hosts.size();i++)
 	{
 		this->hosts[i].setup_listner_socket();
 		int socket_fd = this->hosts[i].get_socket_fd();
@@ -69,7 +70,6 @@ void Server::run_server()
 	struct sockaddr_storage remoteaddr; // Client address
 	char buff[50000];
 	std::map<int, Request*> client;
-	ssize_t bytes;
 	std::vector<char> req;
 	for(;;)
 	{
@@ -78,7 +78,7 @@ void Server::run_server()
 		{
 			continue;
 		}
-		for(int i = 0; i < this->polls_fd.size(); ++i)
+		for(size_t i = 0; i < this->polls_fd.size(); ++i)
 		{
 			int client_fd;
 			if (this->polls_fd[i].revents & POLLIN)
@@ -107,13 +107,13 @@ void Server::run_server()
 				{
 					// recieve data
 					int sender_fd = this->polls_fd[i].fd;
-					int bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
+					ssize_t bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
 					// std::cout << "bytes:"<<bytes << "\n";
 					if(bytes >= 0)
 					{
 						buff[bytes] = 0;
 						req.clear();
-						for(size_t i = 0; i < bytes; i++){
+						for(ssize_t i = 0; i < bytes; i++){
 							req.push_back(buff[i]);
 						}
 						int finished = 0;
@@ -164,7 +164,7 @@ void Server::add_new_host(ServerHost &host)
 
 Server::~Server()
 {
-	for(int i = 0; i < this->sockets.size();i++)
+	for(unsigned long i = 0; i < this->sockets.size();i++)
 	{
 		close(this->sockets[i]);
 	}
