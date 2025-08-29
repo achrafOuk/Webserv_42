@@ -4,7 +4,6 @@
 
 LocationConfig::LocationConfig() : autoindex(false)
 {
-	//indexes.push_back("index.html");
 }
 
 const std::string& LocationConfig::getUrl() const {
@@ -63,6 +62,11 @@ void LocationConfig::setRoot(const std::string& root) {
 	this->root = root;
 }
 
+void LocationConfig::set_error_page(int http_code, const std::string& page)
+{
+	this->error_pages[http_code] = page;
+}
+
 void LocationConfig::addAllowedMethod(const std::string& method )
 {
 	this->allowed_methods.push_back(method);
@@ -75,7 +79,6 @@ void LocationConfig::addRedirectionPage(int http_code, const std::string& page )
 
 std::map<int, std::string> LocationConfig::get_error_pages() 
 {
-	error_pages[404] = "./www/index.html";
 	return error_pages;
 }
 
@@ -88,3 +91,5 @@ void	LocationConfig::setUploadpath(const std::string& path)
 {
 	this->upload_path = path;
 }
+
+

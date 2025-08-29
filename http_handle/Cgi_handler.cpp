@@ -95,7 +95,7 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
         cgi_env["HTTP_COOKIE"]  = ""; 
     }
     cgi_env["REMOTE_ADDR"]       = "127.0.0.1";
-	cgi_env["REMOTE_HOST"]       = host;
+    cgi_env["REMOTE_HOST"]       = host;
 	/* cgi_env["REMOTE_USER"]    = ""; */
 	/* cgi_env["AUTH_TYPE"]      = ""; */
 	cgi_env["GATEWAY_INTERFACE"] = "CGI/1.1";
@@ -172,9 +172,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    char *cgi =  strdup(cgi_path.c_str());
 	    if (cgi == NULL)
 			exit (255);
-	    /* std::string file_path = request.get_requested_path(); */
 	    char *path = get_absolute_path(file_path.c_str());
-	    std::cerr << "2:"<<(file_path.c_str()) << "\n";
 	    if (path == NULL)
 			exit(255);
 	    std::cerr << "run this::"<< path << "\n";

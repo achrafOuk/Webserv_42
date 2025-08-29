@@ -170,7 +170,7 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
     }
     size_t i = 0;
     while (i < params.size() - 1) {
-      if (!is_string_alnum(params[i])) {
+      if (params[i][0] == '/' ||  !is_string_alnum(params[i]) ) {
         std::cerr << "[Error] 'error_page' status code must be alphanumeric: "
                   << params[i] << "\n";
         return true;
@@ -178,7 +178,7 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
       int page;
       std::stringstream ss(params[i]);
       ss >> page;
-      if (ss.fail() || page < 400 || page > 599) {
+      if (ss.fail() || !is_valid_http_error_status(page)) {
         std::cerr << "[Error] Invalid HTTP error code in 'error_page': "
                   << params[i] << "\n";
         return true;
@@ -207,6 +207,11 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
   } else if (directive == "root") {
     if (params.size() != 1) {
       std::cerr << "[Error] 'root' directive requires exactly one parameter.\n";
+      return true;
+    }
+    else if (params[0][0] != '/')
+    {
+      std::cerr << "[Error] 'root' directive requires a relative path.\n";
       return true;
     }
   } else if (directive == "index") {
@@ -260,7 +265,8 @@ bool SyntaxError::is_valid_directory_path(const std::string &path) {
   return true;
 }
 
-bool SyntaxError::validateLevelTwoDirective(const Token &token) {
+bool SyntaxError::validateLevelTwoDirective(const Token &token) 
+{
   std::string directive = token.get_directive();
   std::vector<std::string> params = token.get_params();
 
@@ -339,7 +345,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token &token) {
     }
     size_t i = 0;
     while (i < params.size() - 1) {
-      if (!is_string_alnum(params[i])) {
+      if (params[i][0] == '/' ||  !is_string_alnum(params[i]) ) {
         std::cerr << "[Error] 'error_page' status code must be alphanumeric: "
                   << params[i] << "\n";
         return true;
@@ -371,7 +377,17 @@ bool SyntaxError::validateLevelTwoDirective(const Token &token) {
       }
     }
   }
-
+  else if (directive == "root") {
+    if (params.size() != 1) {
+      std::cerr << "[Error] 'root' directive requires exactly one parameter.\n";
+      return true;
+    }
+    else if (params[0][0] != '/')
+    {
+      std::cerr << "[Error] 'root' directive requires a relative path.\n";
+      return true;
+    }
+  }
   return false;
 }
 

@@ -174,6 +174,16 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						{
 							serverhost->get_last_location_config()->setUploadpath(params[0]);
 						}
+						else if (directive == "error_page")
+						{
+							// collect error pages
+							std::string page = params[params.size() - 1];
+							for (size_t i =0; i < params.size() - 1;++i)
+							{
+								int http_code = string_to_int(params[i]);
+								serverhost->get_last_location_config()->set_error_page(http_code, page);
+							}
+						}
 						else if (directive == "index")
 						{
 							std::cout << "index inside location config\n";
@@ -183,7 +193,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 							}
 						}
 					}
-
 				break;
 		}
 		i++;

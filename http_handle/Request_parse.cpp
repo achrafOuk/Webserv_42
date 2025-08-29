@@ -34,6 +34,14 @@ const std::string& Request_parse::get_http_v(void) const
 
 const std::string& Request_parse::get_header(const std::string& key) const
 {
+    if (key == "Content-Length")
+    {
+	    for (std::map<std::string, std::string>::const_iterator it = headers.begin(); it != headers.end();++it)
+	    {
+		    std::cerr << "header:" << it->first << "=" << it->second << "\n";
+	    }
+	    std::cerr << "----------------------------------------\n";
+    }
     return headers.at(key); // i am not sure just filling it
 }
 
