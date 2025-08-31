@@ -268,56 +268,29 @@ void Response::response_generate(void)
    }
     std::string file_path =  request.get_requested_path();
     std::cout << "requested file:" << file_path << "\n";
-    if((request.get_response_code() == 200 || request.get_response_code() == 201) && file_path.empty())
-    {
-       error_page_generate(400);
-       return ;
-    }
-    else if (request.get_response_code() == 200 || request.get_response_code() == 201)
-    {
+    // if((request.get_response_code() == 200 || request.get_response_code() == 201) && file_path.empty())
+    // {
+    //    error_page_generate(400);
+    //    return ;
+    // }
+    // else if (request.get_response_code() == 200 || request.get_response_code() == 201)
+    // {
         // make this inside a 
         std::string file_extention = file_path.substr(file_path.rfind("."));
         if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
         {
 	     this->generate_cgi_output(file_path);
 	     return ;
-            /* std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php */
-            /* //std::map<std::string, std::string>::iterator it = cgi_config.begin(); */
-            /* if (cgi_config[file_extention] == "") */
-            /* { */
-            /*     error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE); */
-            /*     return ; */
-            /* } */
-            /* else */
-            /* { */
-            /*     if (access(file_path.c_str(), F_OK) == -1) */
-            /*     { */
-            /*         error_page_generate(HTTP_NOT_FOUND); */
-            /*         return ; */
-            /*     } */
-            /*     else if (access(file_path.c_str(), R_OK) == -1) */
-            /*     { */
-            /*         error_page_generate(HTTP_FORBIDDEN); */
-            /*         return ; */
-            /*     } */
-            /*     else */
-            /*     { */
-            /*         Cgi_handler cgi; */
-            /*         cgi.set_cgi_headers(request, file_path); */
-            /*         cgi.run_http_request(request, *this, cgi_config[file_extention]); */
-            /*         this->response =  cgi.get_cgi_response(); */
-            /*         return ; */
-            /*     } */
-            /* } */
         }
-    }
-    if(request.get_response_code() == 200)
+    // }
+    // if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);
     if(request.get_response_code() == 201)
         file_data = CREATED_201;
     else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
 
+    std::cerr << "file:"<<file_data.length()   << "\n";
     response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";

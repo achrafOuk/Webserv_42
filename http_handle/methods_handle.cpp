@@ -277,7 +277,8 @@ bool Request::post_request(std::string &req)
 
         // std::cout << "counter = " << file_counter << '\n';
 
-    if(file_counter == string_to_int(get_header("Content-Length"))  || file_counter == 0 || get_header("Transfer-Encoding") == "chunked" || file_counter == 0)
+    //   if(file_counter == string_to_int(get_header("Content-Length"))  || (get_header("Transfer-Encoding") == "chunked" && file_counter == 0))
+    if (file_counter == string_to_int(get_header("Content-Length"))  || (get_header("Transfer-Encoding") == "chunked"))
     {
         // partion_step = BODY_PARSE;
         return true;

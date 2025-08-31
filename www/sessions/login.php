@@ -12,7 +12,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($username === "admin" && $password === "secret") {
         // save the username in the session
         $_SESSION["user"] = $username;
-        header("Location: /sessions/login.php");
+        header("Location: /sessions/other.php");
         die();
     } else {
         $message = "<p style='color: red;'>Invalid username or password.</p>";

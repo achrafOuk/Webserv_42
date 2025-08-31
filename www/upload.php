@@ -6,6 +6,7 @@ if (!is_dir($upload_dir)) {
     mkdir($upload_dir, 0755, true);
 }
 
+var_dump($_FILES);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     var_dump($_FILES);
     if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {

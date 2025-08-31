@@ -127,7 +127,7 @@ void Server::run_server()
 								std::cerr << "send error\n";
 							close(sender_fd);
 							close(client[sender_fd]->get_body_fd());
-							remove(client[sender_fd]->get_filename().c_str());
+							//remove(client[sender_fd]->get_filename().c_str());
 							delete client[sender_fd];
 							this->polls_fd.erase(this->polls_fd.begin() + i);
 							i--;

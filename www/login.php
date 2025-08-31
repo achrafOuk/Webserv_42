@@ -2,7 +2,7 @@
 // Simple login logic (for testing only — not secure for real use)
 $valid_username = "admin";
 $valid_password = "1234";
-
+var_dump($_POST);
 // Get posted data
 $username = $_POST['username'] ?? '';
 $password = $_POST['password'] ?? '';
