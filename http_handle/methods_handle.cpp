@@ -68,21 +68,24 @@ bool Request::join_to_index(void)
         return true;
     }
 
-    // to fix
-    std::string index = "";
+    std::string index;
+    std::vector<std::string> conf_indexs;
     if (isLocation && location.getIndexes().size())
     {
-        index = location.getIndexes()[0] ;
+        conf_indexs = location.getIndexes();
     }
     else if (!isLocation && config.get_indexes_files().size())
     {
-        index = config.get_indexes_files()[0]; 
+        conf_indexs = config.get_indexes_files();
     }
-    //std::string index = (isLocation ? location.getIndexes()[0] : config.get_indexes_files()[0]);
-    std::cout << "path + index ==> " << requested_path + index << '\n';
-    if(!index.empty() && try_open(requested_path + index, path_fd) && requested_path != "./"){
-        requested_path += index;
-        return true;
+
+    if(!conf_indexs.empty()){
+        for(size_t i = 0; i < conf_indexs.size(); i++){
+            if(try_open(requested_path + conf_indexs[i], path_fd)){
+                requested_path += conf_indexs[i];
+                return true;
+            }
+        }
     }
     else
     {
@@ -93,12 +96,6 @@ bool Request::join_to_index(void)
             requested_path += index;
             return true;
         }
-    }
-
-    if(requested_path == "./")
-    {
-        path_fd = -2; // that means this a root and if no index file should the response get the defined
-        return false;
     }
 
     bool auto_index = (isLocation ? location.getAutoIndex() : true);
@@ -113,6 +110,12 @@ bool Request::join_to_index(void)
         fill_err_request(403, "Forbiden");
         return false;
     }
+
+    // if(requested_path == "./") // that was for home page, but no need
+    // {
+    //     path_fd = -2; // that means this a root and if no index file should the response get the defined
+    //     return true;
+    // }
 
     return true;
 }
@@ -163,13 +166,22 @@ bool Request::delete_request(void)
     return true;
 }
 
+int directory_exists(const char *path) // move this to utils
+{
+    struct stat sb;
+    if (stat(path, &sb) == 0 && S_ISDIR(sb.st_mode)) {
+        return 1; // Directory exists
+    }
+    return 0;     // Directory does not exist or is not a directory
+}
+
 void Request::open_temp_file(void)
 {
     // std::string base_name("/tmp/webserv_temp_"); // should be this but i will create in root project for now
     std::string base_name("./temp_file/webserv_temp_");
     for(int i = 0; ; i++){
-        file_name = base_name + int_to_string(i);
-        if((temp_fd = open(file_name.c_str(), O_CREAT | O_RDWR | O_EXCL, 0600)) >= 0)
+        temp_file = base_name + int_to_string(i);
+        if((temp_fd = open(temp_file.c_str(), O_CREAT | O_RDWR | O_EXCL, 0600)) >= 0)
             break;
     }
     // unlink(file_name.c_str());
@@ -216,7 +228,7 @@ bool Request::chunked_handle(void)
     if(chunk_wait == false){
         chunk_lenght = get_chunk_lenght();
         if(chunk_lenght == -1){
-            std::cerr << "\n||/r/n not found||\n";   
+            // std::cerr << "\n||/r/n not found||\n";   
             return false;
         }
         chunk_wait = true;
@@ -265,6 +277,20 @@ bool Request::appendBodyToFile(const std::string& body_part)
     return true;
 }
 
+bool Request::upload_data(void)
+{
+    // read the file and parse it, open file with filename in headers + path in config file
+    // int fd;
+    // fd = open(temp_file.c_str(), O_RDONLY);
+    // if(fd < 0){
+    //     fill_err_request(500, "Internal Error");
+    //     partion_step = FINISH;
+    //     return false;
+    // }
+    return true;
+
+}
+
 bool Request::post_request(std::string &req)
 {
     if(partion_step == BODY_LEV_OPEN_FILE){
@@ -275,12 +301,14 @@ bool Request::post_request(std::string &req)
     if(!appendBodyToFile(req))
         return false;
 
-        // std::cout << "counter = " << file_counter << '\n';
+    // uplaod files
+    if(!upload_data())
+        return false;
 
-    //   if(file_counter == string_to_int(get_header("Content-Length"))  || (get_header("Transfer-Encoding") == "chunked" && file_counter == 0))
-    if (file_counter == string_to_int(get_header("Content-Length"))  || (get_header("Transfer-Encoding") == "chunked"))
+    if(file_counter == string_to_int(get_header("Content-Length"))  || (get_header("Transfer-Encoding") == "chunked" && file_counter == 0))
     {
         // partion_step = BODY_PARSE;
+        close(temp_fd);
         return true;
     }
 

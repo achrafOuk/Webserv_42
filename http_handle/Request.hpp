@@ -30,7 +30,7 @@ class Request : public Request_parse
         bool isLocation;
         std::string requested_path;
 
-        std::string file_name;
+        std::string temp_file;
         int temp_fd;
         int file_counter;
         std::string chunked_body;
@@ -69,8 +69,9 @@ class Request : public Request_parse
         bool appendBodyToFile(const std::string&);
         bool chunked_handle(void);
         int get_chunk_lenght(void);
+        bool upload_data(void);
 
-        std::string get_filename(void);
+        std::string get_temp_file(void);
         int get_body_fd(void);
 
         // for directory, try to find the correct index and check if there auto index there or return a forbiden http error

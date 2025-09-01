@@ -32,7 +32,7 @@ char* get_absolute_path(const char* relative_path)
 
 void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path) 
 {
-    std::cerr << "relative_path:" << relative_path << "\n";
+    // std::cerr << "relative_path:" << relative_path << "\n";
     std::string query_strings;
 
     // extract query params
@@ -135,13 +135,13 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
 	{
-		std::cerr << "here1\n";
+		// std::cerr << "here1\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
 	if (fcntl(out_pipes[0], F_SETFL, O_NONBLOCK) == -1) 
 	{
-		std::cerr << "here2\n";
+		// std::cerr << "here2\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -150,7 +150,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	pid_t pid = fork(); 
 	if (pid == -1) 
 	{
-	   std::cerr << "here3\n";
+	//    std::cerr << "here3\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -164,7 +164,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    int post_body_fd = -1; 
 	    if (request.get_method() == "POST")
 	    {
-		post_body_fd = open(request.get_filename().c_str(), O_RDONLY);
+		post_body_fd = open(request.get_temp_file().c_str(), O_RDONLY);
 		if (post_body_fd == -1)
 			exit(255);
 		dup2(post_body_fd, 0);
@@ -175,7 +175,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
 			exit(255);
-	    std::cerr << "run this::"<< path << "\n";
+	    // std::cerr << "run this::"<< path << "\n";
 	    char *str[] = {cgi, path, NULL};
 	    execve(str[0], str, this->cgi_headers_char);
 	    std::perror("perror:");
@@ -198,7 +198,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    {
 
 		close(out_pipes[0]);
-		   std::cerr << "here4\n";
+		//    std::cerr << "here4\n";
 	        this->response = response.error_page_generate(500);
 		return ;
 	    }
@@ -231,7 +231,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else if (n == -1)
 	{
-	   std::cerr << "here4\n";
+	//    std::cerr << "here4\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
@@ -249,7 +249,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else
 	{
-	    std::cerr << "here5\n";
+	    // std::cerr << "here5\n";
 	    response_stream <<  ( WEXITSTATUS(status) == 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 500 Internal Server Error\r\n")   ;
 	}
 

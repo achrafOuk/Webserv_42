@@ -24,9 +24,9 @@ std::string Request::get_requested_path(void)
     return requested_path;
 }
 
-std::string Request::get_filename(void)
+std::string Request::get_temp_file(void)
 {
-    return file_name;
+    return temp_file;
 }
 
 int Request::get_body_fd(void)
