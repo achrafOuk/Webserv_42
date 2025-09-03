@@ -205,6 +205,10 @@ void Response::get_error_page(int error_code, std::string& body)
         case HTTP_LENGTH_REQUIRED:
             body = ERROR_411;
             return;
+	// case HTTP_REQUEST_TIMEOUT:
+	case 408:
+	    body = ERROR_408;
+	    return ;
 
         case HTTP_PAYLOAD_TOO_LARGE:
             body = ERROR_413;
@@ -268,21 +272,15 @@ void Response::response_generate(void)
    }
     std::string file_path =  request.get_requested_path();
     std::cout << "requested file:" << file_path << "\n";
-    // if((request.get_response_code() == 200 || request.get_response_code() == 201) && file_path.empty())
-    // {
-    //    error_page_generate(400);
-    //    return ;
-    // }
-    // else if (request.get_response_code() == 200 || request.get_response_code() == 201)
-    // {
-        // make this inside a 
-        std::string file_extention = file_path.substr(file_path.rfind("."));
-        if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
-        {
-            this->generate_cgi_output(file_path);
-            return ;
-        }
-    // }
+    if (file_path.size())
+    {
+	    std::string file_extention = file_path.substr(file_path.rfind("."));
+	    if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
+	    {
+		    this->generate_cgi_output(file_path);
+		    return ;
+	    }
+    }
     if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);
     if(request.get_response_code() == 201)
@@ -290,7 +288,6 @@ void Response::response_generate(void)
     else if (!is_redirect_code(request.get_response_code()))
         get_error_page(request.get_response_code(), file_data);
 
-    // std::cerr << "file:"<<file_data.length()   << "\n";
     response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";

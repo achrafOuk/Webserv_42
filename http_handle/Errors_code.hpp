@@ -9,6 +9,8 @@
 #define ERROR_404 "<!DOCTYPE html>\n<html>\n<head>\n<title>404 Not Found</title>\n</head>\n<body>\n<center><h1>404 Not Found</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_403 "<!DOCTYPE html>\n<html>\n<head>\n<title>403 Forbidden</title>\n</head>\n<body>\n<center><h1>403 Forbidden</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_405 "<!DOCTYPE html>\n<html>\n<head>\n<title>405 Method Not Allowed</title>\n</head>\n<body>\n<center><h1>405 Method Not Allowed</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
+#define ERROR_408 "<!doctype html>\n <html> \n<head> \n <title>408 Gateway timeout</title> \n</head >\n <body> \n <center><h1>408 Request Timeout</h1></center> \n <hr /> <center>mginx</center> \n </body> \n </html> "
+#
 #define ERROR_411 "<!DOCTYPE html>\n<html>\n<head>\n<title>411 Length Required</title>\n</head>\n<body>\n<center><h1>411 Length Required</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_413 "<!DOCTYPE html>\n<html>\n<head>\n<title>413 Payload Too Large</title>\n</head>\n<body>\n<center><h1>413 Payload Too Large</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"
 #define ERROR_415 "<!DOCTYPE html>\n<html>\n<head>\n<title>415 Unsupported Media Type</title>\n</head>\n<body>\n<center><h1>415 Unsupported Media Type</h1></center>\n<hr><center>mginx</center>\n</body>\n</html>"

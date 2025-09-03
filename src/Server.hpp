@@ -14,6 +14,8 @@
 #include <vector>
 #include "ServerHost.hpp"
 
+#define IDLE_TIMEOUT 15
+
 class Server
 {
 	public:
