@@ -48,7 +48,6 @@ void Server::run_server()
     {
         this->hosts[i].setup_listner_socket();
         int socket_fd = this->hosts[i].get_socket_fd();
-        std::cerr << "socket_fd:" << socket_fd << "\n";
         if (socket_fd != -1)
         {
             // set socket non blocking
