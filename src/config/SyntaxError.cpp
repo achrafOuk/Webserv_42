@@ -488,13 +488,19 @@ bool is_missing(const std::vector<Token> &tokens) {
   directives.push_back(std::make_pair(std::string("root"), 1));
 
   for (size_t j = 0; j < directives.size(); j++) {
-    // if (std::find(found_tokens.begin(), found_tokens.end(), directives[j]) ==
-    // found_tokens.end())
+    // if (std::find(found_tokens.begin(), found_tokens.end(), directives[j]) == found_tokens.end())
     // {
-    //     std::cerr << "[ERROR] missing directive in the config file: "
-    //               << directives[j].first << "\n";
+    //     std::cerr << "[ERROR] missing directive in the config file: " << directives[j].first << "\n";
     //     return true;
     // }
+    for (size_t i=0; i < found_tokens.size();++i) {
+	if (found_tokens[i].first == directives[j].first && found_tokens[i].second == directives[j].second)
+	{
+		    continue;
+	}
+        std::cerr << "[ERROR] missing directive in the config file: " << directives[j].first << "\n";
+        return true;
+    }
   }
 
   // Reset for per-location checks
@@ -711,16 +717,15 @@ bool SyntaxError::checkSimenticError(std::vector<Token> &tokens, int &level) {
     i++;
   }
 
-  if (this->find_duplicate_directives(tokens)) {
-    return true;
-  }
-
-  std::cout << "file:" << find_missing_directives(tokens) << "\n";
-  if (find_missing_directives(tokens)) {
-    // std::cerr << "[ERROR] Missing mandatory directives after parsing\n";
-    return true;
-  }
-  return false;
+  return (this->find_duplicate_directives(tokens) || find_missing_directives(tokens)) ;
+  // if (this->find_duplicate_directives(tokens)) {
+  //   return true;
+  // }
+  // if (find_missing_directives(tokens)) {
+  //   // std::cerr << "[ERROR] Missing mandatory directives after parsing\n";
+  //   return true;
+  // }
+  // return false;
 }
 
 SyntaxError::~SyntaxError() {}

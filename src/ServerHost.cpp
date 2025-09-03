@@ -69,9 +69,9 @@ void ServerHost::setup_listner_socket()
 
     int err = getaddrinfo(this->host.c_str(), this->port.c_str(), &hints, &res);
     if (err != 0 || !res) 
-	{
+    {
         std::cerr << "getaddrinfo: " << gai_strerror(err) << "\n";
-		return ;
+	return ;
     }
 
     int sockfd = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
@@ -86,21 +86,23 @@ void ServerHost::setup_listner_socket()
     setsockopt(sockfd, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
 
     if (bind(sockfd, res->ai_addr, res->ai_addrlen) == -1) 
-	{
+    {
         std::perror("bind");
         close(sockfd);
         freeaddrinfo(res);
-		return ;
+	return ; 
     }
-	if (listen(sockfd, SOMAXCONN) == -1) 
-	{
-		std::cerr << "listen() failed\n";
-		close(sockfd);
-		return ;
-	}
+    if (listen(sockfd, SOMAXCONN) == -1) 
+    {
+	std::cerr << "listen() failed\n";
+	freeaddrinfo(res);
+	close(sockfd);
+	return ;
+    }
     freeaddrinfo(res);
-	fcntl(sockfd, F_SETFL, O_NONBLOCK);
-	this->listener_socket = sockfd;
+    fcntl(sockfd, F_SETFL, O_NONBLOCK);
+    this->listener_socket = sockfd;
+    std::cout << "[INFO] listening on " << this->host << ":" << this->port << "\n";
 }
 
 int ServerHost::get_socket_fd() 
@@ -114,11 +116,6 @@ std::string& ServerHost::get_server_name() {
 }
 
 std::vector<std::string>& ServerHost::get_indexes_files() {
-	std::cout << "get indexes:\n";
-	for (size_t i=0; i < indexes_files.size();i++)
-	{
-		std::cout << "index:" << indexes_files[0] << "\n";
-	}
 	return indexes_files;
 }
 

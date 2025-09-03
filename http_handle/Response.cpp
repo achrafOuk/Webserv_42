@@ -136,7 +136,6 @@ std::string  Response::generate_cgi_output(std::string &file_path)
 		else
 		{
 			Cgi_handler cgi;
-			std::cout << "file_path:" <<file_path << "\n";
 			cgi.set_cgi_headers(request, file_path);
 			cgi.run_http_request(request, *this, cgi_config[file_extention], file_path);
 			this->response =  cgi.get_cgi_response();
@@ -178,9 +177,8 @@ void Response::get_error_page(int error_code, std::string& body)
 	    //std::cout << access(path_err.c_str(), R_OK) << ":"<<path_err <<"\n";
 	    if (access(path_err.c_str(), R_OK | F_OK) == 0)
 	    {
-            this->response = generate_cgi_output(path_err);
-            std::cout << response << "\n";
-            return;
+		    this->response = generate_cgi_output(path_err);
+		    return;
 	    }
     }
 
@@ -271,15 +269,11 @@ void Response::response_generate(void)
 	    return ;
    }
     std::string file_path =  request.get_requested_path();
-    std::cout << "requested file:" << file_path << "\n";
-    if (file_path.size())
+    std::string file_extention = file_path.substr(file_path.rfind("."));
+    if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
     {
-	    std::string file_extention = file_path.substr(file_path.rfind("."));
-	    if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
-	    {
-		    this->generate_cgi_output(file_path);
-		    return ;
-	    }
+	    this->generate_cgi_output(file_path);
+	    return ;
     }
     if(request.get_response_code() == 200)
         read_and_fill(request.get_path_fd(), file_data);

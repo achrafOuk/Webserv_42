@@ -186,7 +186,6 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 						}
 						else if (directive == "index")
 						{
-							std::cout << "index inside location config\n";
 							for (size_t j =0; j < params.size(); j++)
 							{
 								serverhost->get_last_location_config()->setIndex(params[j]);
