@@ -66,7 +66,7 @@ void Server::run_server()
         return;
     }
     struct sockaddr_storage remoteaddr; // Client address
-    char buff[50000];
+    char buff[4092];
     std::map<int, Request*> client;
     std::map<int, time_t> last_activity; // track last activity
     std::vector<char> req;

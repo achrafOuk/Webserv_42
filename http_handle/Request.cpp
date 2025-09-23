@@ -12,6 +12,8 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     // std::cerr << "request created\n";
     file_counter = 0;
     partion_step = 0;
+    is_uploading = 0;
+    filename_fd = -1;
 }
 
 ServerHost& Request::get_config(void)
@@ -102,7 +104,7 @@ int Request::request_handle(std::vector<char> _req)
 
     if (get_method() == "DELETE") return delete_request();
 
-    if(get_method() == "POST" && (partion_step == BODY_LEV_OPEN_FILE || partion_step == BODY_COLLECT) && !post_request(req))
+    if(get_method() == "POST" && get_response_code() == 201 && (partion_step == BODY_LEV_OPEN_FILE || partion_step == BODY_COLLECT) && !post_request(req))
         return 0; // that mean that the request not finished yet
 
     if(is_redirect_code(get_response_code()))

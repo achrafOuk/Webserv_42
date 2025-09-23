@@ -36,6 +36,14 @@ class Request : public Request_parse
         std::string chunked_body;
         ssize_t chunk_lenght;
         bool chunk_wait;
+
+        std::ifstream data_file;
+        std::string multipart_body;
+        std::string filename;
+        int filename_fd;
+        std::string body_content;
+        bool is_uploading;
+        // std::ostream out_file;
         
         int partion_step;  // 0 first line + headders collection  1 fl and headers parse  2 body handle  3 finish request
 
@@ -70,6 +78,7 @@ class Request : public Request_parse
         bool chunked_handle(void);
         int get_chunk_lenght(void);
         bool upload_data(void);
+        bool upload(void);
 
         std::string get_temp_file(void);
         int get_body_fd(void);

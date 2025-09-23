@@ -96,14 +96,19 @@ void Response::read_and_fill(int fd, std::string& file_data)
         return;
     }
 
-    char buffer[1024];
+    char buffer[4092];
     ssize_t bytes;
 
-    while((bytes = read(fd, buffer, sizeof(buffer))) > 0)
-    {
-        file_data.append(buffer, bytes);
-    }
-    close(fd);
+    // TODO : handle the chunked response
+
+    bytes = read(fd, buffer, sizeof(buffer));
+    file_data.append(buffer, bytes);
+    // while((bytes = read(fd, buffer, sizeof(buffer))) > 0)
+    // {
+
+    //     file_data.append(buffer, bytes);
+    // }
+    // close(fd);
 
     return ;
 }
@@ -269,10 +274,14 @@ void Response::response_generate(void)
 	    return ;
    }
     std::string file_path =  request.get_requested_path();
-    std::string file_extention = file_path.substr(file_path.rfind("."));
-    if ((check_path(file_path.c_str()) == 1) && !this->is_standared_file(file_extention) && !request.get_isLocation())
+    std::size_t pos = file_path.rfind(".");
+    std::string file_extention = "";
+    if(pos != std::string::npos) file_extention = file_path.substr(pos);
+    std::cout << "isLocation = " << request.get_isLocation() << "\n";
+    // 
+    if ((check_path(file_path.c_str()) == 1) && !file_extention.empty() && !this->is_standared_file(file_extention) )
     {
-	    this->generate_cgi_output(file_path);
+        this->generate_cgi_output(file_path);
 	    return ;
     }
     if(request.get_response_code() == 200)

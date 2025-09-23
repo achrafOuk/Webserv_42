@@ -49,6 +49,11 @@ void LocationConfig::setAutoIndex(bool ai) {
 	autoindex = ai;
 }
 
+void LocationConfig::set_upload_path(std::string path)
+{
+	upload_path = path;
+}
+
 // TODO: use this
 void LocationConfig::setIndex(const std::string& idx) {
 	indexes.push_back(idx);

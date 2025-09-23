@@ -34,14 +34,14 @@ const std::string& Request_parse::get_http_v(void) const
 
 const std::string& Request_parse::get_header(const std::string& key) const
 {
-    if (key == "Content-Length")
-    {
-	    for (std::map<std::string, std::string>::const_iterator it = headers.begin(); it != headers.end();++it)
-	    {
-		    std::cerr << "header:" << it->first << "=" << it->second << "\n";
-	    }
-	    std::cerr << "----------------------------------------\n";
-    }
+    // if (key == "Content-Length")
+    // {
+	//     for (std::map<std::string, std::string>::const_iterator it = headers.begin(); it != headers.end();++it)
+	//     {
+	// 	    std::cerr << "header:" << it->first << "=" << it->second << "\n";
+	//     }
+	//     std::cerr << "----------------------------------------\n";
+    // }
     return headers.at(key); // i am not sure just filling it
 }
 
@@ -214,6 +214,22 @@ bool Request_parse::check_method(const std::string& meth)
     if(meth == "POST") set_response_code(201); // initial the successful response
     
     method = meth;
+
+    std::string upload_path = location.get_upload_path();
+    if(meth == "POST" && isLocation && !upload_path.empty())
+    {
+        if(upload_path[upload_path.length() - 1] != '/') location.set_upload_path(upload_path + "/");
+
+        DIR* dir = opendir(upload_path.c_str());
+        if(!dir){
+            fill_err_request(500, "Internal Server error");
+            closedir(dir);
+            return true; // 
+        }        
+        closedir(dir);
+    }
+
+    
     return true;
 }
 
@@ -338,12 +354,13 @@ bool Request_parse::check_is_location(void)
     std::vector<LocationConfig> locations = config.get_locations_config();
     std::string req_path_portion;
     int count_portions = 0;
+    // std::cout << "vector size= " << locations.size() << '\n';
     
     for(v_it = locations.begin(); v_it != locations.end(); v_it++){
         count_portions = count_path_portions((*v_it).getUrl());
         req_path_portion = path_portion(path, count_portions);
         // std::cerr << "count = " << count_path_portions << '\n';
-        // std::cerr << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
+        std::cerr << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
         if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
             location = *v_it;
             full_path = sub_path(path, location.getUrl());
@@ -356,29 +373,29 @@ bool Request_parse::check_is_location(void)
     return false;
 }
 
-// bool Request_parse::find_boundary(void)
-// {
-//     size_t pos;
-//     std::string content_type = headers["Content-Type"];
+bool Request_parse::find_boundary(void)
+{
+    size_t pos;
+    std::string content_type = headers["Content-Type"];
 
-//     if(!content_type.empty() && content_type.substr(0, sizeof("multipart/form-data") - 1) == "multipart/form-data"){
-//         pos = content_type.find("; ");
-//         if(pos == std::string::npos){
-//             fill_err_request(400, "Bad Request");
-//             return false;
-//         }
-//         headers["Content-Type"] = content_type.substr(0, pos - 1);
-//         boundary = content_type.substr(pos + sizeof("; "));
-//         if(pos + sizeof("; boundary=") >= content_type.length()){
-//             fill_err_request(400, "Bad Request");
-//             return false;
-//         }
-//         boundary = content_type.substr(pos + sizeof("boundary=") + 1);
-//         return true;
-//     }
-//     return true;
+    if(!content_type.empty() && content_type.substr(0, sizeof("multipart/form-data") - 1) == "multipart/form-data"){
+        pos = content_type.find("; ");
+        if(pos == std::string::npos){
+            fill_err_request(400, "Bad Request");
+            return false;
+        }
+        headers["Content-Type"] = content_type.substr(0, pos);
+        boundary = content_type.substr(pos + sizeof("; "));
+        if(pos + sizeof("; boundary=") >= content_type.length()){
+            fill_err_request(400, "Bad Request");
+            return false;
+        }
+        boundary = content_type.substr(pos + sizeof("boundary=") + 1);
+        return true;
+    }
+    return true;
     
-// }
+}
 
 bool Request_parse::set_data(const std::string& req)
 {
@@ -424,8 +441,8 @@ bool Request_parse::set_data(const std::string& req)
     if(!check_http_v(req.substr(0, pos)))
         return false;
 
-    // if(method == "POST" && !find_boundary())
-    //     return false;
+    if(method == "POST" && !find_boundary())
+        return false;
 
     is_chunked = (headers["Transfer-Encoding"] == "chunked");
 

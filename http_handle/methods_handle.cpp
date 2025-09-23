@@ -98,7 +98,7 @@ bool Request::join_to_index(void)
         }
     }
 
-    bool auto_index = (isLocation ? location.getAutoIndex() : true);
+    bool auto_index = (isLocation ? location.getAutoIndex() : config.get_autoindex());
     if(auto_index)
     {
         fill_err_request(200, "OK");
@@ -178,7 +178,7 @@ int directory_exists(const char *path) // move this to utils
 void Request::open_temp_file(void)
 {
     // std::string base_name("/tmp/webserv_temp_"); // should be this but i will create in root project for now
-    std::string base_name("./temp_file/webserv_temp_");
+    std::string base_name("/home/mtalbi/goinfre/uploaded_web/webserv_temp_");
     for(int i = 0; ; i++){
         temp_file = base_name + int_to_string(i);
         if((temp_fd = open(temp_file.c_str(), O_CREAT | O_RDWR | O_EXCL, 0600)) >= 0)
@@ -225,6 +225,12 @@ int Request::get_chunk_lenght(void)
 
 bool Request::chunked_handle(void)
 {
+    // check if it is above the max_body_size
+    if(config.get_client_max_body_size() >= 0 && file_counter > config.get_client_max_body_size()){
+        fill_err_request(413, "Content Too Large");
+        return true;
+    }
+
     if(chunk_wait == false){
         chunk_lenght = get_chunk_lenght();
         if(chunk_lenght == -1){
@@ -258,6 +264,76 @@ bool Request::chunked_handle(void)
 
 }
 
+bool Request::upload(void)
+{
+    std::string boundary = "--" + get_boundary();
+    std::string last_boundary = boundary + "--";
+
+    while (true)
+    {
+        if (is_uploading && filename_fd != -1) {
+            size_t boundary_pos = multipart_body.find(boundary);
+            if (boundary_pos == std::string::npos)
+            {
+                write(filename_fd, multipart_body.c_str(), multipart_body.size());
+                multipart_body.clear();
+                return true; // wait for next chunk
+            }
+            else
+            {
+                write(filename_fd, multipart_body.c_str(), boundary_pos);
+
+                close(filename_fd);
+                filename_fd = -1;
+                is_uploading = false;
+
+                multipart_body.erase(0, boundary_pos);
+                continue;
+            }
+        }
+
+        size_t start = multipart_body.find(boundary);
+        if (start == std::string::npos)
+            break; // incomplete wait for more
+
+        start += boundary.length();
+
+        if (multipart_body.compare(start, 2, "--") == 0)
+        {
+            multipart_body.clear(); // last boundary
+            return true;
+        }
+        if (multipart_body.compare(start, 2, "\r\n") == 0)
+            start += 2;
+
+        // Find headers
+        size_t headers_end = multipart_body.find("\r\n\r\n", start);
+        if (headers_end == std::string::npos)
+            break; // incomplete headers
+
+        std::string headers = multipart_body.substr(start, headers_end - start);
+        multipart_body.erase(0, headers_end + 4);
+
+        size_t filename_pos = headers.find("filename");
+        if (filename_pos != std::string::npos) {
+            size_t first_quote = headers.find("\"", filename_pos);
+            size_t second_quote = headers.find("\"", first_quote + 1);
+            if (first_quote != std::string::npos && second_quote != std::string::npos) {
+                filename = headers.substr(first_quote + 1, second_quote - first_quote - 1);
+                std::string base_path = location.get_upload_path() + filename;
+                filename_fd = open(base_path.c_str(), O_CREAT | O_WRONLY | O_TRUNC, 0644);
+                if(filename_fd == -1) continue;
+                is_uploading = true;
+            }
+        }
+
+    }
+
+    return true;
+}
+
+
+
 bool Request::appendBodyToFile(const std::string& body_part)
 {
     if(get_header("Transfer-Encoding") == "chunked")
@@ -267,9 +343,20 @@ bool Request::appendBodyToFile(const std::string& body_part)
             return false;
         return true;
     }
-    // else body += body_part;
+    else if(get_header("Content-Type") == "multipart/form-data")
+    {
+        multipart_body += body_part;
 
-    // TODO: CHECK IF THE DATA READED IS ABOVE THE MAX BODY SIZE
+        // write on temp file
+        write(temp_fd, body_part.c_str(), body_part.length());
+        file_counter += body_part.length();
+        // std::cout << "isLocation = " << isLocation << '\n';
+        // std::cout << " path = " << location.get_upload_path() << "\n";
+
+        if(isLocation && !upload())
+            return false;
+        return true;
+    }
 
     write(temp_fd, body_part.c_str(), body_part.length());
     file_counter += body_part.length();
@@ -279,14 +366,36 @@ bool Request::appendBodyToFile(const std::string& body_part)
 
 bool Request::upload_data(void)
 {
-    // read the file and parse it, open file with filename in headers + path in config file
-    // int fd;
-    // fd = open(temp_file.c_str(), O_RDONLY);
-    // if(fd < 0){
-    //     fill_err_request(500, "Internal Error");
-    //     partion_step = FINISH;
-    //     return false;
-    // }
+    data_file.open(temp_file.c_str());
+    std::size_t pos;
+    std::string buff;
+    std::string filename;
+    while(true)
+    {
+        std::getline(data_file, buff);
+        if(buff == "--" + get_boundary() + "--") break;
+        else if(buff == get_boundary()) continue;
+        else
+        {
+            pos = buff.find("filename"); // if there a filename, that means this portion is for a file
+            if(pos != std::string::npos){
+                filename = buff.substr(pos + sizeof("filename=\"") - 1, buff.find_last_of("\"") - 1);
+                filename = "/home/mtalbi/goinfre/uploaded_web/" + filename;
+                // reach the "\r\n\r\n"
+                while(std::getline(data_file, buff) && buff != "\r"); // getline return line without '\n'
+                std::ofstream out(filename.c_str());
+                while(std::getline(data_file, buff) && buff != get_boundary() && buff != "--" + get_boundary() + "--")
+                    out << buff;
+                if(buff == "--" + get_boundary() + "--") break;
+                if(buff == get_boundary()) continue;
+            }
+        }
+    }
+    if(data_file.bad()){
+        std::cerr << "Memory isssues";
+        // handle the full storage issue
+    }
+    
     return true;
 
 }
@@ -302,12 +411,11 @@ bool Request::post_request(std::string &req)
         return false;
 
     // uplaod files
-    if(!upload_data())
-        return false;
+    // if(!upload_data())
+    //     return false;
 
-    if(file_counter == string_to_int(get_header("Content-Length"))  || (get_header("Transfer-Encoding") == "chunked" && file_counter == 0))
+    if(file_counter == string_to_int(get_header("Content-Length"))  || get_header("Transfer-Encoding") == "chunked")
     {
-        // partion_step = BODY_PARSE;
         close(temp_fd);
         return true;
     }

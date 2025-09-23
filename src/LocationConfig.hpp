@@ -30,6 +30,7 @@ class LocationConfig
 		void addAllowedMethod(const std::string& method);
 		void addRedirectionPage(int http_code, const std::string& page );
 		void set_error_page(int http_code, const std::string& page );
+		void set_upload_path(std::string);
 	private:
 		std::string url;
 		bool autoindex;

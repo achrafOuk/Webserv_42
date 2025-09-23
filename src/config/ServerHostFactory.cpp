@@ -160,7 +160,11 @@ std::vector<ServerHost> ServerHostFactory::servers_hosts(std::vector<Token>token
 								serverhost->get_last_location_config()->addAllowedMethod(params[j]);
 						}
 						else if (directive == "alias")
-								serverhost->get_last_location_config()->setAlias(params[0]);
+					
+							serverhost->get_last_location_config()->setAlias(params[0]);
+							// std::cout << "alias params:" << params.size() << "\n";
+						
+								
 						else if (directive == "return")
 						{
 							std::string page = params[params.size() - 1];

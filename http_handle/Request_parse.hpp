@@ -5,6 +5,7 @@
 // #include "Request.hpp"
 #include <algorithm>
 #include <sstream>
+#include <dirent.h>
 #include "../src/ServerHost.hpp"
 #include "../src/LocationConfig.hpp"
 #include "../src/Server.hpp"
