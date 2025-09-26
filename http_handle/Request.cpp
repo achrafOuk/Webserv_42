@@ -73,6 +73,8 @@ int Request::get_full_request(std::string& partial_req)
 
 int Request::request_handle(std::vector<char> _req)
 {
+    if(partion_step == REQUEST_FINISH) return 1;
+
     std::string req;
     if((partion_step == START && _req.size() == 0) ){
         fill_err_request(400, "Bad Request");
@@ -115,5 +117,6 @@ int Request::request_handle(std::vector<char> _req)
      if(!get_request())
         return 1;
 
+    partion_step = REQUEST_FINISH;
     return 1;
 }

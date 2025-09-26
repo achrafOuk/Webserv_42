@@ -84,3 +84,18 @@ std::string sub_path(std::string source, std::string to_erase)
     pos += to_erase.length();
     return source.substr(pos);
 }
+
+std::string intToHex(int n)
+{
+    std::stringstream ss;
+    ss << std::hex << std::uppercase << n; // hex + uppercase A-F
+    return ss.str();
+}
+
+long getFileSize(const std::string& filename)
+{
+    struct stat st;
+    if (stat(filename.c_str(), &st) == 0)
+        return st.st_size;
+    return -1; // error
+}

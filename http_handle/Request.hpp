@@ -100,7 +100,7 @@ enum request_level
     L_H_PARSE = 2,
     BODY_LEV_OPEN_FILE = 3,
     BODY_COLLECT = 4,
-    FINISH = 5,
+    REQUEST_FINISH = 5,
 };
 
 #endif

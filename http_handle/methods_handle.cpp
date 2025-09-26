@@ -410,12 +410,9 @@ bool Request::post_request(std::string &req)
     if(!appendBodyToFile(req))
         return false;
 
-    // uplaod files
-    // if(!upload_data())
-    //     return false;
-
     if(file_counter == string_to_int(get_header("Content-Length"))  || get_header("Transfer-Encoding") == "chunked")
     {
+        partion_step = REQUEST_FINISH;
         close(temp_fd);
         return true;
     }

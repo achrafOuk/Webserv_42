@@ -7,7 +7,10 @@
 
 Response::Response(Request& req)
     : request(req)
-{}
+{
+    response_stat = RESPONSE_START;
+    is_chunked = 0;
+}
 
 bool ends_with(const std::string& path, std::string extention)
 {
@@ -82,75 +85,78 @@ std::string generate_autoindex_page(const std::string& dir_path, const std::stri
 }
 
 
-void Response::read_and_fill(int fd, std::string& file_data)
+bool Response::read_and_fill(int fd, std::string& file_data)
 {
-    if(fd == -2) // in case of the index of the webserve not exit
-    {
-        file_data.append(INDEX_MGINX);
-        return;
-    }
+    // if(fd == -2) // in case of the index of the webserve not exit
+    // {
+    //     file_data.append(INDEX_MGINX);
+    //     return true;
+    // }
 
     if(fd == -3) // auto index case, should generate a page html with the correct file system content
     {
         file_data.append(generate_autoindex_page(request.get_requested_path(), request.get_path()));
-        return;
+        return true;
     }
 
-    char buffer[4092];
+    char buffer[4096];
     ssize_t bytes;
 
     // TODO : handle the chunked response
 
     bytes = read(fd, buffer, sizeof(buffer));
+
+    if(bytes <= 0) return false;
+
     file_data.append(buffer, bytes);
-    // while((bytes = read(fd, buffer, sizeof(buffer))) > 0)
-    // {
 
-    //     file_data.append(buffer, bytes);
-    // }
-    // close(fd);
-
-    return ;
+    return true;
 }
 
 
 
 std::string  Response::generate_cgi_output(std::string &file_path)
 {
-	/* std::cout << file_path << "\n"; */
+	// std::cout << file_path << "\n";
         // make this inside a 
 	std::string file_extention = file_path.substr(file_path.rfind("."));
         std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php
         if (cgi_config[file_extention] == "")
         {
                    error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
-                    return this->response;
+                    return this->_response;
         }
         else
         {
 		if (access(file_path.c_str(), F_OK) == -1)
 		{
 			error_page_generate(HTTP_NOT_FOUND);
-			return this->response;
+			return this->_response;
 		}
 		else if (access(file_path.c_str(), R_OK) == -1)
 		{
 			error_page_generate(HTTP_FORBIDDEN);
-			return this->response;
+			return this->_response;
 		}
 		else
 		{
 			Cgi_handler cgi;
 			cgi.set_cgi_headers(request, file_path);
 			cgi.run_http_request(request, *this, cgi_config[file_extention], file_path);
-			this->response =  cgi.get_cgi_response();
-			return this->response;
+			this->_response =  cgi.get_cgi_response();
+			return this->_response;
 		}
         }
 }
 
-void Response::get_error_page(int error_code, std::string& body)
+bool Response::get_static_page(int error_code, std::string& body)
 {
+    if(request.get_response_code() == 201)
+    {
+        file_data = CREATED_201;
+        return true;
+    }
+
     std::map<int, std::string> config_error_page;
     if(request.get_isLocation()) config_error_page = request.get_location().get_error_pages();
     else config_error_page = request.get_config().get_error_pages();
@@ -169,10 +175,9 @@ void Response::get_error_page(int error_code, std::string& body)
 		    // std::cout << "~~> error page:" << path_err << "\n";
 		    int err_fd = -1;
 		    // path_err = "." + path_err;
-		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0){
-                read_and_fill(err_fd, body);
-                return;
-		    }
+		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
+                return read_and_fill(err_fd, body);
+
 	    }
         // ./www/location/index.php
 	    if (path_err[0] != '.')
@@ -182,8 +187,8 @@ void Response::get_error_page(int error_code, std::string& body)
 	    //std::cout << access(path_err.c_str(), R_OK) << ":"<<path_err <<"\n";
 	    if (access(path_err.c_str(), R_OK | F_OK) == 0)
 	    {
-		    this->response = generate_cgi_output(path_err);
-		    return;
+		    this->_response = generate_cgi_output(path_err);
+		    return true;
 	    }
     }
 
@@ -191,60 +196,61 @@ void Response::get_error_page(int error_code, std::string& body)
     {
         case HTTP_BAD_REQUEST:
             body = ERROR_400;
-            return;
+            return true;
 
         case HTTP_FORBIDDEN:
             body = ERROR_403;
-            return;
+            return true;
         
         case HTTP_NOT_FOUND:
             body = ERROR_404;
-            return;
+            return true;
 
         case HTTP_METHOD_NOT_ALLOWED:
             body = ERROR_405;
-            return;
+            return true;
 
         case HTTP_LENGTH_REQUIRED:
             body = ERROR_411;
-            return;
-	// case HTTP_REQUEST_TIMEOUT:
-	case 408:
-	    body = ERROR_408;
-	    return ;
+            return true;
+        // case HTTP_REQUEST_TIMEOUT:
+        case 408:
+            body = ERROR_408;
+            return true ;
 
         case HTTP_PAYLOAD_TOO_LARGE:
             body = ERROR_413;
-            return;
+            return true;
 
         case HTTP_UNSUPPORTED_MEDIA_TYPE:
             body = ERROR_415;
-            return;
+            return true;
         case HTTP_INTERNAL_SERVER_ERROR:
             body = ERROR_500;
-            return;
+            return true;
         case HTTP_NOT_IMPLEMENTED:
             body = ERROR_501;
-            return;
+            return true;
         case HTTP_GATEWAY_TIMEOUT :
             body = ERROR_504;
-            return;
+            return true;
     }
+    return true;
 }
 
 
 std::string Response::error_page_generate(int http_status_code)
 {
     std::string body;
-    get_error_page(http_status_code, body);
-    if (response != "")
-	    return response;
-    this->response = "HTTP/1.1 " + int_to_string(http_status_code) + " "+ request.get_response_msg() + "\r\n";
-    response += "Content-Length:" +  int_to_string(body.length()) + "\r\n";
-    response += "Connection: close\r\n";
-    response += "\r\n";
-    response += body;
-    return response;
+    get_static_page(http_status_code, body);
+    if (_response != "")
+	    return _response;
+    _response = "HTTP/1.1 " + int_to_string(http_status_code) + " "+ request.get_response_msg() + "\r\n";
+    _response += "Content-Length:" +  int_to_string(body.length()) + "\r\n";
+    _response += "Connection: close\r\n";
+    _response += "\r\n";
+    _response += body;
+    return _response;
 }
 
 bool Response::is_standared_file(const std::string &extention)
@@ -263,45 +269,122 @@ bool Response::is_standared_file(const std::string &extention)
     return std::find(extensions.begin(), extensions.end(),extention) != extensions.end();
 }
 
-void Response::response_generate(void)
+bool Response::cgi_res(void)
 {
-   if (request.get_method() == "DELETE")
-   {
-	   response = "HTTP/1.1 " + int_to_string(request.get_response_code()) + " "+ request.get_response_msg() + "\r\n";
-	   response += "Content-Length: 0\r\n";
-	    response += "Connection: close\r\n";
-	    response += "\r\n";
-	    return ;
-   }
     std::string file_path =  request.get_requested_path();
     std::size_t pos = file_path.rfind(".");
     std::string file_extention = "";
     if(pos != std::string::npos) file_extention = file_path.substr(pos);
-    std::cout << "isLocation = " << request.get_isLocation() << "\n";
-    // 
     if ((check_path(file_path.c_str()) == 1) && !file_extention.empty() && !this->is_standared_file(file_extention) )
     {
         this->generate_cgi_output(file_path);
-	    return ;
+	    return true;
     }
-    if(request.get_response_code() == 200)
-        read_and_fill(request.get_path_fd(), file_data);
-    if(request.get_response_code() == 201)
-        file_data = CREATED_201;
-    else if (!is_redirect_code(request.get_response_code()))
-        get_error_page(request.get_response_code(), file_data);
-
-    response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
-    response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
-    response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
-    response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
-    response += "Connection: close\r\n";
-    response += "\r\n";
-    response += file_data + "\r\n";
+    return false;
 }
 
-std::string Response::get_response(void)
+// bool Response::response_generate(std::string& response)
+// {
+//     if (request.get_method() == "DELETE")
+//     {
+//         response = "HTTP/1.1 " + int_to_string(request.get_response_code()) + " "+ request.get_response_msg() + "\r\n";
+//         response += "Content-Length: 0\r\n";
+//         response += "Connection: close\r\n";
+//         response += "\r\n";
+//         return true;
+//     }
+//     std::string file_path =  request.get_requested_path();
+//     std::size_t pos = file_path.rfind(".");
+//     std::string file_extention = "";
+//     if(pos != std::string::npos) file_extention = file_path.substr(pos);
+//     if ((check_path(file_path.c_str()) == 1) && !file_extention.empty() && !this->is_standared_file(file_extention) )
+//     {
+//         this->generate_cgi_output(file_path);
+// 	    return true;
+//     }
+//     if(request.get_response_code() == 200)
+//         read_and_fill(request.get_path_fd(), file_data);
+//     if(request.get_response_code() == 201)
+//         file_data = CREATED_201;
+//     else if (!is_redirect_code(request.get_response_code()))
+//         get_error_page(request.get_response_code(), file_data);
+
+//     response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
+//     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
+//     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
+//     response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
+//     response += "Connection: close\r\n";
+//     response += "\r\n";
+//     response += file_data + "\r\n";
+
+//     return true;
+// }
+
+void Response::headers_gen(void)
 {
-    response_generate();
-    return response;
+    file_size = getFileSize(request.get_requested_path());
+    is_chunked = (file_size > 4096 && request.get_path_fd() >= 0); // check also if the requested file is exist and no error hapened
+
+    std::string status_code = int_to_string(request.get_response_code());
+    std::string connection = (is_chunked ? "Keep-Alive" : "close");
+    std::string content_type = (request.get_path_fd() >= 0 ? get_mime_type(request.get_requested_path()) : "text/html");
+    std::string content_lenght = int_to_string(body.length());
+
+    headers += "HTTP/1.1 " + status_code + " " + request.get_response_msg() + "\r\n";
+    headers += "Connection: " + connection + "\r\n";
+    headers += "Content-Type: " + content_type + "\r\n";
+    headers += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
+    headers += (!is_chunked ? "Content-Length: " + content_lenght + "\r\n" : "");
+    headers += (is_chunked ? "Transfer-Encoding: chunked\r\n" : "");
+
+    headers += "\r\n";
+}
+
+bool Response::response_generate(std::string& response)
+{
+    bool readed;
+
+    // body read
+    if(request.get_response_code() == 200)
+        readed = read_and_fill(request.get_path_fd(), body);
+    else if ((!is_redirect_code(request.get_response_code())))
+        get_static_page(request.get_response_code(), body);
+
+    // generate headers
+    if(response_stat == RESPONSE_START)
+    {
+        headers_gen();
+        response.append(headers);
+        response_stat = HEADER_GENERATED;
+    }
+
+    if(is_chunked)
+    {
+        if(readed)
+        {
+            std::string lenght = intToHex(static_cast<int>(body.length()));
+            response.append(lenght + "\r\n");
+            response.append(body);
+            response.append("\r\n");
+            body.clear();
+            return false;
+        }
+        else
+        {
+            response.append("0\r\n\r\n");
+            return true;
+        }
+    }
+
+    response.append(body);
+
+    return true;
+}
+
+bool Response::get_response(std::string &response)
+{
+    if(cgi_res())
+        return true;
+
+    return response_generate(response);
 }
