@@ -51,6 +51,8 @@ class Request_parse : public response_status
         LocationConfig& get_location(void);
         bool get_isLocation(void);
 
+        void set_full_path(std::string);
+
         void fill_err_request(int, std::string);
 
         bool set_data(const std::string&);

@@ -65,6 +65,11 @@ bool Request_parse::get_isLocation(void)
     return isLocation;
 }
 
+void Request_parse::set_full_path(std::string path)
+{
+    full_path = path;
+}
+
 const std::string Request_parse::get_boundary(void)
 {
     return boundary;

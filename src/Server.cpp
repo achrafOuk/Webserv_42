@@ -77,7 +77,6 @@ void Server::run_server()
         int status = poll(&this->polls_fd[0], polls_fd.size(), 2000); 
         if (status < 0)
         {
-            // std::cout << "[here]\n";
             continue;
         }
 

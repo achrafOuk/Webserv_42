@@ -123,29 +123,29 @@ std::string  Response::generate_cgi_output(std::string &file_path)
         std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php
         if (cgi_config[file_extention] == "")
         {
-                   error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
-                    return this->_response;
+            error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
+            return this->_response;
         }
         else
         {
-		if (access(file_path.c_str(), F_OK) == -1)
-		{
-			error_page_generate(HTTP_NOT_FOUND);
-			return this->_response;
-		}
-		else if (access(file_path.c_str(), R_OK) == -1)
-		{
-			error_page_generate(HTTP_FORBIDDEN);
-			return this->_response;
-		}
-		else
-		{
-			Cgi_handler cgi;
-			cgi.set_cgi_headers(request, file_path);
-			cgi.run_http_request(request, *this, cgi_config[file_extention], file_path);
-			this->_response =  cgi.get_cgi_response();
-			return this->_response;
-		}
+            if (access(file_path.c_str(), F_OK) == -1)
+            {
+                error_page_generate(HTTP_NOT_FOUND);
+                return this->_response;
+            }
+            else if (access(file_path.c_str(), R_OK) == -1)
+            {
+                error_page_generate(HTTP_FORBIDDEN);
+                return this->_response;
+            }
+            else
+            {
+                Cgi_handler cgi;
+                cgi.set_cgi_headers(request, file_path);
+                cgi.run_http_request(request, *this, cgi_config[file_extention], file_path);
+                this->_response =  cgi.get_cgi_response();
+                return this->_response;
+            }
         }
 }
 
@@ -166,7 +166,7 @@ bool Response::get_static_page(int error_code, std::string& body)
     std::string path_err = config_error_page[error_code];
     // std::cout << "error path:" << path_err << "\n";
     size_t extention_pos = path_err.rfind(".");
-    if (path_err.size() && extention_pos)
+    if (path_err.size() && extention_pos != std::string::npos)
     {
 	    std::string extention = path_err.substr(extention_pos);
 	    /* std::cout << "extention_pos" << extention_pos << ":"<< path_err.size() << "\n"; */
@@ -307,7 +307,7 @@ bool Response::cgi_res(void)
 //     if(request.get_response_code() == 201)
 //         file_data = CREATED_201;
 //     else if (!is_redirect_code(request.get_response_code()))
-//         get_error_page(request.get_response_code(), file_data);
+//         get_static_page(request.get_response_code(), file_data);
 
 //     response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
 //     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
@@ -381,10 +381,24 @@ bool Response::response_generate(std::string& response)
     return true;
 }
 
+bool Response::delete_response(std::string& response)
+{
+    response = "HTTP/1.1 " + int_to_string(request.get_response_code()) + " "+ request.get_response_msg() + "\r\n";
+    response += "Content-Length: 0\r\n";
+    response += "Connection: close\r\n";
+    response += "\r\n";
+    return true;
+}
+
 bool Response::get_response(std::string &response)
 {
-    if(cgi_res())
+    if(request.get_method() == "DELETE")
+        return delete_response(response);
+
+    if(cgi_res()){
+        response.append(_response);
         return true;
+    }
 
     return response_generate(response);
 }

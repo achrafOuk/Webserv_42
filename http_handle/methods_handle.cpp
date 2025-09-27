@@ -35,9 +35,10 @@ bool Request::try_open(std::string path, int& fd)
     return true;
 }
 
-std::string Request::find_directory_index(std::string path)
+std::string Request::find_directory_index(std::string path, int is_php_index)
 {
     const char* indexs[2] = {"index.html", "index.htm"};
+    std::string php_index = "index.php";
 
     DIR* dir = opendir(path.c_str());
     if(!dir){
@@ -49,11 +50,13 @@ std::string Request::find_directory_index(std::string path)
     while((entry = readdir(dir)))
     {
         for(unsigned int i = 0; i < sizeof(indexs) / sizeof(indexs[0]); i++){
-            if(!strcmp(entry->d_name, indexs[i])){
+            if(!is_php_index && !strcmp(entry->d_name, indexs[i])){
                 closedir(dir);
                 return indexs[i];
             }
         }
+        if(is_php_index && !strcmp(entry->d_name, "index.php"))
+            return php_index;
     }
     closedir(dir);
     return "";
@@ -62,9 +65,10 @@ std::string Request::find_directory_index(std::string path)
 bool Request::join_to_index(void)
 {
     if(requested_path[requested_path.length() - 1] != '/' && requested_path != "./"){
+        std::string location_path = "http://" + get_header("Host") + "/" + requested_path + "/";
         set_response_code(301);
-        set_response_msg("Moved Permanebtly");
-        requested_path += "/";
+        set_response_msg("Moved Permanently");
+        requested_path = location_path;
         return true;
     }
 
@@ -89,7 +93,7 @@ bool Request::join_to_index(void)
     }
     else
     {
-        index = find_directory_index(requested_path);
+        index = find_directory_index(requested_path, 0);
         if(index.empty() && get_response_code() == 500)
             return false;
         if(!index.empty() && try_open(requested_path + index, path_fd)){
@@ -122,7 +126,7 @@ bool Request::join_to_index(void)
 
 bool Request::get_request(void)
 {
-    requested_path = "." + requested_path;
+    // requested_path = "." + requested_path;
     // std::cerr << requested_path << "\n";
 
     if(check_path_type(requested_path.c_str()) == 1){
@@ -147,21 +151,21 @@ bool Request::delete_request(void)
     int path_type = check_path_type(file_path.c_str());
     switch(path_type)
     {
-    case -1 :
-        this->fill_err_request(HTTP_NOT_FOUND, "Page not found");
-        break;
-    case 0 :
-        this->fill_err_request(HTTP_FORBIDDEN, "Forbidden");
-        break;
-    case 1:
-        if (access(file_path.c_str(), W_OK) == -1)
-        {
-            if (errno == EACCES)
-                this->fill_err_request(HTTP_FORBIDDEN, "Forbidden");
-            else
-                this->fill_err_request(500, "Internal error");
-        }
-        this->fill_err_request(HTTP_NO_CONTENT, "No content");
+        case -1 :
+            this->fill_err_request(HTTP_NOT_FOUND, "Page not found");
+            break;
+        case 0 :
+            this->fill_err_request(HTTP_FORBIDDEN, "Forbidden");
+            break;
+        case 1:
+            if (access(file_path.c_str(), W_OK) == -1)
+            {
+                if (errno == EACCES)
+                    this->fill_err_request(HTTP_FORBIDDEN, "Forbidden");
+                else
+                    this->fill_err_request(500, "Internal error");
+            }
+            this->fill_err_request(HTTP_NO_CONTENT, "No content");
     }
     return true;
 }
@@ -400,8 +404,39 @@ bool Request::upload_data(void)
 
 }
 
+bool Request::post_path_valid(void)
+{
+    std::string path = requested_path;
+    std::string index;
+    char last_slash = path[path.length() - 1];
+
+    if(check_path_type(requested_path.c_str()) == 0) // case of post to a dirctory
+    {
+        if(last_slash != '/')
+        {
+            fill_err_request(404, "Not Found");
+            return false;
+        }
+        index = find_directory_index(requested_path, 1);
+        path = requested_path + index;
+        if(!index.empty() && !access(path.c_str(), R_OK)){
+            requested_path += index;
+            return true;
+        }
+        fill_err_request(404, "Not Found");
+        return false;
+    }
+    return true;
+}
+
 bool Request::post_request(std::string &req)
 {
+    if(!post_path_valid())
+    {
+        partion_step = REQUEST_FINISH;
+        return true;
+    }
+
     if(partion_step == BODY_LEV_OPEN_FILE){
         open_temp_file();
         partion_step = BODY_COLLECT;

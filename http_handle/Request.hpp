@@ -79,13 +79,14 @@ class Request : public Request_parse
         int get_chunk_lenght(void);
         bool upload_data(void);
         bool upload(void);
+        bool post_path_valid(void);
 
         std::string get_temp_file(void);
         int get_body_fd(void);
 
         // for directory, try to find the correct index and check if there auto index there or return a forbiden http error
         bool join_to_index(void);
-        std::string find_directory_index(std::string path); // open directory and try find propriate index{.html, .php}
+        std::string find_directory_index(std::string path, int is_php_index); // open directory and try find propriate index{.html, .php}
 
         // is_?
         // bool is_file_or_dir(std::string&);

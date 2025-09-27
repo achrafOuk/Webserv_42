@@ -27,8 +27,8 @@ class Response
         bool is_standared_file(const std::string &extention);
 	    std::string  generate_cgi_output(std::string &file_path);
         bool cgi_res(void);
-
         void headers_gen(void);
+        bool delete_response(std::string&);
 
 };
 
