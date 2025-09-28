@@ -92,8 +92,10 @@ int Request::request_handle(std::vector<char> _req)
     }
 
     if (partion_step == LINE_HEADER_LEV){
-        if (!set_data(request))
+        if (!set_data(request)){
+            partion_step = REQUEST_FINISH;
             return 1;
+        }
         else
             partion_step = L_H_PARSE;
     }
@@ -105,7 +107,11 @@ int Request::request_handle(std::vector<char> _req)
         partion_step = BODY_LEV_OPEN_FILE;
     }
 
-    if (get_method() == "DELETE") return delete_request();
+    if (get_method() == "DELETE")
+    {
+        partion_step = REQUEST_FINISH;
+        return delete_request();
+    }
 
     if(get_method() == "POST" && get_response_code() == 201 && (partion_step == BODY_LEV_OPEN_FILE || partion_step == BODY_COLLECT) && !post_request(req))
         return 0; // that mean that the request not finished yet

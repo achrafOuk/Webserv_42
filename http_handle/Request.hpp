@@ -77,7 +77,6 @@ class Request : public Request_parse
         bool appendBodyToFile(const std::string&);
         bool chunked_handle(void);
         int get_chunk_lenght(void);
-        bool upload_data(void);
         bool upload(void);
         bool post_path_valid(void);
 

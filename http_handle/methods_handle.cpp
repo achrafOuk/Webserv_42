@@ -182,7 +182,7 @@ int directory_exists(const char *path) // move this to utils
 void Request::open_temp_file(void)
 {
     // std::string base_name("/tmp/webserv_temp_"); // should be this but i will create in root project for now
-    std::string base_name("/home/mtalbi/goinfre/uploaded_web/webserv_temp_");
+    std::string base_name("./temp_file");
     for(int i = 0; ; i++){
         temp_file = base_name + int_to_string(i);
         if((temp_fd = open(temp_file.c_str(), O_CREAT | O_RDWR | O_EXCL, 0600)) >= 0)
@@ -207,11 +207,6 @@ int Request::get_chunk_lenght(void)
     size_t pos;
     size_t sep;
     size_t _chunk_lenght;
-
-
-
-    // std::cerr << "\nfind in pos = " << chunked_body.find("\r\n") << '\n';
-    // write_chars("chunked body", chunked_body);
 
     pos = chunked_body.find("\r\n");
     if(pos == std::string::npos)
@@ -336,8 +331,6 @@ bool Request::upload(void)
     return true;
 }
 
-
-
 bool Request::appendBodyToFile(const std::string& body_part)
 {
     if(get_header("Transfer-Encoding") == "chunked")
@@ -354,8 +347,6 @@ bool Request::appendBodyToFile(const std::string& body_part)
         // write on temp file
         write(temp_fd, body_part.c_str(), body_part.length());
         file_counter += body_part.length();
-        // std::cout << "isLocation = " << isLocation << '\n';
-        // std::cout << " path = " << location.get_upload_path() << "\n";
 
         if(isLocation && !upload())
             return false;
@@ -366,42 +357,6 @@ bool Request::appendBodyToFile(const std::string& body_part)
     file_counter += body_part.length();
 
     return true;
-}
-
-bool Request::upload_data(void)
-{
-    data_file.open(temp_file.c_str());
-    std::size_t pos;
-    std::string buff;
-    std::string filename;
-    while(true)
-    {
-        std::getline(data_file, buff);
-        if(buff == "--" + get_boundary() + "--") break;
-        else if(buff == get_boundary()) continue;
-        else
-        {
-            pos = buff.find("filename"); // if there a filename, that means this portion is for a file
-            if(pos != std::string::npos){
-                filename = buff.substr(pos + sizeof("filename=\"") - 1, buff.find_last_of("\"") - 1);
-                filename = "/home/mtalbi/goinfre/uploaded_web/" + filename;
-                // reach the "\r\n\r\n"
-                while(std::getline(data_file, buff) && buff != "\r"); // getline return line without '\n'
-                std::ofstream out(filename.c_str());
-                while(std::getline(data_file, buff) && buff != get_boundary() && buff != "--" + get_boundary() + "--")
-                    out << buff;
-                if(buff == "--" + get_boundary() + "--") break;
-                if(buff == get_boundary()) continue;
-            }
-        }
-    }
-    if(data_file.bad()){
-        std::cerr << "Memory isssues";
-        // handle the full storage issue
-    }
-    
-    return true;
-
 }
 
 bool Request::post_path_valid(void)

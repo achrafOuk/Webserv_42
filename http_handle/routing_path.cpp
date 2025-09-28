@@ -46,10 +46,4 @@ void Request::routing_path(void)
         // std::cerr << "not location\n";
         // std::cerr << "(server root) full path = " << requested_path << '\n';
     }
-
-    // int fd = open("./temp_file/test", O_CREAT | O_WRONLY, 0664);
-    // write(fd, requested_path.c_str(), requested_path.length());
-
-    // std::cout << "[Requested]= " << requested_path << "\n";
-
 }

@@ -42,7 +42,7 @@ const std::string& Request_parse::get_header(const std::string& key) const
 	//     }
 	//     std::cerr << "----------------------------------------\n";
     // }
-    return headers.at(key); // i am not sure just filling it
+    return headers.at(key);
 }
 
 const std::string& Request_parse::get_body(void) const
@@ -112,40 +112,6 @@ bool Request_parse::find_host(void)
     // ---> config  = genereate_default_config_file()
     return true;
 }
-
-// bool Request_parse::check_headers(std::string header)
-// {
-//     int pos_nl, pos_2p;
-
-//     std::string line;
-//     if(header.empty()){
-//         // bad request
-//         return false;
-//     }
-//     while(!header.empty())
-//     {
-//         pos_nl = header.find("\r\n");
-//         if(pos_nl == std::string::npos)
-//             break;
-//         line = header.substr(0, pos_nl);
-
-//         pos_2p = line.find(": ");
-//         if(line.empty())
-//             break;
-//         if(pos_2p != std::string::npos)
-//             headers[line.substr(0, pos_2p)] = line.substr(pos_2p + 2);
-//         else return false;
-
-//         header = header.substr(pos_nl + 2);
-//     }
-
-//     // for(m_it it = headers.begin(); it != headers.end(); it++){
-//     //     std::cerr << "|" << (*it).first << "|   :   |" << (*it).second << "|\n";
-//     // }
-    
-//     return true;
-// }
-//
 
 bool Request_parse::check_headers(std::string header)
 {
@@ -223,13 +189,16 @@ bool Request_parse::check_method(const std::string& meth)
     std::string upload_path = location.get_upload_path();
     if(meth == "POST" && isLocation && !upload_path.empty())
     {
+        if(upload_path[0] != '.') location.set_upload_path("." + upload_path);
+        upload_path = location.get_upload_path();
         if(upload_path[upload_path.length() - 1] != '/') location.set_upload_path(upload_path + "/");
 
+        std::cout << "upload path = " << upload_path << "\n";
         DIR* dir = opendir(upload_path.c_str());
         if(!dir){
             fill_err_request(500, "Internal Server error");
             closedir(dir);
-            return true; // 
+            return false;
         }        
         closedir(dir);
     }

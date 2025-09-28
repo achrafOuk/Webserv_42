@@ -283,43 +283,6 @@ bool Response::cgi_res(void)
     return false;
 }
 
-// bool Response::response_generate(std::string& response)
-// {
-//     if (request.get_method() == "DELETE")
-//     {
-//         response = "HTTP/1.1 " + int_to_string(request.get_response_code()) + " "+ request.get_response_msg() + "\r\n";
-//         response += "Content-Length: 0\r\n";
-//         response += "Connection: close\r\n";
-//         response += "\r\n";
-//         return true;
-//     }
-//     std::string file_path =  request.get_requested_path();
-//     std::size_t pos = file_path.rfind(".");
-//     std::string file_extention = "";
-//     if(pos != std::string::npos) file_extention = file_path.substr(pos);
-//     if ((check_path(file_path.c_str()) == 1) && !file_extention.empty() && !this->is_standared_file(file_extention) )
-//     {
-//         this->generate_cgi_output(file_path);
-// 	    return true;
-//     }
-//     if(request.get_response_code() == 200)
-//         read_and_fill(request.get_path_fd(), file_data);
-//     if(request.get_response_code() == 201)
-//         file_data = CREATED_201;
-//     else if (!is_redirect_code(request.get_response_code()))
-//         get_static_page(request.get_response_code(), file_data);
-
-//     response += "HTTP/1.1 " + int_to_string(request.get_response_code()) + " " + request.get_response_msg() + "\r\n";
-//     response += "Content-Type: " + (request.get_path_fd() > 0 ? get_mime_type(request.get_requested_path()) : "text/html") + "\r\n";  // make this as default, but should be handled if there provided in config 
-//     response += "Content-Length: " + int_to_string(file_data.length()) + "\r\n";
-//     response += (is_redirect_code(request.get_response_code()) ? "Location: " + request.get_requested_path() + "\r\n" : "");
-//     response += "Connection: close\r\n";
-//     response += "\r\n";
-//     response += file_data + "\r\n";
-
-//     return true;
-// }
-
 void Response::headers_gen(void)
 {
     file_size = getFileSize(request.get_requested_path());
