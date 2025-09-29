@@ -1,4 +1,3 @@
-#pragma once
 #ifndef REQUEST_PARSE_HPP
 #define REQUEST_PARSE_HPP
 
@@ -8,7 +7,6 @@
 #include <dirent.h>
 #include "../src/ServerHost.hpp"
 #include "../src/LocationConfig.hpp"
-#include "../src/Server.hpp"
 #include "response_status.hpp"
 #include "utils.hpp"
 
@@ -33,7 +31,6 @@ class Request_parse : public response_status
         std::ofstream tmp_file;
         std::string boundary;
         bool is_chunked;
-        std::size_t chunk_lenght;
         
     public:
         Request_parse(std::vector<ServerHost>&, ServerHost&);
