@@ -9,7 +9,6 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     , partion_step(0)
     , path_fd(-1)
 {
-    // std::cerr << "request created\n";
     file_counter = 0;
     partion_step = 0;
     is_uploading = 0;
@@ -85,8 +84,6 @@ int Request::request_handle(std::vector<char> _req)
         req += _req[i];
     }
 
-    // std::cerr << "+++++++++++++++++++++\n" << req << "\n++++++++++++++++++++\n";
-
     if (partion_step == START && !get_full_request(req)){
         return 0; // not finished
     }
@@ -119,9 +116,7 @@ int Request::request_handle(std::vector<char> _req)
     if(partion_step != REQUEST_FINISH && is_redirect_code(get_response_code()))
         return 1;
 
-    // std::cerr << "++++++ body ++++++ \n" << body << "\n--" << get_boundary() << "--" << '\n';
-
-     if(partion_step != REQUEST_FINISH && !get_request())
+    if(partion_step != REQUEST_FINISH && !get_request())
         return 1;
 
     partion_step = REQUEST_FINISH;

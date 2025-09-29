@@ -44,19 +44,6 @@ bool Parsing::parse_config_file(std::string const &file_path)
 	    std::cerr << "[ERROR] don't leave config file empty\n";
 	    return true;
     }
-    // for (size_t i = 0; i < tokens.size();++i)
-    // {
-    //     if (tokens[i].get_directive()  != "alias")
-    //     {
-    //     std::cout << "token:" << tokens[i].get_directive() << "\n";
-    //      for (size_t j = 0; j < tokens[j].get_params().size();++j)
-    //      {
-    //           std::cout << "params:" << tokens[i].get_params()[j] << "\n";
-    //      }
-    //       std::cout << "-----------------"<< "\n";
-    //     }
-        
-    // }
     if (syntaxerror.checkSyntax(tokens))
 	    return true;
     int level=0;

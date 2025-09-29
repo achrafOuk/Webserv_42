@@ -189,7 +189,6 @@ bool is_valid_url_path(const std::string &path)
 
 bool is_valid_url(const std::string &path)
 {
-	// std::cerr << path << "\n";
 	if (path.empty())
 		return false;
 	size_t  i = 0;

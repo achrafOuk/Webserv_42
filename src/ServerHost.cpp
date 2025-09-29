@@ -70,7 +70,7 @@ void ServerHost::setup_listner_socket()
     int err = getaddrinfo(this->host.c_str(), this->port.c_str(), &hints, &res);
     if (err != 0 || !res) 
     {
-        std::cerr << "getaddrinfo: " << gai_strerror(err) << "\n";
+        std::cerr << "[ERROR] getaddrinfo: " << gai_strerror(err) << "\n";
 	return ;
     }
 
@@ -90,14 +90,14 @@ void ServerHost::setup_listner_socket()
         std::perror("bind");
         close(sockfd);
         freeaddrinfo(res);
-	return ; 
+		return ; 
     }
     if (listen(sockfd, SOMAXCONN) == -1) 
     {
-	std::cerr << "listen() failed\n";
-	freeaddrinfo(res);
-	close(sockfd);
-	return ;
+		std::cerr << "[ERROR] listen() failed\n";
+		freeaddrinfo(res);
+		close(sockfd);
+		return ;
     }
     freeaddrinfo(res);
     fcntl(sockfd, F_SETFL, O_NONBLOCK);

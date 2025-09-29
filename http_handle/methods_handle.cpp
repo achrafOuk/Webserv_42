@@ -3,8 +3,7 @@
 
 bool Request::try_open(std::string path, int& fd)
 {
-    //std::cerr << "try open:" << path << "\n";
-    if(get_response_code() != 200)  // just in case of index not found and still path as directory
+    if(get_response_code() != 200)  
         return false;
 
     if(access(path.c_str(), R_OK) == -1)
@@ -105,30 +104,20 @@ bool Request::join_to_index(void)
     bool auto_index = (isLocation ? location.getAutoIndex() : config.get_autoindex());
     if(auto_index)
     {
-        fill_err_request(200, "OK");
-        path_fd = -3; // thet means no file descriptor, but now error beacuse we gonna generate a auto index html page on response
+        fill_err_request(HTTP_OK, "OK");
+        path_fd = -3; 
         return false;
     }
     else
     {
-        fill_err_request(403, "Forbiden");
+        fill_err_request(HTTP_FORBIDDEN, "Forbiden");
         return false;
     }
-
-    // if(requested_path == "./") // that was for home page, but no need
-    // {
-    //     path_fd = -2; // that means this a root and if no index file should the response get the defined
-    //     return true;
-    // }
-
     return true;
 }
 
 bool Request::get_request(void)
 {
-    // requested_path = "." + requested_path;
-    // std::cerr << requested_path << "\n";
-
     if(check_path_type(requested_path.c_str()) == 1){
         if(try_open(requested_path, path_fd))
             return true;
@@ -138,8 +127,7 @@ bool Request::get_request(void)
             return true;
     }
     else{
-        // std::cerr << "other type path\n";  // in case stat doesn't find the path
-        fill_err_request(404, "Not Found");
+        fill_err_request(HTTP_NOT_FOUND, "Not Found");
         return false;
     }    
     return true;
@@ -147,7 +135,7 @@ bool Request::get_request(void)
 
 bool Request::delete_request(void)
 {
-    std::string file_path =  '.' + this->get_requested_path();
+    std::string file_path = this->get_requested_path();
     int path_type = check_path_type(file_path.c_str());
     switch(path_type)
     {
@@ -193,13 +181,11 @@ void Request::open_temp_file(void)
 
 void write_chars(std::string name, std::string s)
 {
-    std::cerr << "\n---------------------------- " << name << " ----------------------------\n";
     for(size_t i = 0; i < s.length(); i++){
         if (s[i] == '\r') std::cerr << "/r";
         else if (s[i] == '\n') std::cerr << "/n\n";
         else std::cerr << s[i];
     }
-    std::cerr << "\n--------------------------------------------------------------------------------------------------------------------------------------------\n";
 }
 
 int Request::get_chunk_lenght(void)
@@ -233,7 +219,6 @@ bool Request::chunked_handle(void)
     if(chunk_wait == false){
         chunk_lenght = get_chunk_lenght();
         if(chunk_lenght == -1){
-            // std::cerr << "\n||/r/n not found||\n";   
             return false;
         }
         chunk_wait = true;
@@ -369,7 +354,7 @@ bool Request::post_path_valid(void)
     {
         if(last_slash != '/')
         {
-            fill_err_request(404, "Not Found");
+            fill_err_request(HTTP_NOT_FOUND, "Not Found");
             return false;
         }
         index = find_directory_index(requested_path, 1);
@@ -378,7 +363,7 @@ bool Request::post_path_valid(void)
             requested_path += index;
             return true;
         }
-        fill_err_request(404, "Not Found");
+        fill_err_request(HTTP_NOT_FOUND, "Not Found");
         return false;
     }
     return true;
@@ -406,6 +391,5 @@ bool Request::post_request(std::string &req)
         close(temp_fd);
         return true;
     }
-
     return false;
 }

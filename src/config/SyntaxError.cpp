@@ -621,8 +621,7 @@ bool SyntaxError::checkSimenticError(std::vector<Token> &tokens, int &level) {
 
     if (directive == "location") {
       if (tokens[i].get_params().size() != 1) {
-        std::cerr
-            << "[ERROR] Invalid number of paramters in location directive\n";
+        std::cerr << "[ERROR] Invalid number of paramters in location directive\n";
         return true;
       }
       if (!tokens[i].get_params().empty() &&
@@ -716,14 +715,6 @@ bool SyntaxError::checkSimenticError(std::vector<Token> &tokens, int &level) {
   }
 
   return (this->find_duplicate_directives(tokens) || find_missing_directives(tokens)) ;
-  // if (this->find_duplicate_directives(tokens)) {
-  //   return true;
-  // }
-  // if (find_missing_directives(tokens)) {
-  //   // std::cerr << "[ERROR] Missing mandatory directives after parsing\n";
-  //   return true;
-  // }
-  // return false;
 }
 
 SyntaxError::~SyntaxError() {}

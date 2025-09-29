@@ -32,7 +32,6 @@ char* get_absolute_path(const char* relative_path)
 
 void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path) 
 {
-    // std::cerr << "relative_path:" << relative_path << "\n";
     std::string query_strings;
 
     // extract query params
@@ -62,7 +61,8 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     char* file_path = get_absolute_path(relative_path.c_str());
     if (file_path == NULL)
     {
-	    throw std::runtime_error("memory execusion\n");
+	    this->response = response.error_page_generate(504);
+		return this->response;
     }
     std::string root = file_path;
     // get the absolute path of the file:
@@ -135,13 +135,11 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
 	{
-		// std::cerr << "here1\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
 	if (fcntl(out_pipes[0], F_SETFL, O_NONBLOCK) == -1) 
 	{
-		// std::cerr << "here2\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -150,7 +148,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	pid_t pid = fork(); 
 	if (pid == -1) 
 	{
-	//    std::cerr << "here3\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -175,7 +172,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
 			exit(255);
-	    // std::cerr << "run this::"<< path << "\n";
 	    char *str[] = {cgi, path, NULL};
 	    execve(str[0], str, this->cgi_headers_char);
 	    std::perror("perror:");
@@ -196,11 +192,9 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    pid_t result = waitpid(pid, &status, WNOHANG);
 	    if (result == -1)
 	    {
-
-		close(out_pipes[0]);
-		//    std::cerr << "here4\n";
-	        this->response = response.error_page_generate(500);
-		return ;
+			close(out_pipes[0]);
+				this->response = response.error_page_generate(500);
+			return ;
 	    }
 	    else if (result == pid)
 			break;
@@ -213,7 +207,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			timed_out = true;
 			break;
 	    }
-	    usleep(10000); // avoid busy loop
 	}
 
 	// Read whatever was produced (if any)
@@ -231,7 +224,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else if (n == -1)
 	{
-	//    std::cerr << "here4\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
@@ -249,7 +241,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else
 	{
-	    // std::cerr << "here5\n";
 	    response_stream <<  ( WEXITSTATUS(status) == 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 500 Internal Server Error\r\n")   ;
 	}
 
@@ -287,7 +278,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	for (std::map<std::string, std::string>::iterator it = headers.begin(); it != headers.end(); ++it)
 	    response_stream << it->first << ":" << it->second << "\r\n";
 
-	// Add defaults if missing
+	// Add defaults headers if missing
 	if (headers["Content-Length"] == "")
 	    response_stream << "Content-Length: " << body.length() << "\r\n";
 	if (headers["Content-Type"] == "")

@@ -62,7 +62,6 @@ bool Server::init_poll_fd()
     return (this->polls_fd.size());
 }
 
-
 void Server::run_server()
 {
     if (!this->init_poll_fd())
@@ -70,23 +69,26 @@ void Server::run_server()
         std::cerr << "[ERROR] Cannot listen to any host\n";
         return;
     }
+
     char buff[4096];
     std::map<int, Request*> client;
     std::map<int, Response*> client_response;
     std::map<int, time_t> last_activity; // track last activity
-    struct sockaddr_storage remoteaddr; // Client address
+    struct sockaddr_storage remoteaddr;  // Client address
     std::vector<char> req;
 
     for (;;)
     {
-        int status = poll(&this->polls_fd[0], polls_fd.size(), 2000); 
+        int status = poll(&this->polls_fd[0], polls_fd.size(), 2000);
         if (status < 0)
         {
             continue;
         }
+
         time_t now = std::time(NULL);
+
         // check for idle timeouts
-	for (size_t i = 0; i < this->polls_fd.size(); /* increment inside */)
+        for (size_t i = 0; i < this->polls_fd.size(); /* increment inside */)
         {
             int fd = this->polls_fd[i].fd;
             int listener_socket = is_socket_ready(this->sockets, fd);
@@ -98,21 +100,23 @@ void Server::run_server()
                     if (now - it->second >= 5)
                     {
                         std::cerr << "[INFO] Idle timeout, closing connection with client\n";
+                        // close and cleanup safely
                         close(fd);
-                        if (client.count(fd)) {
-                            if (client[fd]->get_body_fd() != -1) {
-                                close(client[fd]->get_body_fd());
-                            }
+                        if (client.count(fd))
+                        {
+                            int bfd = client[fd]->get_body_fd();
+                            if (bfd != -1) close(bfd);
                             delete client[fd];
                             client.erase(fd);
                         }
-                        if (client_response.count(fd)) {
+                        if (client_response.count(fd))
+                        {
                             delete client_response[fd];
                             client_response.erase(fd);
                         }
                         last_activity.erase(fd);
                         this->polls_fd.erase(this->polls_fd.begin() + i);
-                        continue; // do not increment i; current index now points to next element
+                        continue; // do not increment i
                     }
                 }
             }
@@ -121,7 +125,6 @@ void Server::run_server()
 
         for (size_t i = 0; i < this->polls_fd.size(); ++i)
         {
-            int client_fd;
             if (this->polls_fd[i].revents & (POLLIN | POLLOUT))
             {
                 int listner_socket = is_socket_ready(this->sockets, this->polls_fd[i].fd);
@@ -129,7 +132,7 @@ void Server::run_server()
                 {
                     // accept new connection from a client
                     socklen_t addrlen = sizeof remoteaddr;
-                    client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
+                    int client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
                     if (client_fd == -1)
                     {
                         std::perror("accept");
@@ -143,16 +146,65 @@ void Server::run_server()
                     fcntl(client_fd, F_SETFL, O_NONBLOCK);
                     this->add_poll_data(client_fd, POLLIN);
                     last_activity[client_fd] = now; // start timeout
-                    std::cout << "[INFO] ACCEPT NEW CONNECTION\n";
+                    std::cout << "[INFO] Accept new connection\n";
                 }
                 else
                 {
-                    // receive data
+                    // receive or send on an established connection
                     int sender_fd = this->polls_fd[i].fd;
-                    ssize_t bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
-                    if (bytes > 0 || (this->polls_fd[i].revents & POLLOUT))
+
+                    // Always try to read when POLLIN is set
+                    ssize_t bytes = 0;
+                    if (this->polls_fd[i].revents & POLLIN)
                     {
-			if (bytes > 0) buff[bytes] = 0;
+                        bytes = recv(sender_fd, buff, sizeof(buff) - 1, 0);
+
+                        // Explicitly handle both 0 (orderly close) and -1 (error)
+                        if (bytes == 0)
+                        {
+                            std::cerr << "[INFO] Peer closed connection, closing fd " << sender_fd << "\n";
+                            close(sender_fd);
+                            if (client.count(sender_fd))
+                            {
+                                int bfd = client[sender_fd]->get_body_fd();
+                                if (bfd != -1) close(bfd);
+                                delete client[sender_fd];
+                                client.erase(sender_fd);
+                            }
+                            if (client_response.count(sender_fd))
+                            {
+                                delete client_response[sender_fd];
+                                client_response.erase(sender_fd);
+                            }
+                            last_activity.erase(sender_fd);
+                            this->polls_fd.erase(this->polls_fd.begin() + i);
+                            --i;
+                            continue;
+                        }
+                        if (bytes == -1)
+                        {
+                            std::perror("recv error");
+                            close(sender_fd);
+                            if (client.count(sender_fd))
+                            {
+                                int bfd = client[sender_fd]->get_body_fd();
+                                if (bfd != -1) close(bfd);
+                                delete client[sender_fd];
+                                client.erase(sender_fd);
+                            }
+                            if (client_response.count(sender_fd))
+                            {
+                                delete client_response[sender_fd];
+                                client_response.erase(sender_fd);
+                            }
+                            last_activity.erase(sender_fd);
+                            this->polls_fd.erase(this->polls_fd.begin() + i);
+                            --i;
+                            continue;
+                        }
+
+                        // bytes > 0: process input
+                        buff[bytes] = 0;
                         req.clear();
                         for (ssize_t j = 0; j < bytes; j++)
                         {
@@ -161,64 +213,101 @@ void Server::run_server()
                         int request_finished = client[sender_fd]->request_handle(req);
                         last_activity[sender_fd] = now; // update activity
 
-                        if (request_finished || (this->polls_fd[i].revents & POLLOUT))
+                        if (request_finished)
                         {
-                            bool response_finished;
-                            std::string response;
-
-                            response_finished = (client_response[sender_fd])->get_response(response);
-                            if (send(sender_fd, response.c_str(), response.length(), 0) == -1)
-                                std::perror("send error:");
-                            response.clear();
-
-
-                            if(response_finished)
-                            {
-                                std::cout << "[response finished]\n";
-                                close(sender_fd);
-                                close(client[sender_fd]->get_body_fd());
-                                delete client[sender_fd];
-                                delete client_response[sender_fd];
-                                client.erase(sender_fd);
-                                last_activity.erase(sender_fd);
-                                this->polls_fd.erase(this->polls_fd.begin() + i);
-                                i--;
-                                continue;
-                            }
-                            else{
-                                polls_fd[i].events = POLLOUT;
-                                continue;
-                            }
+                            // Prepare to send response
+                            this->polls_fd[i].events = POLLOUT;
                         }
                     }
-                    else
+
+                    // If write-ready or we already set POLLOUT above, try sending
+                    if (this->polls_fd[i].revents & POLLOUT)
                     {
-                        std::cerr << "closing connection with client: " << sender_fd << "\n";
-                        delete client[sender_fd];
-			delete client_response[sender_fd];
-                        client.erase(sender_fd);
-                        last_activity.erase(sender_fd);
-                        close(sender_fd);
-                        this->polls_fd.erase(this->polls_fd.begin() + i);
-                        i--;
-                        continue;
+                        bool response_finished;
+                        std::string response;
+
+                        response_finished = (client_response[sender_fd])->get_response(response);
+
+                        // Explicitly handle both 0 and -1 from send()
+                        ssize_t sent = send(sender_fd, response.c_str(), response.length(), 0);
+                        if (sent == -1 || sent == 0)
+                        {
+                            std::perror("send error");
+                            close(sender_fd);
+                            if (client.count(sender_fd))
+                            {
+                                int bfd = client[sender_fd]->get_body_fd();
+                                if (bfd != -1) close(bfd);
+                                delete client[sender_fd];
+                                client.erase(sender_fd);
+                            }
+                            if (client_response.count(sender_fd))
+                            {
+                                delete client_response[sender_fd];
+                                client_response.erase(sender_fd);
+                            }
+                            last_activity.erase(sender_fd);
+                            this->polls_fd.erase(this->polls_fd.begin() + i);
+                            --i;
+                            continue;
+                        }
+
+                        response.clear();
+                        if (response_finished)
+                        {
+                            // Done with this client
+                            close(sender_fd);
+                            if (client.count(sender_fd))
+                            {
+                                int bfd = client[sender_fd]->get_body_fd();
+                                if (bfd != -1) close(bfd);
+                                delete client[sender_fd];
+                                client.erase(sender_fd);
+                            }
+                            if (client_response.count(sender_fd))
+                            {
+                                delete client_response[sender_fd];
+                                client_response.erase(sender_fd);
+                            }
+                            last_activity.erase(sender_fd);
+                            this->polls_fd.erase(this->polls_fd.begin() + i);
+                            --i;
+                            continue;
+                        }
+                        else
+                        {
+                            // Keep writing on next wake
+                            this->polls_fd[i].events = POLLOUT;
+                            continue;
+                        }
                     }
                 }
             }
             else if (polls_fd[i].revents & (POLLERR | POLLHUP | POLLNVAL))
             {
-                int fd = polls_fd[i].fd;
-                std::cerr << "Closing fd due to error/hup: " << fd << std::endl;
-                close(fd);
-                delete client[fd];
-                client.erase(fd);
-                last_activity.erase(fd);
-                polls_fd.erase(polls_fd.begin() + i);
+                int client_fd = polls_fd[i].fd;
+                std::cerr << "[ERROR] Closing fd due to error/hup \n";
+                close(client_fd);
+                if (client.count(client_fd))
+                {
+                    int bfd = client[client_fd]->get_body_fd();
+                    if (bfd != -1) close(bfd);
+                    delete client[client_fd];
+                    client.erase(client_fd);
+                }
+                if (client_response.count(client_fd))
+                {
+                    delete client_response[client_fd];
+                    client_response.erase(client_fd);
+                }
+                last_activity.erase(client_fd);
+                this->polls_fd.erase(this->polls_fd.begin() + i);
                 --i;
             }
         }
     }
 }
+
 
 void Server::add_new_host(ServerHost &host)
 {
