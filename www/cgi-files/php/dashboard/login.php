@@ -12,7 +12,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($username === "admin" && $password === "secret") {
         // save the username in the session
         $_SESSION["user"] = $username;
-        header("Location: /sessions/other.php");
+	// redirect the user into dashboard
+        header("Location: /dashboard.php");
         die();
     } else {
         $message = "<p style='color: red;'>Invalid username or password.</p>";

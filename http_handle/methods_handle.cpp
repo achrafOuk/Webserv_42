@@ -181,6 +181,7 @@ void Request::open_temp_file(void)
 
 void write_chars(std::string name, std::string s)
 {
+    (void)name;
     for(size_t i = 0; i < s.length(); i++){
         if (s[i] == '\r') std::cerr << "/r";
         else if (s[i] == '\n') std::cerr << "/n\n";

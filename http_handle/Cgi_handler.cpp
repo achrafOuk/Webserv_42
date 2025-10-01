@@ -32,6 +32,7 @@ char* get_absolute_path(const char* relative_path)
 
 void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path) 
 {
+    // std::cerr << "relative_path:" << relative_path << "\n";
     std::string query_strings;
 
     // extract query params
@@ -61,8 +62,7 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     char* file_path = get_absolute_path(relative_path.c_str());
     if (file_path == NULL)
     {
-	    this->response = response.error_page_generate(504);
-		return this->response;
+	    throw std::runtime_error("memory execusion\n");
     }
     std::string root = file_path;
     // get the absolute path of the file:
@@ -96,8 +96,6 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     }
     cgi_env["REMOTE_ADDR"]       = "127.0.0.1";
     cgi_env["REMOTE_HOST"]       = host;
-	/* cgi_env["REMOTE_USER"]    = ""; */
-	/* cgi_env["AUTH_TYPE"]      = ""; */
 	cgi_env["GATEWAY_INTERFACE"] = "CGI/1.1";
 	cgi_env["SERVER_NAME"]       = host;
 	cgi_env["SERVER_PORT"]       = port;
@@ -135,11 +133,13 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
 	{
+		// std::cerr << "here1\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
 	if (fcntl(out_pipes[0], F_SETFL, O_NONBLOCK) == -1) 
 	{
+		// std::cerr << "here2\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -148,6 +148,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	pid_t pid = fork(); 
 	if (pid == -1) 
 	{
+	//    std::cerr << "here3\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -172,6 +173,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
 			exit(255);
+	    // std::cerr << "run this::"<< path << "\n";
 	    char *str[] = {cgi, path, NULL};
 	    execve(str[0], str, this->cgi_headers_char);
 	    std::perror("perror:");
@@ -192,9 +194,11 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    pid_t result = waitpid(pid, &status, WNOHANG);
 	    if (result == -1)
 	    {
-			close(out_pipes[0]);
-				this->response = response.error_page_generate(500);
-			return ;
+
+		close(out_pipes[0]);
+		//    std::cerr << "here4\n";
+	        this->response = response.error_page_generate(500);
+		return ;
 	    }
 	    else if (result == pid)
 			break;
@@ -207,6 +211,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			timed_out = true;
 			break;
 	    }
+	    usleep(10000); // avoid busy loop
 	}
 
 	// Read whatever was produced (if any)
@@ -224,6 +229,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else if (n == -1)
 	{
+	//    std::cerr << "here4\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
@@ -232,6 +238,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	std::string cgi_response = oss.str();
 	// Parse Status header if present
 	size_t status_pos = cgi_response.find("Status:"); 
+	std::cerr << "cgi body:" << cgi_response << "\n";
 	size_t start_pos = 0;
 	if (status_pos != std::string::npos)
 	{
@@ -278,7 +285,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	for (std::map<std::string, std::string>::iterator it = headers.begin(); it != headers.end(); ++it)
 	    response_stream << it->first << ":" << it->second << "\r\n";
 
-	// Add defaults headers if missing
+	// Add defaults if missing
 	if (headers["Content-Length"] == "")
 	    response_stream << "Content-Length: " << body.length() << "\r\n";
 	if (headers["Content-Type"] == "")
@@ -287,6 +294,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    response_stream << "Connection: close\r\n";
 	response_stream << "\r\n" << body;
 	this->response = response_stream.str();
+	std::cerr << "CGI RESPONSE:" << this->response << "\n";
 	return ;
 }
 
@@ -307,5 +315,4 @@ Cgi_handler::~Cgi_handler()
    }
    delete[] cgi_headers_char;
 }
-
 
