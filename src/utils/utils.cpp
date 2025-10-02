@@ -67,28 +67,10 @@ bool has_illegal_chars(const std::string &url)
 	return false;
 }
 
-bool is_valid_subdomain(const std::string &url)
-{
-	size_t url_size = url.size();
-	return (url_size && url_size <= 63 && url[0] != '-' && url[url_size - 1] != '-');
-}
-
 bool is_valid_protocol(const std::string &url)
 {
 	return url == "http" || url == "https";
 }
-
-// bool extract_and_validate_protocol(const std::string &url, size_t i)
-// {
-// 	size_t pos = 0;
-// 	if ((pos = url.find("://")) != std::string::npos)
-// 	{
-// 		if (!is_valid_protocol(url.substr(0, pos)))
-// 			return false;
-// 		i = pos + 3;
-// 	}
-// 	return true;
-// }
 
 bool is_string_alnum(const std::string &param)
 {

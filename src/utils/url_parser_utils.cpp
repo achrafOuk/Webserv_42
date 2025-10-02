@@ -26,13 +26,6 @@ std::vector<std::string> split(std::string text, char a)
 	return result;
 }
 
-bool is_valid_location(const std::string &path, size_t i)
-{
-	(void)path;(void)i;
-	return true;
-}
-
-// user:192.168.0.1:8080
 bool is_valid_host(const std::string &path)
 {
 	for (size_t i =0; i < path.size();++i)
@@ -199,12 +192,25 @@ bool is_valid_url(const std::string &path)
 	if (path.find("//", i) != std::string::npos || path.find("..") != std::string::npos)
 		return false;
 	std::vector<std::string> s = split(path.substr(i), '/');
+	if (s.empty()) return false;
 	for (size_t i=0; i < s.size();++i)
 	{
+		if (s[i].empty()) return false;
 		if (i== 0 && !is_valid_host(s[0]))
 			return false;
 		else if (i!=0 && !is_valid_page(s[i], i == s.size() - 1))
 			return false;
 	}
 	return true;
+}
+
+bool is_valid_subdomain(std::string &path)
+{
+	std::cout << "path:" << path << "\n";
+	if (path.find("//") != std::string::npos || path.find("..") != std::string::npos || path[0] != '/')
+		return false;
+	if (path.find("#") != std::string::npos || path.find("?") != std::string::npos || path.find("=") != std::string::npos)
+		return false;
+	std::vector<std::string> s = split(path, '/');
+	return s.size();
 }
