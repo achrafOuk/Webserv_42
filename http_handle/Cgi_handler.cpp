@@ -162,10 +162,10 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    int post_body_fd = -1; 
 	    if (request.get_method() == "POST")
 	    {
-		post_body_fd = open(request.get_temp_file().c_str(), O_RDONLY);
-		if (post_body_fd == -1)
-			exit(255);
-		dup2(post_body_fd, 0);
+			post_body_fd = open(request.get_temp_file().c_str(), O_RDONLY);
+			if (post_body_fd == -1)
+				exit(255);
+			dup2(post_body_fd, 0);
 	    }
 	    char *cgi =  strdup(cgi_path.c_str());
 	    if (cgi == NULL)
@@ -195,10 +195,10 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    if (result == -1)
 	    {
 
-		close(out_pipes[0]);
-		//    std::cerr << "here4\n";
-	        this->response = response.error_page_generate(500);
-		return ;
+			close(out_pipes[0]);
+			//    std::cerr << "here4\n";
+				this->response = response.error_page_generate(500);
+			return ;
 	    }
 	    else if (result == pid)
 			break;
@@ -237,8 +237,8 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	std::ostringstream response_stream;
 	std::string cgi_response = oss.str();
 	// Parse Status header if present
-	size_t status_pos = cgi_response.find("Status:"); 
-	std::cerr << "cgi body:" << cgi_response << "\n";
+	size_t status_pos = cgi_response.find("Status:"); // Status: 301
+	//std::cerr << "cgi body:" << cgi_response << "\n";
 	size_t start_pos = 0;
 	if (status_pos != std::string::npos)
 	{
@@ -248,7 +248,12 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else
 	{
-	    response_stream <<  ( WEXITSTATUS(status) == 0 ? "HTTP/1.1 200 OK\r\n" : "HTTP/1.1 500 Internal Server Error\r\n")   ;
+		if (WEXITSTATUS(status))
+		{
+			this->response = response.error_page_generate(500);
+			return ;
+		}
+		response_stream << "HTTP/1.1 200 OK\r\n";
 	}
 
 	// Extract headers
@@ -294,7 +299,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    response_stream << "Connection: close\r\n";
 	response_stream << "\r\n" << body;
 	this->response = response_stream.str();
-	std::cerr << "CGI RESPONSE:" << this->response << "\n";
+	//std::cerr << "CGI RESPONSE:" << this->response << "\n";
 	return ;
 }
 

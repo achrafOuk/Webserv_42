@@ -4,7 +4,7 @@ session_start();
 
 if (!isset($_SESSION['user']))
 {
-    header("Location: /sessions/login.php");
+    //header("Location: /sessions/login.php");
     exit(0);
 }
 

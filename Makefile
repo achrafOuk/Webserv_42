@@ -47,7 +47,6 @@ OBJ = $(SRC:.cpp=.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	
 	@mkdir  -p /tmp/webserv42
 	$(COMPILER) $(FLAGS) -o $(NAME) $(OBJ)
 

@@ -9,6 +9,7 @@
 #include "../src/LocationConfig.hpp"
 #include "response_status.hpp"
 #include "utils.hpp"
+#include "../src/utils/utils.hpp"
 
 class Request_parse : public response_status
 {

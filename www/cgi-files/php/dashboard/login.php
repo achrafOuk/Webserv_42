@@ -13,7 +13,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         // save the username in the session
         $_SESSION["user"] = $username;
 	// redirect the user into dashboard
-        header("Location: /dashboard.php");
+        header("/home/mtalbi/Desktop/webserv/www/cgi-files/php/dashboard/dashboard.php");
         die();
     } else {
         $message = "<p style='color: red;'>Invalid username or password.</p>";

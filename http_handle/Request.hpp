@@ -19,6 +19,8 @@
 #include <dirent.h>
 #include <cstring>
 
+#define USER_GOINFRE_PATH ""
+
 class Request : public Request_parse
 {
     private:
@@ -73,7 +75,7 @@ class Request : public Request_parse
         bool delete_request(void);
 
         // post 
-        void open_temp_file(void);
+        bool open_temp_file(void);
         bool appendBodyToFile(const std::string&);
         bool chunked_handle(void);
         int get_chunk_lenght(void);

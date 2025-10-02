@@ -167,15 +167,21 @@ int directory_exists(const char *path) // move this to utils
     return 0;     // Directory does not exist or is not a directory
 }
 
-void Request::open_temp_file(void)
+bool Request::open_temp_file(void)
 {
-    // std::string base_name("/tmp/webserv_temp_"); // should be this but i will create in root project for now
-    std::string base_name("./temp_file");
+    std::string dir_path = "/tmp/webserv42";
+    if(check_path_type(dir_path.c_str()) != 0)
+    {
+        fill_err_request(HTTP_INTERNAL_SERVER_ERROR, "Internal Server Error");
+        return false;
+    }
+    std::string base_name("/tmp/webserv42/webserv_temp_"); // should be this but i will create in root project for now
     for(int i = 0; ; i++){
         temp_file = base_name + int_to_string(i);
         if((temp_fd = open(temp_file.c_str(), O_CREAT | O_RDWR | O_EXCL, 0600)) >= 0)
             break;
     }
+    return true;
     // unlink(file_name.c_str());
 }
 
@@ -379,7 +385,11 @@ bool Request::post_request(std::string &req)
     }
 
     if(partion_step == BODY_LEV_OPEN_FILE){
-        open_temp_file();
+        if(!open_temp_file())
+        {
+            partion_step = REQUEST_FINISH;
+            return true;
+        }
         partion_step = BODY_COLLECT;
     }
 
