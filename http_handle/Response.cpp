@@ -159,24 +159,23 @@ bool Response::get_static_page(int error_code, std::string& body)
     if(request.get_isLocation()) config_error_page = request.get_location().get_error_pages();
     else config_error_page = request.get_config().get_error_pages();
 
-    // config_error_page = request.get_config().get_error_pages(); // location error pages not exist yet
-
     std::string path_err = config_error_page[error_code];
+    if (path_err[0] != '.')
+        path_err = "." + path_err;
     size_t extention_pos = path_err.rfind(".");
     if (path_err.size() && extention_pos != std::string::npos)
     {
-	    std::string extention = path_err.substr(extention_pos);
-	    if (this->is_standared_file(path_err.substr(extention_pos)))
+	    std::string extention = path_err.substr(path_err.rfind("."));
+        std::cout << this->is_standared_file(extention) << "\n";
+	    if (this->is_standared_file(extention))
 	    {
 		    int err_fd = -1;
+            std::cout << path_err << "\n";
 		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
                 return read_and_fill(err_fd, body);
 
 	    }
-        // ./www/location/index.php
-	    if (path_err[0] != '.')
-		    path_err = "." + path_err;
-
+        // make cgi handle rendering the error page, if was not html page
 	    if (access(path_err.c_str(), R_OK | F_OK) == 0)
 	    {
 		    this->_response = generate_cgi_output(path_err);

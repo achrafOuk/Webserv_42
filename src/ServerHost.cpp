@@ -26,7 +26,7 @@
 #include <netinet/in.h>
 
 
-ServerHost::ServerHost(): host("127.0.0.1"), port("80"), client_max_body_size(-1), listener_socket(-1)
+ServerHost::ServerHost(): host("127.0.0.1"), port("80"), client_max_body_size(-1), autoindex(false), listener_socket(-1)
 {
 }
 

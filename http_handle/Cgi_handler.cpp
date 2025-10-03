@@ -111,7 +111,6 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
 			{
 				delete [] (cgi_headers_char[i]);
 				i++;
-				std::cout << "i=" << (cgi_headers_char[i] != NULL) << "\n";
 			}
 			delete[] cgi_headers_char; 
 			cgi_headers_char = NULL;

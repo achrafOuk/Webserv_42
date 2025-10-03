@@ -91,33 +91,29 @@ void Server::run_server()
         for (size_t i = 0; i < this->polls_fd.size(); ++i)
         {
             int fd = this->polls_fd[i].fd;
-            int listener_socket = is_socket_ready(this->sockets, fd);
-            if (listener_socket == -1) // not a listener
+            std::map<int, time_t>::iterator it = last_activity.find(fd);
+            if (it != last_activity.end())
             {
-                std::map<int, time_t>::iterator it = last_activity.find(fd);
-                if (it != last_activity.end())
+                if (now - it->second >= 30)
                 {
-                    if (now - it->second >= 5)
+                    std::cerr << "[INFO] Idle timeout, closing connection with client\n";
+                    // close and cleanup safely
+                    close(fd);
+                    if (client.count(fd))
                     {
-                        std::cerr << "[INFO] Idle timeout, closing connection with client\n";
-                        // close and cleanup safely
-                        close(fd);
-                        if (client.count(fd))
-                        {
-                            int bfd = client[fd]->get_body_fd();
-                            if (bfd != -1) close(bfd);
-                            delete client[fd];
-                            client.erase(fd);
-                        }
-                        if (client_response.count(fd))
-                        {
-                            delete client_response[fd];
-                            client_response.erase(fd);
-                        }
-                        last_activity.erase(fd);
-                        this->polls_fd.erase(this->polls_fd.begin() + i);
-                        continue; // do not increment i
+                        int bfd = client[fd]->get_body_fd();
+                        if (bfd != -1) close(bfd);
+                        delete client[fd];
+                        client.erase(fd);
                     }
+                    if (client_response.count(fd))
+                    {
+                        delete client_response[fd];
+                        client_response.erase(fd);
+                    }
+                    last_activity.erase(fd);
+                    this->polls_fd.erase(this->polls_fd.begin() + i);
+                    continue; // do not increment i
                 }
             }
             
@@ -142,7 +138,6 @@ void Server::run_server()
                     fcntl(client_fd, F_SETFL, O_NONBLOCK);
                     this->add_poll_data(client_fd, POLLIN);
                     last_activity[client_fd] = now; // start timeout
-                    std::cout << "[INFO] Accept new connection\n";
                 }
                 else
                 {
@@ -158,7 +153,6 @@ void Server::run_server()
                         // Explicitly handle both 0 (orderly close) and -1 (error)
                         if (bytes == 0)
                         {
-                            std::cerr << "[INFO] Peer closed connection, closing fd " << sender_fd << "\n";
                             close(sender_fd);
                             if (client.count(sender_fd))
                             {
@@ -228,7 +222,7 @@ void Server::run_server()
                         ssize_t sent = send(sender_fd, response.c_str(), response.length(), 0);
                         if (sent == -1 || sent == 0)
                         {
-                            std::perror("send error");
+                            // std::perror("send error");
                             close(sender_fd);
                             if (client.count(sender_fd))
                             {
@@ -282,7 +276,7 @@ void Server::run_server()
             else if (polls_fd[i].revents & (POLLERR | POLLHUP | POLLNVAL))
             {
                 int client_fd = polls_fd[i].fd;
-                std::cerr << "[ERROR] Closing fd due to error/hup \n";
+                // std::cerr << "[ERROR] Closing fd due to error/hup \n";
                 close(client_fd);
                 if (client.count(client_fd))
                 {
