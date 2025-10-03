@@ -1,9 +1,0 @@
-services:
-  webserv_siege:
-    container_name: webserv
-    ports:
-      - 9000:8080
-    build:
-      context: .
-    volumes:
-      - ..:/app

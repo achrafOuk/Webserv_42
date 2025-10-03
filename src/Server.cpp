@@ -80,7 +80,7 @@ void Server::run_server()
 
     for (;;)
     {
-        int status = poll(&this->polls_fd[0], polls_fd.size(), 2000);
+        int status = poll(&this->polls_fd[0], this->polls_fd.size(), 2000);
         if (status < 0)
         {
             continue;
@@ -91,28 +91,33 @@ void Server::run_server()
         for (size_t i = 0; i < this->polls_fd.size(); ++i)
         {
             int fd = this->polls_fd[i].fd;
-            std::map<int, time_t>::iterator it = last_activity.find(fd);
-            if (it != last_activity.end())
+            int listener_socket = is_socket_ready(this->sockets, fd);
+            if (listener_socket == -1) // not a listener
             {
-                if (now - it->second >= 30)
+                std::map<int, time_t>::iterator it = last_activity.find(fd);
+                if (it != last_activity.end())
                 {
-                    std::cerr << "[INFO] Idle timeout, closing connection with client\n";
-                    close(fd);
-                    if (client.count(fd))
+                    if (now - it->second >= 5)
                     {
-                        int bfd = client[fd]->get_body_fd();
-                        if (bfd != -1) close(bfd);
-                        delete client[fd];
-                        client.erase(fd);
+                        std::cerr << "[INFO] Idle timeout, closing connection with client\n";
+                        // close and cleanup safely
+                        close(fd);
+                        if (client.count(fd))
+                        {
+                            int bfd = client[fd]->get_body_fd();
+                            if (bfd != -1) close(bfd);
+                            delete client[fd];
+                            client.erase(fd);
+                        }
+                        if (client_response.count(fd))
+                        {
+                            delete client_response[fd];
+                            client_response.erase(fd);
+                        }
+                        last_activity.erase(fd);
+                        this->polls_fd.erase(this->polls_fd.begin() + i);
+                        continue; // do not increment i
                     }
-                    if (client_response.count(fd))
-                    {
-                        delete client_response[fd];
-                        client_response.erase(fd);
-                    }
-                    last_activity.erase(fd);
-                    this->polls_fd.erase(this->polls_fd.begin() + i);
-                    continue; 
                 }
             }
             
@@ -296,6 +301,7 @@ void Server::run_server()
                 --i;
             }
         }
+    }
 }
 
 

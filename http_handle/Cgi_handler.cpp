@@ -94,20 +94,21 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     {
         cgi_env["HTTP_COOKIE"]  = ""; 
     }
+
     cgi_env["REMOTE_ADDR"]       = "127.0.0.1";
     cgi_env["REMOTE_HOST"]       = host;
-	cgi_env["GATEWAY_INTERFACE"] = "CGI/1.1";
-	cgi_env["SERVER_NAME"]       = host;
-	cgi_env["SERVER_PORT"]       = port;
-	cgi_env["HTTP_HOST"]         = Host;
-	cgi_env["SERVER_SOFTWARE"]   = "Webserv42";
-	cgi_env["SERVER_PROTOCOL"]   = "HTTP/1.1";
+    cgi_env["GATEWAY_INTERFACE"] = "CGI/1.1";
+    cgi_env["SERVER_NAME"]       = host;
+    cgi_env["SERVER_PORT"]       = port;
+    cgi_env["HTTP_HOST"]         = Host;
+    cgi_env["SERVER_SOFTWARE"]   = "Webserv42";
+    cgi_env["SERVER_PROTOCOL"]   = "HTTP/1.1";
 
-	cgi_env["SCRIPT_NAME"]       = request.get_requested_path(); // URL path
-	cgi_env["SCRIPT_FILENAME"]   = file_path;                    // FS path
-	cgi_env["PATH_INFO"]         = "";                           // URL path data after script name
-	cgi_env["DOCUMENT_ROOT"]     = root.substr(0, root.rfind("/"));
-	cgi_env["PATH_TRANSLATED"]   = file_path;                    // Filesystem path derived from PATH_INFO
+    cgi_env["SCRIPT_NAME"]       = request.get_requested_path(); // URL path
+    cgi_env["SCRIPT_FILENAME"]   = file_path;                    // FS path
+    cgi_env["PATH_INFO"]         = "";                           // URL path data after script name
+    cgi_env["DOCUMENT_ROOT"]     = root.substr(0, root.rfind("/"));
+    cgi_env["PATH_TRANSLATED"]   = file_path;                    // Filesystem path derived from PATH_INFO
 
     it = cgi_env.begin();
     size_t j = 0;
