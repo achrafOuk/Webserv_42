@@ -9,6 +9,7 @@ Request::Request(std::vector<ServerHost>& hosts_conf)
     , partion_step(0)
     , path_fd(-1)
 {
+    chunk_wait = false; 
     file_counter = 0;
     partion_step = 0;
     is_uploading = 0;

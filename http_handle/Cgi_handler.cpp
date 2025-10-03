@@ -32,9 +32,8 @@ char* get_absolute_path(const char* relative_path)
 
 void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path) 
 {
-    // std::cerr << "relative_path:" << relative_path << "\n";
     std::string query_strings;
-
+	this->cgi_headers_char = NULL;
     // extract query params
     std::map<std::string, std::string>::iterator it = request.get_query().begin();
     while (it != request.get_query().end())
@@ -62,7 +61,8 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     char* file_path = get_absolute_path(relative_path.c_str());
     if (file_path == NULL)
     {
-	    throw std::runtime_error("memory execusion\n");
+		return ;
+	    // throw std::runtime_error("memory execusion\n");
     }
     std::string root = file_path;
     // get the absolute path of the file:
@@ -70,30 +70,13 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     cgi_env["REQUEST_METHOD"]   = request.get_method();
     cgi_env["QUERY_STRING"]     = query_strings;
     // content for POST request body
-    try
-    {
-	    cgi_env["CONTENT_LENGTH"]   = request.get_header("Content-Length");
-    }
-    catch(...)
-    {
+    
+	cgi_env["CONTENT_LENGTH"]   = request.get_header("Content-Length");
+	if (cgi_env["CONTENT_LENGTH"] == "")
 	    cgi_env["CONTENT_LENGTH"]   = "0";
-    }
-    try
-    {
-	    cgi_env["CONTENT_TYPE"]     = request.get_header("Content-Type");
-    }
-    catch(...)
-    {
-	    cgi_env["CONTENT_TYPE"]     = "";
-    }
-    try
-    {
-        cgi_env["HTTP_COOKIE"]  = request.get_header("Cookie"); 
-    }
-    catch (...)
-    {
-        cgi_env["HTTP_COOKIE"]  = ""; 
-    }
+    
+	cgi_env["CONTENT_TYPE"]     = request.get_header("Content-Type");
+	cgi_env["HTTP_COOKIE"]  = request.get_header("Cookie"); 
 
     cgi_env["REMOTE_ADDR"]       = "127.0.0.1";
     cgi_env["REMOTE_HOST"]       = host;
@@ -131,6 +114,11 @@ char** Cgi_handler::get_cgi_headers()
 
 void Cgi_handler::run_http_request(Request &request, Response &response, std::string &cgi_path, std::string &file_path) 
 {
+	if (this->cgi_headers_char == NULL)
+	{
+		this->response = response.error_page_generate(500);
+	    return ;
+	}
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
 	{
@@ -313,12 +301,15 @@ std::string& Cgi_handler::get_cgi_response()
 Cgi_handler::~Cgi_handler() 
 {
    size_t i = 0;
-   while (cgi_headers_char[i] != NULL)
+   if (cgi_headers_char)
    {
-	   delete [] (cgi_headers_char[i]);
-	   cgi_headers_char[i] = NULL;
-	   i++;
+	while (cgi_headers_char[i] != NULL)
+	{
+		delete [] (cgi_headers_char[i]);
+		cgi_headers_char[i] = NULL;
+		i++;
+	}
+	delete[] cgi_headers_char;
    }
-   delete[] cgi_headers_char;
 }
 

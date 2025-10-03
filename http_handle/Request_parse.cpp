@@ -34,7 +34,12 @@ const std::string& Request_parse::get_http_v(void) const
 
 const std::string& Request_parse::get_header(const std::string& key) const
 {
-    return headers.at(key);
+    // return headers.at(key);
+    static const std::string empty = ""; // must be static so reference stays valid
+    std::map<std::string, std::string>::const_iterator it = headers.find(key);
+    if (it != headers.end())
+        return it->second;
+    return empty;
 }
 
 const std::string& Request_parse::get_body(void) const
