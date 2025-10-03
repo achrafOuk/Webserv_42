@@ -1,5 +1,5 @@
 COMPILER = c++
-FLAGS =  -g  -std=c++98 -Wall -Wextra -Werror
+FLAGS = -std=c++98 -Wall -Wextra -Werror 
 NAME = webserv
 
 SRC = \

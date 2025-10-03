@@ -179,7 +179,7 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
         }
         i++;
       }
-      if (!this->is_valid_directory_path(params[i]))
+      if (!this->is_valid_directory_path(params[i], false))
       {
           std::cerr << "[ERROR] Invalid path in 'error_page': " << params[i] << "\n";
           return true;
@@ -219,7 +219,7 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
       std::cerr << "[ERROR] 'root' directive requires exactly one parameter.\n";
       return true;
     }
-    if (!this->is_valid_directory_path(params[0]))
+    if (!this->is_valid_directory_path(params[0], false))
     {
         std::cerr << "[ERROR] Invalid path in 'root': " << params[0] << "\n";
         return true;
@@ -268,8 +268,14 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
   return false;
 }
 
-bool SyntaxError::is_valid_directory_path(const std::string &path) {
-  if (path.empty() || path[0] != '/')
+
+bool SyntaxError::is_valid_directory_path(const std::string &path, bool is_relative_path) 
+{
+  if (path.empty())
+    return false;
+  if (is_relative_path &&  (path.compare(0,2,"./")))
+    return false;
+  if (!is_relative_path &&  (path.compare(0,1,"/") ))
     return false;
   if (path.find("//") != std::string::npos)
     return false;
@@ -315,10 +321,11 @@ bool SyntaxError::validateLevelTwoDirective(const Token &token)
       std::cerr << "upload_path require one parameter\n";
       return true;
     }
-    if (!this->is_valid_directory_path(params[0])) {
+    if (!this->is_valid_directory_path(params[0], true)) {
       std::cerr << "Invalid directory paramter in upload path\n";
       return true;
     }
+    // if (params[0][0] == '.')
   } else if (directive == "allow_methods") {
     std::set<std::string> methods;
 
@@ -383,7 +390,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token &token)
       }
       i++;
     }
-    if (!this->is_valid_directory_path(token.get_params()[i])) 
+    if (!this->is_valid_directory_path(token.get_params()[i], false)) 
     {
         std::cerr << "[ERROR] Invalid path in 'error_page'\n";
         return true;
@@ -392,7 +399,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token &token)
   } 
   else if (directive == "cgi_path") {
     for (size_t i = 0; i < token.get_params_length(); i++) {
-      if (!this->is_valid_directory_path(token.get_params()[i])) {
+      if (!this->is_valid_directory_path(token.get_params()[i], false)) {
         std::cerr << "[ERROR] Invalid directory path in 'cgi_path': "
                   << token.get_params()[i] << "\n";
         return true;
@@ -411,7 +418,7 @@ bool SyntaxError::validateLevelTwoDirective(const Token &token)
       std::cerr << "[ERROR] 'root' directive requires exactly one parameter.\n";
       return true;
     }
-    if (!this->is_valid_directory_path(params[0]))
+    if (!this->is_valid_directory_path(params[0],false))
     {
         std::cerr << "[ERROR] Invalid path in 'root': " << params[0] << "\n";
         return true;

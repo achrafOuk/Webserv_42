@@ -25,7 +25,7 @@ class SyntaxError
 	    bool is_valid_level_two_directive(const Token &token, bool is_cgi_location);
 	    // bool is_valid_url(const std::string &url);
 	    bool is_valid_extention(const std::string &url);
-	    bool is_valid_directory_path(const std::string &path);
+	    bool is_valid_directory_path(const std::string &path, bool is_redirect_path);
 	    bool is_valid_ip(const std::string &ip);
 	    bool check_if_port_is_valid(const std::string &param);
 

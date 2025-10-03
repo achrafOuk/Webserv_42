@@ -296,7 +296,9 @@ bool is_redirect_code(int code)
 
 char *convert_string_to_char(const std::string &str)
 {
-	char *result =  new char[str.length() + 1];
+	char *result =  new(std::nothrow) char[str.length() + 1];
+	if (!result)
+		return NULL;
 	// Copy contents
 	std::strcpy(result, str.c_str());
 	return result;

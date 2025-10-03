@@ -96,11 +96,28 @@ void Cgi_handler::set_cgi_headers(Request &request, std::string &relative_path)
     it = cgi_env.begin();
     size_t j = 0;
     // to free
-    cgi_headers_char = new char*[cgi_env.size() + 1];
+    cgi_headers_char = new(std::nothrow) char*[cgi_env.size() + 1];
+	if (!cgi_headers_char)
+		return ;
     for (;it != cgi_env.end();++it,++j)
     {
         std::string env_pair = it->first + "=" + it->second;
-        cgi_headers_char[j] = convert_string_to_char(env_pair); // to free after
+        cgi_headers_char[j] = convert_string_to_char(env_pair); 
+		// cleanup if one those allocation failed
+		if (cgi_headers_char[j] == NULL)
+		{
+			size_t i = 0;
+			while (cgi_headers_char[i] != NULL)
+			{
+				delete [] (cgi_headers_char[i]);
+				i++;
+				std::cout << "i=" << (cgi_headers_char[i] != NULL) << "\n";
+			}
+			delete[] cgi_headers_char; 
+			cgi_headers_char = NULL;
+			free(file_path);
+			return;
+		}
     }
     free(file_path);
     this->cgi_headers_char[j] = NULL; 
@@ -122,13 +139,11 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	int out_pipes[2]; 
 	if (pipe(out_pipes) == -1) 
 	{
-		// std::cerr << "here1\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}
 	if (fcntl(out_pipes[0], F_SETFL, O_NONBLOCK) == -1) 
 	{
-		// std::cerr << "here2\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -137,7 +152,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	pid_t pid = fork(); 
 	if (pid == -1) 
 	{
-	//    std::cerr << "here3\n";
 	    close(out_pipes[0]); close(out_pipes[1]);
 	    this->response = response.error_page_generate(500);
 	    return ;
@@ -155,6 +169,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			if (post_body_fd == -1)
 				exit(255);
 			dup2(post_body_fd, 0);
+			unlink(request.get_temp_file().c_str());
 	    }
 	    char *cgi =  strdup(cgi_path.c_str());
 	    if (cgi == NULL)
@@ -162,7 +177,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
 			exit(255);
-	    // std::cerr << "run this::"<< path << "\n";
 	    char *str[] = {cgi, path, NULL};
 	    execve(str[0], str, this->cgi_headers_char);
 	    std::perror("perror:");
@@ -185,8 +199,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    {
 
 			close(out_pipes[0]);
-			//    std::cerr << "here4\n";
-				this->response = response.error_page_generate(500);
+			this->response = response.error_page_generate(500);
 			return ;
 	    }
 	    else if (result == pid)
@@ -200,7 +213,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			timed_out = true;
 			break;
 	    }
-	    usleep(10000); // avoid busy loop
 	}
 
 	// Read whatever was produced (if any)
@@ -227,8 +239,8 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	std::string cgi_response = oss.str();
 	// Parse Status header if present
 	size_t status_pos = cgi_response.find("Status:"); // Status: 301
-	//std::cerr << "cgi body:" << cgi_response << "\n";
 	size_t start_pos = 0;
+	// process CGI HEADERS if exists
 	if (status_pos != std::string::npos)
 	{
 	    cgi_response.replace(status_pos, 7, "HTTP/1.1");
