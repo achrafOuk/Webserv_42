@@ -206,7 +206,6 @@ bool is_valid_url(const std::string &path)
 
 bool is_valid_subdomain(std::string &path)
 {
-	std::cout << "path:" << path << "\n";
 	if (path.find("//") != std::string::npos || path.find("..") != std::string::npos || path[0] != '/')
 		return false;
 	if (path.find("#") != std::string::npos || path.find("?") != std::string::npos || path.find("=") != std::string::npos)

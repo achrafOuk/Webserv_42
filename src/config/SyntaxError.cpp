@@ -191,7 +191,6 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
       std::cerr << "[ERROR] 'location' directive requires one params\n";
       return true;
     }
-    std::cout << "location path:" << params[0] << "\n";
     if (params[0] != "cgi-bin" && (!is_valid_subdomain(params[0])))
     {
       std::cerr << "[ERROR] Invalid 'location' directive paramter\n";

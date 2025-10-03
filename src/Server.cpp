@@ -9,15 +9,6 @@ Server::Server()
 {
 }
 
-int is_socket_ready(std::vector <int> &sockets, int polls_fd)
-{
-	for(unsigned long i = 0; i < sockets.size();i++)
-	{
-		if (polls_fd == sockets[i])
-			return (sockets[i]);
-	}
-	return -1;
-}
 
 void Server::close_client_connection(int socket_fd)
 {
@@ -62,6 +53,16 @@ bool Server::init_poll_fd()
     return (this->polls_fd.size());
 }
 
+int is_socket_ready(std::vector <int> &sockets, int polls_fd)
+{
+	for(unsigned long i = 0; i < sockets.size();i++)
+	{
+		if (polls_fd == sockets[i])
+			return (sockets[i]);
+	}
+	return -1;
+}
+
 void Server::run_server()
 {
     if (!this->init_poll_fd())
@@ -87,44 +88,34 @@ void Server::run_server()
 
         time_t now = std::time(NULL);
 
-        // check for idle timeouts
-        for (size_t i = 0; i < this->polls_fd.size(); /* increment inside */)
-        {
-            int fd = this->polls_fd[i].fd;
-            int listener_socket = is_socket_ready(this->sockets, fd);
-            if (listener_socket == -1) // not a listener
-            {
-                std::map<int, time_t>::iterator it = last_activity.find(fd);
-                if (it != last_activity.end())
-                {
-                    if (now - it->second >= 5)
-                    {
-                        std::cerr << "[INFO] Idle timeout, closing connection with client\n";
-                        // close and cleanup safely
-                        close(fd);
-                        if (client.count(fd))
-                        {
-                            int bfd = client[fd]->get_body_fd();
-                            if (bfd != -1) close(bfd);
-                            delete client[fd];
-                            client.erase(fd);
-                        }
-                        if (client_response.count(fd))
-                        {
-                            delete client_response[fd];
-                            client_response.erase(fd);
-                        }
-                        last_activity.erase(fd);
-                        this->polls_fd.erase(this->polls_fd.begin() + i);
-                        continue; // do not increment i
-                    }
-                }
-            }
-            ++i;
-        }
-
         for (size_t i = 0; i < this->polls_fd.size(); ++i)
         {
+            int fd = this->polls_fd[i].fd;
+            std::map<int, time_t>::iterator it = last_activity.find(fd);
+            if (it != last_activity.end())
+            {
+                if (now - it->second >= 30)
+                {
+                    std::cerr << "[INFO] Idle timeout, closing connection with client\n";
+                    close(fd);
+                    if (client.count(fd))
+                    {
+                        int bfd = client[fd]->get_body_fd();
+                        if (bfd != -1) close(bfd);
+                        delete client[fd];
+                        client.erase(fd);
+                    }
+                    if (client_response.count(fd))
+                    {
+                        delete client_response[fd];
+                        client_response.erase(fd);
+                    }
+                    last_activity.erase(fd);
+                    this->polls_fd.erase(this->polls_fd.begin() + i);
+                    continue; 
+                }
+            }
+            
             if (this->polls_fd[i].revents & (POLLIN | POLLOUT))
             {
                 int listner_socket = is_socket_ready(this->sockets, this->polls_fd[i].fd);
@@ -305,7 +296,6 @@ void Server::run_server()
                 --i;
             }
         }
-    }
 }
 
 

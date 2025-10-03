@@ -318,7 +318,6 @@ bool Request_parse::check_is_location(void)
     for(v_it = locations.begin(); v_it != locations.end(); v_it++){
         count_portions = count_path_portions((*v_it).getUrl());
         req_path_portion = path_portion(path, count_portions);
-        std::cerr << "requested = " << req_path_portion << " | location " << (*v_it).getUrl() << '\n';
         if(req_path_portion == (*v_it).getUrl() || req_path_portion == (*v_it).getUrl() + '/'){
             location = *v_it;
             full_path = sub_path(path, location.getUrl());
