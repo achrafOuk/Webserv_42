@@ -92,9 +92,10 @@ void Server::run_server()
         {
             int fd = this->polls_fd[i].fd;
             std::map<int, time_t>::iterator it = last_activity.find(fd);
+            const int CLIENT_TIMEOUT_SECOND = 30;
             if (it != last_activity.end())
             {
-                if (now - it->second >= 30)
+                if (now - it->second >= CLIENT_TIMEOUT_SECOND)
                 {
                     std::cerr << "[INFO] Idle timeout, closing connection with client\n";
                     // close and cleanup safely
@@ -142,8 +143,18 @@ void Server::run_server()
                         continue;
                     }
 
-                    Request *my_request = new Request(hosts);
-                    Response *_response = new Response(*my_request);
+                    Request *my_request = new(std::nothrow) Request(hosts);
+                    if(!my_request){ 
+                        close(client_fd);
+                        continue;
+                    }
+                    Response *_response = new(std::nothrow) Response(*my_request);
+                    if (!_response)
+                    {
+                        close(client_fd);
+                        delete my_request;
+                        continue;
+                    }
                     client[client_fd] = my_request;
                     client_response[client_fd] = _response;
                     fcntl(client_fd, F_SETFL, O_NONBLOCK);

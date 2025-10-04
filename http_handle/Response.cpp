@@ -160,28 +160,13 @@ bool Response::get_static_page(int error_code, std::string& body)
     else config_error_page = request.get_config().get_error_pages();
 
     std::string path_err = config_error_page[error_code];
-    size_t extention_pos = path_err.rfind(".");
-    if (path_err.size() && extention_pos != std::string::npos)
-    {
-        if (path_err[0] != '.')
-        {
-            path_err = "." + path_err;
-        }
-	    std::string extention = path_err.substr(path_err.rfind("."));
-	    if (this->is_standared_file(extention))
-	    {
-		    int err_fd = -1;
-		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
-                return read_and_fill(err_fd, body);
+ 
+	int err_fd = -1;
+		 
+	if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
+        return read_and_fill(err_fd, body);
 
-	    }
-        // make cgi handle rendering the error page, if was not html page
-	    if (access(path_err.c_str(), R_OK | F_OK) == 0)
-	    {
-		    this->_response = generate_cgi_output(path_err);
-		    return true;
-	    }
-    }
+	
 
     switch (error_code)
     {
@@ -262,7 +247,16 @@ bool Response::is_standared_file(const std::string &extention)
 
 bool Response::cgi_res(void)
 {
-    std::string file_path =  request.get_requested_path();
+    std::string file_path;
+    if(request.get_response_code() == 200 || request.get_response_code() == 201)
+        file_path =  request.get_requested_path();
+    else if(!is_redirect_code(request.get_response_code()))
+    {
+        std::map<int, std::string> config_error_page;
+        if(request.get_isLocation()) config_error_page = request.get_location().get_error_pages();
+        else config_error_page = request.get_config().get_error_pages();
+        file_path = config_error_page[request.get_response_code()];
+    }
     std::size_t pos = file_path.rfind(".");
     std::string file_extention = "";
     if(pos != std::string::npos) file_extention = file_path.substr(pos);
@@ -273,6 +267,8 @@ bool Response::cgi_res(void)
     }
     return false;
 }
+
+
 
 void Response::headers_gen(void)
 {

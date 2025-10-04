@@ -11,7 +11,7 @@ int main(int argc, char **argv)
 		   signal(SIGPIPE, SIG_IGN);
 		   if (argc > 2)
 		   {
-			  std::cerr << "Invalid number of arguments. Please provide one argument at most, we use the default one if none is provided\n";
+			  std::cerr << "Invalid number of arguments. Please provide one argument at most, The server can use the default one if none is provided\n";
 			  return 1;
 		   }
 		   std::string config_file = (argc == 1) ? "./config/default.config" : argv[1];
@@ -31,8 +31,8 @@ int main(int argc, char **argv)
 	  } 
 	  catch (const std::exception &e) 
 	  {
-	      std::cerr << "Exception: "<<e.what() << "\n";
-	      return 1;
+	    std::cerr << "Exception: "<<e.what() << "\n";
+	    return 1;
 	  }
 	  return 0;
 }
