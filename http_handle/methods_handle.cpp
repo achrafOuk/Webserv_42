@@ -63,7 +63,7 @@ std::string Request::find_directory_index(std::string path, int is_php_index)
 
 bool Request::join_to_index(void)
 {
-    if(requested_path[requested_path.length() - 1] != '/' && requested_path != "./"){
+    if(requested_path[requested_path.length() - 1] != '/'){  // && requested_path != "./"){
         std::string location_path = "http://" + get_header("Host") + "/" + requested_path + "/";
         set_response_code(301);
         set_response_msg("Moved Permanently");
@@ -90,7 +90,7 @@ bool Request::join_to_index(void)
             }
         }
     }
-    else
+    if(requested_path.empty())
     {
         index = find_directory_index(requested_path, 0);
         if(index.empty() && get_response_code() == 500)
@@ -129,7 +129,7 @@ bool Request::get_request(void)
     else{
         fill_err_request(HTTP_NOT_FOUND, "Not Found");
         return false;
-    }    
+    }
     return true;
 }
 

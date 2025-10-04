@@ -188,23 +188,34 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    dup2(out_pipes[1], STDOUT_FILENO);
 	    close(out_pipes[1]); 
 	    int post_body_fd = -1; 
+	
 	    if (request.get_method() == "POST")
 	    {
 			post_body_fd = open(request.get_temp_file().c_str(), O_RDONLY);
-			if (post_body_fd == -1)
+ 			if (post_body_fd == -1)
+			{
+				std::perror("[ERORR] perror:");
 				exit(255);
+			}	
 			dup2(post_body_fd, 0);
 			unlink(request.get_temp_file().c_str());
+			close(post_body_fd);	
 	    }
 	    char *cgi =  strdup(cgi_path.c_str());
 	    if (cgi == NULL)
-			exit (255);
+		{
+               std::perror("[ERORR] perror:");exit (255);
+		}
+			  
 	    char *path = get_absolute_path(file_path.c_str());
 	    if (path == NULL)
-			exit(255);
+		{
+                exit(255);
+		}
+			
 	    char *str[] = {cgi, path, NULL};
 	    execve(str[0], str, this->cgi_headers_char);
-	    std::perror("perror:");
+	    std::perror("[ERORR] perror:"); 
 	    free(path);
 	    free(cgi);
 	    exit(255);
@@ -262,6 +273,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	// Process CGI response
 	std::ostringstream response_stream;
 	std::string cgi_response = oss.str();
+	
 	// Parse Status header if present
 	size_t status_pos = cgi_response.find("Status:"); // Status: 301
 	size_t start_pos = 0;
@@ -279,6 +291,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			this->response = response.error_page_generate(500);
 			return ;
 		}
+		else
 		response_stream << "HTTP/1.1 "<<createHttpStatusMap()[request.get_response_code()];
 
 		// response_stream << "HTTP/1.1 200 OK\r\n";
@@ -327,7 +340,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	    response_stream << "Connection: close\r\n";
 	response_stream << "\r\n" << body;
 	this->response = response_stream.str();
-	//std::cerr << "CGI RESPONSE:" << this->response << "\n";
 	return ;
 }
 

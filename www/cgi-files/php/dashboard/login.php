@@ -79,7 +79,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <div class="login-box">
         <h2>Login</h2>
         <?php if (!empty($message)) echo "<div class='message'>$message</div>"; ?>
-        <form method="POST" action="">
+        <form method="POST" action="login.php">
             <label for="username">Username</label>
             <input type="text" id="username" name="username" required>
 

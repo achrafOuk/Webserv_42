@@ -74,6 +74,8 @@ bool is_valid_protocol(const std::string &url)
 
 bool is_string_alnum(const std::string &param)
 {
+	if(param.empty()) return false;
+
 	for (size_t i = 0; i < param.size(); i++)
 	{
 		if (!std::isdigit(param[i]))

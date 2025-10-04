@@ -98,27 +98,26 @@ int Request::request_handle(std::vector<char> _req)
             partion_step = L_H_PARSE;
     }
 
-
     if(partion_step == L_H_PARSE){
         routing_path();
         if(requested_path[0] != '.') requested_path = "." + requested_path;
         partion_step = BODY_LEV_OPEN_FILE;
     }
 
+    if(get_method() == "POST" && get_response_code() == 201 && (partion_step == BODY_LEV_OPEN_FILE || partion_step == BODY_COLLECT) && !post_request(req))
+    return 0; // that mean that the request not finished yet
+    
+    if(partion_step != REQUEST_FINISH && is_redirect_code(get_response_code()))
+    return 1;
+    
+    if(partion_step != REQUEST_FINISH && !get_request())
+        return 1;
+
     if (get_method() == "DELETE")
     {
         partion_step = REQUEST_FINISH;
         return delete_request();
     }
-
-    if(get_method() == "POST" && get_response_code() == 201 && (partion_step == BODY_LEV_OPEN_FILE || partion_step == BODY_COLLECT) && !post_request(req))
-        return 0; // that mean that the request not finished yet
-
-    if(partion_step != REQUEST_FINISH && is_redirect_code(get_response_code()))
-        return 1;
-
-    if(partion_step != REQUEST_FINISH && !get_request())
-        return 1;
 
     partion_step = REQUEST_FINISH;
     return 1;

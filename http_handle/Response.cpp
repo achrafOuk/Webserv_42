@@ -142,6 +142,7 @@ std::string  Response::generate_cgi_output(std::string &file_path)
                 cgi.set_cgi_headers(request, file_path);
                 cgi.run_http_request(request, *this, cgi_config[file_extention], file_path);
                 this->_response =  cgi.get_cgi_response();
+
                 return this->_response;
             }
         }

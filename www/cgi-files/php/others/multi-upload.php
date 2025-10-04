@@ -38,7 +38,8 @@ if ($_SERVER['REQUEST_METHOD'] == "POST")
 </head>
 <body>
     <h2>Upload 3 Files</h2>
-    <form action="multi_upload.php" method="post" enctype="multipart/form-data">
+  <form action="/cgi-files/php/others/multi_upload.php" method="post" enctype="multipart/form-data">
+
         <label for="file1">File 1:</label>
         <input type="file" name="file1" id="file1"><br><br>
 

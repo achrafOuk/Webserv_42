@@ -273,8 +273,6 @@ bool SyntaxError::is_valid_directory_path(const std::string &path, bool is_relat
 {
   if (path.empty())
     return false;
-  if (is_relative_path &&  (path.compare(0,2,"./")))
-    return false;
   if (!is_relative_path &&  (path.compare(0,1,"/") && path.compare(0,2,"./")  ))
     return false;
   if (path.find("//") != std::string::npos)

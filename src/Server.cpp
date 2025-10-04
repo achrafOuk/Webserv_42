@@ -9,7 +9,6 @@ Server::Server()
 {
 }
 
-
 void Server::close_client_connection(int socket_fd)
 {
 	close(socket_fd);
@@ -92,23 +91,23 @@ void Server::run_server()
         {
             int fd = this->polls_fd[i].fd;
             std::map<int, time_t>::iterator it = last_activity.find(fd);
-            const int CLIENT_TIMEOUT_SECOND = 30;
+            const int CLIENT_TIMEOUT_SECOND = 60;
             if (it != last_activity.end())
             {
                 if (now - it->second >= CLIENT_TIMEOUT_SECOND)
                 {
-                    std::cerr << "[INFO] Idle timeout, closing connection with client\n";
+                    std::cout << "[INFO] Idle timeout, closing connection with client\n";
                     // close and cleanup safely
                     Response my_response(*client[fd]);
                     std::string response = my_response.error_page_generate(408);
                     ssize_t bytes_sent = send(fd, response.c_str(), response.length(), 0);
                     if (bytes_sent == -1)
                     {
-                        std::perror("send error:");
+                        std::perror("[ERROR] send failed");
                     }
                     else if (bytes_sent == 0)
                     {
-                        std::cerr << "send returned 0 bytes for fd: " << fd << "\n";
+                        std::cout << "[INFO] send returned 0 bytes for client\n";
                     }
                     close(fd);
                     if (client.count(fd))
@@ -139,18 +138,20 @@ void Server::run_server()
                     int client_fd = accept(listner_socket, (struct sockaddr *)&remoteaddr, &addrlen);
                     if (client_fd == -1)
                     {
-                        std::perror("accept");
+                        std::perror("[ERROR] accept failed ");
                         continue;
                     }
-
+                    std::cout << "[INFO] accept new connection\n";
                     Request *my_request = new(std::nothrow) Request(hosts);
                     if(!my_request){ 
+                        std::perror("[ERROR] ");
                         close(client_fd);
                         continue;
                     }
                     Response *_response = new(std::nothrow) Response(*my_request);
                     if (!_response)
                     {
+                        std::perror("[ERROR] ");
                         close(client_fd);
                         delete my_request;
                         continue;
@@ -195,7 +196,7 @@ void Server::run_server()
                         }
                         if (bytes == -1)
                         {
-                            std::perror("recv error");
+                            std::perror("[ERORR] recv error ");
                             close(sender_fd);
                             if (client.count(sender_fd))
                             {
@@ -244,7 +245,8 @@ void Server::run_server()
                         ssize_t sent = send(sender_fd, response.c_str(), response.length(), 0);
                         if (sent == -1 || sent == 0)
                         {
-                            // std::perror("send error");
+                            if (sent == -1)
+                                std::perror("[ERORR] send error");
                             close(sender_fd);
                             if (client.count(sender_fd))
                             {
@@ -268,6 +270,7 @@ void Server::run_server()
                         if (response_finished)
                         {
                             // Done with this client
+                            std::cout << "[INFO] close connection with client\n";
                             close(sender_fd);
                             if (client.count(sender_fd))
                             {
@@ -298,7 +301,7 @@ void Server::run_server()
             else if (polls_fd[i].revents & (POLLERR | POLLHUP | POLLNVAL))
             {
                 int client_fd = polls_fd[i].fd;
-                // std::cerr << "[ERROR] Closing fd due to error/hup \n";
+                std::cerr << "[ERROR] Closing fd due to error/hup \n";
                 close(client_fd);
                 if (client.count(client_fd))
                 {

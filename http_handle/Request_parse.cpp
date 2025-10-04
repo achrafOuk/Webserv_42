@@ -144,6 +144,13 @@ bool Request_parse::check_headers(std::string header)
         // move to next line
         start = end + 2;
     }
+
+    if(!headers["Content-Length"].empty() && !is_string_alnum(headers["Content-Length"]) )
+    {
+        fill_err_request(400, "Bad REquest");
+        return false;
+    }
+
     return true;
 }
 
@@ -185,8 +192,6 @@ bool Request_parse::check_method(const std::string& meth)
     std::string upload_path = location.get_upload_path();
     if(meth == "POST" && isLocation && !upload_path.empty())
     {
-        if(upload_path[0] != '.') location.set_upload_path("." + upload_path);
-        upload_path = location.get_upload_path();
         if(upload_path[upload_path.length() - 1] != '/') location.set_upload_path(upload_path + "/");
         if(check_path_type(upload_path.c_str()) != 0)
         {
@@ -194,13 +199,6 @@ bool Request_parse::check_method(const std::string& meth)
             return false;
         }
 
-        // DIR* dir = opendir(upload_path.c_str());
-        // if(!dir){
-        //     fill_err_request(500, "Internal Server error");
-        //     closedir(dir);
-        //     return false;
-        // }        
-        // closedir(dir);
     }
 
     
@@ -346,7 +344,6 @@ bool Request_parse::find_boundary(void)
             fill_err_request(400, "Bad Request");
             return false;
         }
-        headers["Content-Type"] = content_type.substr(0, pos);
         boundary = content_type.substr(pos + sizeof("; "));
         if(pos + sizeof("; boundary=") >= content_type.length()){
             fill_err_request(400, "Bad Request");
