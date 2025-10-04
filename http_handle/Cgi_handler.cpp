@@ -127,9 +127,36 @@ char** Cgi_handler::get_cgi_headers()
     return this->cgi_headers_char;
 }
 
+std::map<int, std::string> createHttpStatusMap() 
+{
+    std::map<int, std::string> statusMap;
+    
+    // 2xx Success
+    statusMap[200] = "200 OK\r\n";
+    statusMap[201] = "201 Created\r\n";
+    statusMap[204] = "204 No Content\r\n";
+    
+    // 3xx Redirection
+    statusMap[301] = "301 Moved Permanently\r\n";
+    statusMap[302] = "302 Found\r\n";
+    statusMap[307] = "307 Temporary Redirect\r\n";
+    
+    // 4xx Client Error
+    statusMap[400] = "400 Bad Request\r\n";
+    statusMap[401] = "401 Unauthorized\r\n";
+    statusMap[403] = "403 Forbidden\r\n";
+    statusMap[404] = "404 Not Found\r\n";
+    statusMap[405] = "405 Method Not Allowed\r\n";
+    statusMap[500] = "500 Internal Server Error\r\n";
+    statusMap[502] = "502 Bad Gateway\r\n";
+    statusMap[503] = "503 Service Unavailable\r\n";
+    
+    return statusMap;
+}
 
 void Cgi_handler::run_http_request(Request &request, Response &response, std::string &cgi_path, std::string &file_path) 
 {
+	std::cout << "request:" << request.get_response_code();
 	if (this->cgi_headers_char == NULL)
 	{
 		this->response = response.error_page_generate(500);
@@ -253,7 +280,9 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			this->response = response.error_page_generate(500);
 			return ;
 		}
-		response_stream << "HTTP/1.1 200 OK\r\n";
+		response_stream << createHttpStatusMap()[request.get_response_code()];
+
+		// response_stream << "HTTP/1.1 200 OK\r\n";
 	}
 
 	// Extract headers

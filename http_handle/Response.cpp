@@ -118,7 +118,7 @@ bool Response::read_and_fill(int fd, std::string& file_data)
 std::string  Response::generate_cgi_output(std::string &file_path)
 {
 	std::string file_extention = file_path.substr(file_path.rfind("."));
-        std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); // .php
+        std::map<std::string, std::string> cgi_config = request.get_config().get_cgi_config().getCgi(); 
         if (cgi_config[file_extention] == "")
         {
             error_page_generate(HTTP_UNSUPPORTED_MEDIA_TYPE);
@@ -160,17 +160,17 @@ bool Response::get_static_page(int error_code, std::string& body)
     else config_error_page = request.get_config().get_error_pages();
 
     std::string path_err = config_error_page[error_code];
-    if (path_err[0] != '.')
-        path_err = "." + path_err;
     size_t extention_pos = path_err.rfind(".");
     if (path_err.size() && extention_pos != std::string::npos)
     {
+        if (path_err[0] != '.')
+        {
+            path_err = "." + path_err;
+        }
 	    std::string extention = path_err.substr(path_err.rfind("."));
-        std::cout << this->is_standared_file(extention) << "\n";
 	    if (this->is_standared_file(extention))
 	    {
 		    int err_fd = -1;
-            std::cout << path_err << "\n";
 		    if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
                 return read_and_fill(err_fd, body);
 
