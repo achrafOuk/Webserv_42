@@ -1,3 +1,4 @@
+#pragma once
 enum HttpStatus {
     // 1xx Informational
     HTTP_CONTINUE = 100,

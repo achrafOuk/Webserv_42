@@ -98,6 +98,17 @@ void Server::run_server()
                 {
                     std::cerr << "[INFO] Idle timeout, closing connection with client\n";
                     // close and cleanup safely
+                    Response my_response(*client[fd]);
+                    std::string response = my_response.error_page_generate(408);
+                    ssize_t bytes_sent = send(fd, response.c_str(), response.length(), 0);
+                    if (bytes_sent == -1)
+                    {
+                        std::perror("send error:");
+                    }
+                    else if (bytes_sent == 0)
+                    {
+                        std::cerr << "send returned 0 bytes for fd: " << fd << "\n";
+                    }
                     close(fd);
                     if (client.count(fd))
                     {

@@ -156,7 +156,6 @@ std::map<int, std::string> createHttpStatusMap()
 
 void Cgi_handler::run_http_request(Request &request, Response &response, std::string &cgi_path, std::string &file_path) 
 {
-	std::cout << "request:" << request.get_response_code();
 	if (this->cgi_headers_char == NULL)
 	{
 		this->response = response.error_page_generate(500);
@@ -280,7 +279,7 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 			this->response = response.error_page_generate(500);
 			return ;
 		}
-		response_stream << createHttpStatusMap()[request.get_response_code()];
+		response_stream << "HTTP/1.1 "<<createHttpStatusMap()[request.get_response_code()];
 
 		// response_stream << "HTTP/1.1 200 OK\r\n";
 	}
