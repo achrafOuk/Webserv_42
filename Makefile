@@ -1,5 +1,5 @@
 COMPILER = c++
-FLAGS = -std=c++98 -Wall -Wextra -Werror 
+FLAGS = -std=c++98 -Wall -Wextra -Werror -g -fsanitize=address
 NAME = webserv
 
 SRC = \

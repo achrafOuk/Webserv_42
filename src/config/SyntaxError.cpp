@@ -242,8 +242,6 @@ bool SyntaxError::validateLevelOneDirective(const Token &token) {
     methods.insert("POST");
     methods.insert("GET");
     methods.insert("DELETE");
-    methods.insert("PUT");
-    methods.insert("OPTIONS");
     std::set<std::string> found_methods;
     for (size_t i = 0; i < params.size(); ++i) {
       if (methods.find(params[i]) == methods.end()) {

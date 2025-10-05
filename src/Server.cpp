@@ -229,6 +229,7 @@ void Server::run_server()
                         if (request_finished)
                         {
                             // Prepare to send response
+
                             this->polls_fd[i].events = POLLOUT;
                         }
                     }
@@ -248,6 +249,7 @@ void Server::run_server()
                             if (sent == -1)
                                 std::perror("[ERORR] send error");
                             close(sender_fd);
+                            std::cout << "[INFO] close connection with client\n";
                             if (client.count(sender_fd))
                             {
                                 int bfd = client[sender_fd]->get_body_fd();
@@ -269,8 +271,8 @@ void Server::run_server()
                         response.clear();
                         if (response_finished)
                         {
-                            // Done with this client
                             std::cout << "[INFO] close connection with client\n";
+                            // Done with this client
                             close(sender_fd);
                             if (client.count(sender_fd))
                             {
