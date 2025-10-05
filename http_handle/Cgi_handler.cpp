@@ -266,7 +266,6 @@ void Cgi_handler::run_http_request(Request &request, Response &response, std::st
 	}
 	else if (n == -1)
 	{
-	//    std::cerr << "here4\n";
 	    this->response = response.error_page_generate(500);
 	    return ;
 	}

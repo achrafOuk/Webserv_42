@@ -5,6 +5,7 @@ session_start();
 if (!isset($_SESSION['user']))
 {
     //header("Location: /sessions/login.php");
+    header("Location: /cgi-files/php/dashboard/login.php");
     exit(0);
 }
 

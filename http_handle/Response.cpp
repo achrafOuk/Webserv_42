@@ -164,7 +164,7 @@ bool Response::get_static_page(int error_code, std::string& body)
  
 	int err_fd = -1;
 		 
-	if(path_err != "." && (err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
+	if((err_fd = open(path_err.c_str(), O_RDONLY)) > 0)
         return read_and_fill(err_fd, body);
 
 	
